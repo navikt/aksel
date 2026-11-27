@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { useEventCallback } from "../../../utils/hooks";
 import { useI18n } from "../../../utils/i18n/i18n.hooks";
 import { useDataGridContext } from "../../root/DataGridRoot.context";
@@ -10,9 +10,11 @@ import type {
 import {
   DataGridPaginationContextProvider,
   type DataGridPaginationContextValue,
+  type PaginationAnnounceTarget,
 } from "./context/DataGridPagination.context";
 import { DEFAULT_PAGE_SIZE, sanitizePageSize } from "./helpers/paginate-data";
 import { getPaginationRange } from "./helpers/pagination-range";
+import { DataGridPaginationLiveRegionInternal } from "./live-region/DataGridPaginationLiveRegionInternal";
 
 const DEFAULT_PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
@@ -38,8 +40,9 @@ interface DataGridPaginationWrapperInternalProps {
   hasNextPage: boolean | undefined;
   position: DataGridPaginationPosition;
   navLabel: string | undefined;
+  announcePageChanges: boolean;
   onPageChange: (page: number) => void;
-  setPageSize: ((pageSize: number) => void) | undefined;
+  onPageSizeChange: ((pageSize: number) => void) | undefined;
   children: React.ReactNode;
 }
 
@@ -51,8 +54,9 @@ function DataGridPaginationWrapperInternal({
   hasNextPage,
   position,
   navLabel,
+  announcePageChanges,
   onPageChange,
-  setPageSize,
+  onPageSizeChange,
   children,
 }: DataGridPaginationWrapperInternalProps) {
   const { isLoading = false, data, gridId } = useDataGridContext();
@@ -70,12 +74,35 @@ function DataGridPaginationWrapperInternal({
 
   const range = resolveRange(page);
 
+  /*
+   * Tracks page/page-size requests initiated by pagination controls so only
+   * user-driven transitions are announced; clamping and rejected requests stay silent.
+   */
+  const announceTargetRef = useRef<PaginationAnnounceTarget | null>(null);
+  const [announceRequestId, setAnnounceRequestId] = useState(0);
+
   const setPage = useEventCallback((requestedPage: number) => {
     const nextRange = resolveRange(requestedPage);
     if (nextRange.page !== page) {
+      if (announcePageChanges) {
+        announceTargetRef.current = { page: nextRange.page, pageSize };
+        setAnnounceRequestId((id) => id + 1);
+      }
       onPageChange(nextRange.page);
     }
   });
+
+  const handlePageSizeChange = useEventCallback((nextSize: number) => {
+    if (nextSize === pageSize) {
+      return;
+    }
+    if (announcePageChanges) {
+      announceTargetRef.current = { pageSize: nextSize };
+      setAnnounceRequestId((id) => id + 1);
+    }
+    onPageSizeChange?.(nextSize);
+  });
+  const setPageSize = onPageSizeChange ? handlePageSizeChange : undefined;
 
   const currentSummary = useMemo(
     () => ({ from: range.from, to: range.to, totalRows }),
@@ -140,6 +167,12 @@ function DataGridPaginationWrapperInternal({
   return (
     <DataGridPaginationContextProvider value={contextValue}>
       {children}
+      {announcePageChanges && (
+        <DataGridPaginationLiveRegionInternal
+          announceTargetRef={announceTargetRef}
+          announceRequestId={announceRequestId}
+        />
+      )}
     </DataGridPaginationContextProvider>
   );
 }
@@ -186,6 +219,7 @@ function useDataGridPagination(
     hasNextPage,
     position = "below",
     navLabel,
+    announcePageChanges = true,
   } = config;
 
   const pageSize = sanitizePageSize(pageSizeProp);
@@ -200,11 +234,11 @@ function useDataGridPagination(
 
   const stableOnPageChange = useEventCallback(onPageChange);
   const stableOnPageSizeChange = useEventCallback((nextSize: number) => {
-    if (nextSize !== pageSize) {
-      onPageSizeChange?.(nextSize);
-    }
+    onPageSizeChange?.(nextSize);
   });
-  const setPageSize = onPageSizeChange ? stableOnPageSizeChange : undefined;
+  const resolvedOnPageSizeChange = onPageSizeChange
+    ? stableOnPageSizeChange
+    : undefined;
 
   return useMemo(
     (): DataGridPlugin => ({
@@ -217,8 +251,9 @@ function useDataGridPagination(
           hasNextPage={hasNextPage}
           position={position}
           navLabel={navLabel}
+          announcePageChanges={announcePageChanges}
           onPageChange={stableOnPageChange}
-          setPageSize={setPageSize}
+          onPageSizeChange={resolvedOnPageSizeChange}
         >
           {children}
         </DataGridPaginationWrapperInternal>
@@ -232,8 +267,9 @@ function useDataGridPagination(
       hasNextPage,
       position,
       navLabel,
+      announcePageChanges,
       stableOnPageChange,
-      setPageSize,
+      resolvedOnPageSizeChange,
     ],
   );
 }
