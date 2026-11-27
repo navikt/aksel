@@ -5,7 +5,6 @@ import { PaperplaneIcon } from "@navikt/aksel-icons";
 import { BodyLong, Button, Dialog } from "@navikt/ds-react";
 import { SANITY_API_VERSION } from "../../sanity.env";
 import type { FeedbackT } from "./feedback";
-import { newsletterPayloadSchema } from "./newsletter-schema";
 
 // pinned @sanity/client 7 but useClient returns v8. maybe bump?
 type PreviewSecretClient = Parameters<typeof createPreviewSecret>[0];
@@ -32,11 +31,13 @@ const postToSlack = async (text: string, client: PreviewSecretClient) => {
 
 type PostToSlackButtonProps = {
   text: string;
+  disabled: boolean;
   onFeedback: (feedback: FeedbackT) => void;
 };
 
 export const PostToSlackButton = ({
   text,
+  disabled,
   onFeedback,
 }: PostToSlackButtonProps) => {
   const [open, setOpen] = useState(false);
@@ -44,19 +45,6 @@ export const PostToSlackButton = ({
   const client = useClient({
     apiVersion: SANITY_API_VERSION,
   }) as unknown as PreviewSecretClient;
-
-  const handleTriggerClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    const validation = newsletterPayloadSchema.shape.text.safeParse(text);
-    if (!validation.success) {
-      event.preventDefault(); // close the dialog
-      onFeedback({
-        status: "error",
-        message: validation.error.issues[0].message,
-      });
-      return;
-    }
-    onFeedback(null); // clear old messages
-  };
 
   const post = async () => {
     setPosting(true);
@@ -72,12 +60,12 @@ export const PostToSlackButton = ({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger onClick={handleTriggerClick}>
+      <Dialog.Trigger onClick={() => onFeedback(null)}>
         <Button
           variant="primary"
           size="small"
           icon={<PaperplaneIcon aria-hidden />}
-          disabled={!text.trim() || posting}
+          disabled={disabled || posting}
         >
           Send til Slack
         </Button>

@@ -18,6 +18,7 @@ import { CopyForSlackButton } from "./CopyForSlackButton";
 import { PostToSlackButton } from "./PostToSlackButton";
 import type { FeedbackT } from "./feedback";
 import { formatSlackMessage } from "./format-slack-message";
+import { newsletterPayloadSchema } from "./newsletter-schema";
 import {
   type QueryDateRangeT,
   useBuildNewsletterEntries,
@@ -54,11 +55,17 @@ export const NewsletterSlackView = () => {
 
   /* Edits are tied to the text they were made on, so a new period resets them */
   const [edit, setEdit] = useState<{ base: string; text: string }>();
+  const [feedback, setFeedback] = useState<FeedbackT>(null);
+
   const text = edit?.base === generatedText ? edit.text : generatedText;
   const setText = (value: string) =>
     setEdit({ base: generatedText, text: value });
 
-  const [feedback, setFeedback] = useState<FeedbackT>(null);
+  const textError =
+    status === "ready"
+      ? newsletterPayloadSchema.shape.text.safeParse(text).error?.issues[0]
+          .message
+      : undefined;
 
   return (
     <Box padding="space-24" maxWidth="60rem">
@@ -94,10 +101,15 @@ export const NewsletterSlackView = () => {
             onChange={(event) => setText(event.target.value)}
             minRows={16}
             readOnly={status !== "ready"}
+            error={textError}
           />
         )}
         <HStack gap="space-8" align="center" wrap>
-          <PostToSlackButton text={text} onFeedback={setFeedback} />
+          <PostToSlackButton
+            text={text}
+            disabled={status !== "ready" || !!textError}
+            onFeedback={setFeedback}
+          />
           <CopyForSlackButton text={text} onFeedback={setFeedback} />
           <Button
             variant="secondary"
