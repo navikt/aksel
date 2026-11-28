@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useMemo, useState } from "react";
 import { consoleWarning } from "../../../utils/helpers/consoleWarning";
 import { useEventCallback } from "../../../utils/hooks";
 import { useI18n } from "../../../utils/i18n/i18n.hooks";
@@ -14,9 +14,104 @@ import {
   type DataGridPaginationContextValue,
 } from "./context/DataGridPagination.context";
 import { DEFAULT_PAGE_SIZE, sanitizePageSize } from "./helpers/paginate-data";
-import { getPaginationRange } from "./helpers/pagination-range";
+import {
+  type PaginationRange,
+  getPaginationRange,
+} from "./helpers/pagination-range";
 
 const DEFAULT_PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
+
+/**
+ * Keeps the last settled value so UI state (summary, auto-hide) does not flicker while loading.
+ * Pass a stable or memoized `value` when `T` is an object so `Object.is` avoids redundant state updates.
+ */
+function useSettledValue<T>(value: T, isLoading: boolean): T {
+  const [settled, setSettled] = useState(value);
+
+  if (!isLoading && !Object.is(settled, value)) {
+    setSettled(value);
+  }
+
+  return isLoading ? settled : value;
+}
+
+function shouldAutoHidePagination({
+  range,
+  pageSize,
+  pageSizeOptions,
+  allowPageSizeChange,
+  totalRows,
+  hasNextPage,
+}: {
+  range: PaginationRange;
+  pageSize: number;
+  pageSizeOptions: number[];
+  allowPageSizeChange: boolean;
+  totalRows: number | undefined;
+  hasNextPage: boolean | undefined;
+}): boolean {
+  const validPageSizeOptions = pageSizeOptions.filter(
+    (size) => Number.isFinite(size) && size >= 1,
+  );
+  const minPageSizeOption =
+    validPageSizeOptions.length > 0
+      ? Math.min(...validPageSizeOptions)
+      : pageSize;
+
+  /*
+   * Only auto-hide when a single page cannot become multi-page via the page-size menu,
+   * preventing page-size lock-out and focus loss when switching to a larger page size.
+   */
+  const cannotExpandToMultiplePages =
+    !allowPageSizeChange ||
+    (totalRows !== undefined && totalRows <= minPageSizeOption);
+
+  return (
+    range.pageCount !== undefined &&
+    range.pageCount <= 1 &&
+    hasNextPage !== true &&
+    range.page === 1 &&
+    cannotExpandToMultiplePages
+  );
+}
+
+function warnInvalidPaginationConfig({
+  canChangePageSize,
+  pageSize,
+  pageSizeOptions,
+  totalRows,
+}: {
+  canChangePageSize: boolean;
+  pageSize: number;
+  pageSizeOptions: number[];
+  totalRows: number | undefined;
+}) {
+  if (canChangePageSize) {
+    if (pageSizeOptions.length === 0) {
+      consoleWarning(
+        "DataGrid pagination: `pageSizeOptions` must not be empty.",
+      );
+    }
+    if (new Set(pageSizeOptions).size !== pageSizeOptions.length) {
+      consoleWarning(
+        "DataGrid pagination: `pageSizeOptions` must contain unique values.",
+      );
+    }
+    if (pageSizeOptions.some((size) => !Number.isInteger(size) || size <= 0)) {
+      consoleWarning(
+        "DataGrid pagination: `pageSizeOptions` must contain positive integers.",
+      );
+    }
+    if (!pageSizeOptions.includes(pageSize)) {
+      consoleWarning(
+        "DataGrid pagination: the effective `pageSize` is missing from `pageSizeOptions`.",
+      );
+    }
+  }
+  if (totalRows !== undefined && totalRows < 0) {
+    consoleWarning("DataGrid pagination: `totalRows` must not be negative.");
+  }
+}
 
 interface DataGridPaginationWrapperInternalProps {
   page: number;
@@ -51,41 +146,22 @@ function DataGridPaginationWrapperInternal({
   const translate = useI18n("DataGrid");
   const pageRowCount = data.length;
 
-  const range = getPaginationRange(
-    totalRows !== undefined
-      ? { page, pageSize, pageRowCount, totalRows }
-      : {
-          page,
-          pageSize,
-          pageRowCount,
-          hasNextPage: Boolean(hasNextPage),
-        },
-  );
-
-  const currentSummary = { from: range.from, to: range.to, totalRows };
-  const previousSummaryRef = useRef(currentSummary);
-
-  useEffect(() => {
-    if (!isLoading && (page === range.page || totalRows === 0)) {
-      previousSummaryRef.current = {
-        from: range.from,
-        to: range.to,
-        totalRows,
-      };
-    }
-  }, [isLoading, page, range.from, range.to, range.page, totalRows]);
-
-  const setPage = useEventCallback((requestedPage: number) => {
-    const nextRange = getPaginationRange(
+  const resolveRange = (targetPage: number) =>
+    getPaginationRange(
       totalRows !== undefined
-        ? { page: requestedPage, pageSize, pageRowCount, totalRows }
+        ? { page: targetPage, pageSize, pageRowCount, totalRows }
         : {
-            page: requestedPage,
+            page: targetPage,
             pageSize,
             pageRowCount,
             hasNextPage: Boolean(hasNextPage),
           },
     );
+
+  const range = resolveRange(page);
+
+  const setPage = useEventCallback((requestedPage: number) => {
+    const nextRange = resolveRange(requestedPage);
     if (nextRange.page !== page) {
       onPageChange(nextRange.page);
     }
@@ -98,77 +174,22 @@ function DataGridPaginationWrapperInternal({
     onPageSizeChange(nextSize);
   });
 
-  const lastCorrectionRef = useRef<{
-    requestedPage: number;
-    clampedPage: number;
-  } | null>(null);
-
-  useEffect(() => {
-    /*
-     * Skip while loading or with zero rows: data may not be settled yet (e.g. initial
-     * load or empty data before rows arrive), so clamping now would lose the requested page.
-     */
-    if (isLoading || totalRows === 0) {
-      return;
-    }
-
-    if (page === range.page) {
-      lastCorrectionRef.current = null;
-      return;
-    }
-
-    /* Request each correction once, including when effects re-run in StrictMode. */
-    if (
-      lastCorrectionRef.current?.requestedPage === page &&
-      lastCorrectionRef.current.clampedPage === range.page
-    ) {
-      return;
-    }
-    lastCorrectionRef.current = {
-      requestedPage: page,
-      clampedPage: range.page,
-    };
-
-    consoleWarning(
-      `DataGrid pagination: controlled page ${page} is out of range. Requesting page ${range.page}.`,
-    );
-    onPageChange(range.page);
-  }, [isLoading, onPageChange, page, range.page, totalRows]);
-
-  const validPageSizeOptions = pageSizeOptions.filter(
-    (size) => Number.isFinite(size) && size >= 1,
+  const currentSummary = useMemo(
+    () => ({ from: range.from, to: range.to, totalRows }),
+    [range.from, range.to, totalRows],
   );
-  const minPageSizeOption =
-    validPageSizeOptions.length > 0
-      ? Math.min(...validPageSizeOptions)
-      : pageSize;
+  const summary = useSettledValue(currentSummary, isLoading);
 
-  /*
-   * Only auto-hide when a single page cannot become multi-page via the page-size menu,
-   * preventing page-size lock-out and focus loss when switching to a larger page size.
-   */
-  const cannotExpandToMultiplePages =
-    !allowPageSizeChange ||
-    (totalRows !== undefined && totalRows <= minPageSizeOption);
-  const currentShouldHide =
-    range.pageCount !== undefined &&
-    range.pageCount <= 1 &&
-    hasNextPage !== true &&
-    range.page === 1 &&
-    cannotExpandToMultiplePages;
-
-  const previousShouldHideRef = useRef(currentShouldHide);
-  useEffect(() => {
-    if (!isLoading) {
-      previousShouldHideRef.current = currentShouldHide;
-    }
-  }, [isLoading, currentShouldHide]);
-
-  const hideBars =
-    position === "none" ||
-    (isLoading ? previousShouldHideRef.current : currentShouldHide);
-
-  const summary = isLoading ? previousSummaryRef.current : currentSummary;
+  const currentShouldHide = shouldAutoHidePagination({
+    range,
+    pageSize,
+    pageSizeOptions,
+    allowPageSizeChange,
+    totalRows,
+    hasNextPage,
+  });
+  const shouldHide = useSettledValue(currentShouldHide, isLoading);
+  const hideBars = position === "none" || shouldHide;
 
   const baseNavLabel = navLabel ?? translate("Pagination.navLabel");
   const aboveNavLabel =
@@ -299,33 +320,12 @@ function useDataGridPagination(
   });
 
   if (process.env.NODE_ENV !== "production") {
-    if (canChangePageSize) {
-      if (pageSizeOptions.length === 0) {
-        consoleWarning(
-          "DataGrid pagination: `pageSizeOptions` must not be empty.",
-        );
-      }
-      if (new Set(pageSizeOptions).size !== pageSizeOptions.length) {
-        consoleWarning(
-          "DataGrid pagination: `pageSizeOptions` must contain unique values.",
-        );
-      }
-      if (
-        pageSizeOptions.some((size) => !Number.isInteger(size) || size <= 0)
-      ) {
-        consoleWarning(
-          "DataGrid pagination: `pageSizeOptions` must contain positive integers.",
-        );
-      }
-      if (!pageSizeOptions.includes(pageSize)) {
-        consoleWarning(
-          "DataGrid pagination: the effective `pageSize` is missing from `pageSizeOptions`.",
-        );
-      }
-    }
-    if (totalRows !== undefined && totalRows < 0) {
-      consoleWarning("DataGrid pagination: `totalRows` must not be negative.");
-    }
+    warnInvalidPaginationConfig({
+      canChangePageSize,
+      pageSize,
+      pageSizeOptions,
+      totalRows,
+    });
   }
 
   return useMemo(
