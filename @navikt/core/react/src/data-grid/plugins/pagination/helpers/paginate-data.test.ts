@@ -12,9 +12,10 @@ describe("paginateData", () => {
     expect(paginateData(ROWS, 3, 10)).toEqual([21, 22, 23, 24, 25]);
   });
 
-  test("returns an empty array for empty data or out-of-range page", () => {
+  test("returns an empty array for empty data and clamps out-of-range pages to the last page", () => {
     expect(paginateData([], 1, 10)).toEqual([]);
-    expect(paginateData(ROWS, 4, 10)).toEqual([]);
+    expect(paginateData([], 4, 10)).toEqual([]);
+    expect(paginateData(ROWS, 4, 10)).toEqual([21, 22, 23, 24, 25]);
   });
 
   test("sanitizes zero, negative, fractional, and non-finite page values", () => {

@@ -14,6 +14,7 @@ function sanitizePageSize(pageSize: number): number {
  *
  * Pure utility for client-side pagination. For server-side pagination
  * where data is already sliced, pass the page rows directly to `DataGrid`.
+ * Clamps out-of-range pages to `[1, pageCount]` so the rendered rows match `getPaginationRange`.
  *
  * @param data - Full data array
  * @param page - Current page number (1-based)
@@ -33,7 +34,8 @@ function paginateData<T>(
   pageSize: number,
 ): T[] {
   const size = sanitizePageSize(pageSize);
-  const currentPage = sanitizePage(page);
+  const pageCount = Math.max(1, Math.ceil(data.length / size));
+  const currentPage = Math.min(sanitizePage(page), pageCount);
   const start = (currentPage - 1) * size;
   return data.slice(start, start + size);
 }

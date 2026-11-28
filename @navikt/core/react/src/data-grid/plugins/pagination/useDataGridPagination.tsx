@@ -12,15 +12,12 @@ import {
   type DataGridPaginationContextValue,
 } from "./context/DataGridPagination.context";
 import { DEFAULT_PAGE_SIZE, sanitizePageSize } from "./helpers/paginate-data";
-import {
-  type PaginationRange,
-  getPaginationRange,
-} from "./helpers/pagination-range";
+import { getPaginationRange } from "./helpers/pagination-range";
 
 const DEFAULT_PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
 /**
- * Keeps the last settled value so UI state (summary, auto-hide) does not flicker while loading.
+ * Holds the previous non-loading value (or initial value on first load) so summary text does not flicker while loading.
  * Pass a stable or memoized `value` when `T` is an object so `Object.is` avoids redundant state updates.
  */
 function useSettledValue<T>(value: T, isLoading: boolean): T {
@@ -31,38 +28,6 @@ function useSettledValue<T>(value: T, isLoading: boolean): T {
   }
 
   return isLoading ? settled : value;
-}
-
-function shouldAutoHidePagination({
-  range,
-  pageSize,
-  pageSizeOptions,
-  canChangePageSize,
-  totalRows,
-}: {
-  range: PaginationRange;
-  pageSize: number;
-  pageSizeOptions: number[];
-  canChangePageSize: boolean;
-  totalRows: number | undefined;
-}): boolean {
-  const validPageSizeOptions = pageSizeOptions.filter(
-    (size) => Number.isFinite(size) && size >= 1,
-  );
-  const minPageSizeOption =
-    validPageSizeOptions.length > 0
-      ? Math.min(...validPageSizeOptions)
-      : pageSize;
-
-  /*
-   * Only auto-hide when a single page cannot become multi-page via the page-size menu,
-   * preventing page-size lock-out and focus loss when switching to a larger page size.
-   */
-  const cannotExpandToMultiplePages =
-    !canChangePageSize ||
-    (totalRows !== undefined && totalRows <= minPageSizeOption);
-
-  return range.pageCount === 1 && cannotExpandToMultiplePages;
 }
 
 interface DataGridPaginationWrapperInternalProps {
@@ -118,16 +83,6 @@ function DataGridPaginationWrapperInternal({
   );
   const summary = useSettledValue(currentSummary, isLoading);
 
-  const currentShouldHide = shouldAutoHidePagination({
-    range,
-    pageSize,
-    pageSizeOptions,
-    canChangePageSize: setPageSize !== undefined,
-    totalRows,
-  });
-  const shouldHide = useSettledValue(currentShouldHide, isLoading);
-  const hideBars = position === "none" || shouldHide;
-
   const baseNavLabel = navLabel ?? translate("Pagination.navLabel");
   const aboveNavLabel =
     position === "both"
@@ -138,8 +93,8 @@ function DataGridPaginationWrapperInternal({
       ? translate("Pagination.navLabelBelow", { label: baseNavLabel })
       : baseNavLabel;
 
-  const showAbove = !hideBars && (position === "above" || position === "both");
-  const showBelow = !hideBars && (position === "below" || position === "both");
+  const showAbove = position === "above" || position === "both";
+  const showBelow = position === "below" || position === "both";
 
   const contextValue: DataGridPaginationContextValue = useMemo(
     () => ({
