@@ -39,14 +39,12 @@ function shouldAutoHidePagination({
   pageSizeOptions,
   canChangePageSize,
   totalRows,
-  hasNextPage,
 }: {
   range: PaginationRange;
   pageSize: number;
   pageSizeOptions: number[];
   canChangePageSize: boolean;
   totalRows: number | undefined;
-  hasNextPage: boolean | undefined;
 }): boolean {
   const validPageSizeOptions = pageSizeOptions.filter(
     (size) => Number.isFinite(size) && size >= 1,
@@ -64,13 +62,7 @@ function shouldAutoHidePagination({
     !canChangePageSize ||
     (totalRows !== undefined && totalRows <= minPageSizeOption);
 
-  return (
-    range.pageCount !== undefined &&
-    range.pageCount <= 1 &&
-    hasNextPage !== true &&
-    range.page === 1 &&
-    cannotExpandToMultiplePages
-  );
+  return range.pageCount === 1 && cannotExpandToMultiplePages;
 }
 
 interface DataGridPaginationWrapperInternalProps {
@@ -82,7 +74,7 @@ interface DataGridPaginationWrapperInternalProps {
   position: DataGridPaginationPosition;
   navLabel: string | undefined;
   onPageChange: (page: number) => void;
-  onPageSizeChange: ((pageSize: number) => void) | undefined;
+  setPageSize: ((pageSize: number) => void) | undefined;
   children: React.ReactNode;
 }
 
@@ -95,7 +87,7 @@ function DataGridPaginationWrapperInternal({
   position,
   navLabel,
   onPageChange,
-  onPageSizeChange,
+  setPageSize,
   children,
 }: DataGridPaginationWrapperInternalProps) {
   const { isLoading = false, data, gridId } = useDataGridContext();
@@ -120,14 +112,6 @@ function DataGridPaginationWrapperInternal({
     }
   });
 
-  const handlePageSizeChange = useEventCallback((nextSize: number) => {
-    if (nextSize === pageSize) {
-      return;
-    }
-    onPageSizeChange?.(nextSize);
-  });
-  const setPageSize = onPageSizeChange ? handlePageSizeChange : undefined;
-
   const currentSummary = useMemo(
     () => ({ from: range.from, to: range.to, totalRows }),
     [range.from, range.to, totalRows],
@@ -140,7 +124,6 @@ function DataGridPaginationWrapperInternal({
     pageSizeOptions,
     canChangePageSize: setPageSize !== undefined,
     totalRows,
-    hasNextPage,
   });
   const shouldHide = useSettledValue(currentShouldHide, isLoading);
   const hideBars = position === "none" || shouldHide;
@@ -261,12 +244,12 @@ function useDataGridPagination(
   );
 
   const stableOnPageChange = useEventCallback(onPageChange);
-  const stableOnPageSizeChange = useEventCallback((size: number) => {
-    onPageSizeChange?.(size);
+  const stableOnPageSizeChange = useEventCallback((nextSize: number) => {
+    if (nextSize !== pageSize) {
+      onPageSizeChange?.(nextSize);
+    }
   });
-  const resolvedOnPageSizeChange = onPageSizeChange
-    ? stableOnPageSizeChange
-    : undefined;
+  const setPageSize = onPageSizeChange ? stableOnPageSizeChange : undefined;
 
   return useMemo(
     (): DataGridPlugin => ({
@@ -280,7 +263,7 @@ function useDataGridPagination(
           position={position}
           navLabel={navLabel}
           onPageChange={stableOnPageChange}
-          onPageSizeChange={resolvedOnPageSizeChange}
+          setPageSize={setPageSize}
         >
           {children}
         </DataGridPaginationWrapperInternal>
@@ -295,7 +278,7 @@ function useDataGridPagination(
       position,
       navLabel,
       stableOnPageChange,
-      resolvedOnPageSizeChange,
+      setPageSize,
     ],
   );
 }
