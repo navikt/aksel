@@ -144,16 +144,13 @@ function DataGridPaginationWrapperInternal({
   const pageRowCount = data.length;
 
   const resolveRange = (targetPage: number) =>
-    getPaginationRange(
-      totalRows !== undefined
-        ? { page: targetPage, pageSize, pageRowCount, totalRows }
-        : {
-            page: targetPage,
-            pageSize,
-            pageRowCount,
-            hasNextPage: Boolean(hasNextPage),
-          },
-    );
+    getPaginationRange({
+      page: targetPage,
+      pageSize,
+      pageRowCount,
+      totalRows,
+      hasNextPage,
+    });
 
   const range = resolveRange(page);
 

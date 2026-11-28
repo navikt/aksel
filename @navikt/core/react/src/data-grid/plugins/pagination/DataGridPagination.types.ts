@@ -1,23 +1,14 @@
 type DataGridPaginationPosition = "below" | "above" | "both" | "none";
 
-/** Known total row count, or cursor-style unknown total via `hasNextPage`. */
-type DataGridPaginationTotal =
-  | {
-      /** Count of top-level rows across all pages. */
-      totalRows: number;
-      hasNextPage?: never;
-    }
-  | {
-      /** Whether a page exists after the current one. Use when the total is unknown. */
-      hasNextPage: boolean;
-      totalRows?: never;
-    };
-
 type UseDataGridPaginationConfig = {
   /** Current page number (1-based; first page is 1). */
   page: number;
   /** Called with the requested 1-based page. */
   onPageChange: (page: number) => void;
+  /** Count of top-level rows across all pages. Takes precedence over `hasNextPage`. */
+  totalRows?: number;
+  /** Whether a page exists after the current one. Use when `totalRows` is unknown. */
+  hasNextPage?: boolean;
   /**
    * Number of rows per page.
    * @default 10
@@ -49,10 +40,6 @@ type UseDataGridPaginationConfig = {
    * When `position` is `"both"`, each landmark is suffixed with its position so both remain distinct.
    */
   navLabel?: string;
-} & DataGridPaginationTotal;
-
-export type {
-  DataGridPaginationPosition,
-  DataGridPaginationTotal,
-  UseDataGridPaginationConfig,
 };
+
+export type { DataGridPaginationPosition, UseDataGridPaginationConfig };

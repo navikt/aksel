@@ -1,4 +1,3 @@
-import type { DataGridPaginationTotal } from "../DataGridPagination.types";
 import { sanitizePage, sanitizePageSize } from "./paginate-data";
 
 type PaginationRangeOptions = {
@@ -7,7 +6,11 @@ type PaginationRangeOptions = {
   pageSize: number;
   /** Number of rows currently rendered on the page (`data.length`). */
   pageRowCount: number;
-} & DataGridPaginationTotal;
+  /** Count of top-level rows across all pages. Takes precedence over `hasNextPage`. */
+  totalRows?: number;
+  /** Whether a page exists after the current one. Use when `totalRows` is unknown. */
+  hasNextPage?: boolean;
+};
 
 type PaginationRange = {
   /** 1-based resolved page number. */
