@@ -1,6 +1,5 @@
 import React, { useContext } from "react";
 import { useDataGridContext } from "../../../root/DataGridRoot.context";
-import type { DataGridPaginationAlign } from "../DataGridPagination.types";
 
 type DataGridPaginationContextValue = {
   ownerGridId: symbol;
@@ -16,7 +15,6 @@ type DataGridPaginationContextValue = {
   pageSizeOptions: number[];
   allowPageSizeChange: boolean;
   isLoading: boolean;
-  align: DataGridPaginationAlign;
   showAbove: boolean;
   showBelow: boolean;
   aboveNavLabel: string;

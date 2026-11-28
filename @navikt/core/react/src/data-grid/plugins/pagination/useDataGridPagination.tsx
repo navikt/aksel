@@ -5,7 +5,6 @@ import { useI18n } from "../../../utils/i18n/i18n.hooks";
 import { useDataGridContext } from "../../root/DataGridRoot.context";
 import type { DataGridPlugin } from "../dataGridPlugins";
 import type {
-  DataGridPaginationAlign,
   DataGridPaginationPosition,
   UseDataGridPaginationConfig,
 } from "./DataGridPagination.types";
@@ -121,7 +120,6 @@ interface DataGridPaginationWrapperInternalProps {
   totalRows: number | undefined;
   hasNextPage: boolean | undefined;
   position: DataGridPaginationPosition;
-  align: DataGridPaginationAlign;
   navLabel: string | undefined;
   onPageChange: (page: number) => void;
   onPageSizeChange: (pageSize: number) => void;
@@ -136,7 +134,6 @@ function DataGridPaginationWrapperInternal({
   totalRows,
   hasNextPage,
   position,
-  align,
   navLabel,
   onPageChange,
   onPageSizeChange,
@@ -218,7 +215,6 @@ function DataGridPaginationWrapperInternal({
       pageSizeOptions,
       allowPageSizeChange,
       isLoading,
-      align,
       showAbove,
       showBelow,
       aboveNavLabel,
@@ -239,7 +235,6 @@ function DataGridPaginationWrapperInternal({
       pageSizeOptions,
       allowPageSizeChange,
       isLoading,
-      align,
       showAbove,
       showBelow,
       aboveNavLabel,
@@ -298,7 +293,6 @@ function useDataGridPagination(
     totalRows,
     hasNextPage,
     position = "below",
-    align = "end",
     navLabel,
   } = config;
 
@@ -339,7 +333,6 @@ function useDataGridPagination(
           totalRows={totalRows}
           hasNextPage={hasNextPage}
           position={position}
-          align={align}
           navLabel={navLabel}
           onPageChange={stableOnPageChange}
           onPageSizeChange={stableOnPageSizeChange}
@@ -356,7 +349,6 @@ function useDataGridPagination(
       totalRows,
       hasNextPage,
       position,
-      align,
       navLabel,
       stableOnPageChange,
       stableOnPageSizeChange,

@@ -1,7 +1,5 @@
 type DataGridPaginationPosition = "below" | "above" | "both" | "none";
 
-type DataGridPaginationAlign = "start" | "end";
-
 /** Known total row count, or cursor-style unknown total via `hasNextPage`. */
 type DataGridPaginationTotal =
   | {
@@ -47,11 +45,6 @@ type UseDataGridPaginationConfig = {
    */
   position?: DataGridPaginationPosition;
   /**
-   * Horizontal alignment of the pagination bar within its container.
-   * @default "end"
-   */
-  align?: DataGridPaginationAlign;
-  /**
    * Accessible label for the pagination navigation landmark.
    * When `position` is `"both"`, each landmark is suffixed with its position so both remain distinct.
    */
@@ -59,7 +52,6 @@ type UseDataGridPaginationConfig = {
 } & DataGridPaginationTotal;
 
 export type {
-  DataGridPaginationAlign,
   DataGridPaginationPosition,
   DataGridPaginationTotal,
   UseDataGridPaginationConfig,
