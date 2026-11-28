@@ -16,6 +16,7 @@ type UseDataGridPaginationConfig = {
   pageSize?: number;
   /**
    * Called when the user selects a new page size.
+   * When provided, a page-size menu is shown.
    * Does not automatically call `onPageChange`; reset `page` to `1` here if needed.
    */
   onPageSizeChange?: (pageSize: number) => void;
@@ -24,12 +25,6 @@ type UseDataGridPaginationConfig = {
    * @default [10, 25, 50, 100]
    */
   pageSizeOptions?: number[];
-  /**
-   * Whether users can change the page size.
-   * The page-size menu is shown when `onPageSizeChange` is provided and this is not `false`.
-   * @default true
-   */
-  allowPageSizeChange?: boolean;
   /**
    * Where to render the pagination bar relative to the table.
    * @default "below"

@@ -13,14 +13,13 @@ type DataGridPaginationContextValue = {
   totalRows: number | undefined;
   pageSize: number;
   pageSizeOptions: number[];
-  allowPageSizeChange: boolean;
   isLoading: boolean;
   showAbove: boolean;
   showBelow: boolean;
   aboveNavLabel: string;
   belowNavLabel: string;
   setPage: (page: number) => void;
-  setPageSize: (size: number) => void;
+  setPageSize: ((size: number) => void) | undefined;
 };
 
 const DataGridPaginationContext = React.createContext<

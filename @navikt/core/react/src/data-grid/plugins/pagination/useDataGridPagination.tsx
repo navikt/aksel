@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from "react";
-import { consoleWarning } from "../../../utils/helpers/consoleWarning";
 import { useEventCallback } from "../../../utils/hooks";
 import { useI18n } from "../../../utils/i18n/i18n.hooks";
 import { useDataGridContext } from "../../root/DataGridRoot.context";
@@ -38,14 +37,14 @@ function shouldAutoHidePagination({
   range,
   pageSize,
   pageSizeOptions,
-  allowPageSizeChange,
+  canChangePageSize,
   totalRows,
   hasNextPage,
 }: {
   range: PaginationRange;
   pageSize: number;
   pageSizeOptions: number[];
-  allowPageSizeChange: boolean;
+  canChangePageSize: boolean;
   totalRows: number | undefined;
   hasNextPage: boolean | undefined;
 }): boolean {
@@ -62,7 +61,7 @@ function shouldAutoHidePagination({
    * preventing page-size lock-out and focus loss when switching to a larger page size.
    */
   const cannotExpandToMultiplePages =
-    !allowPageSizeChange ||
+    !canChangePageSize ||
     (totalRows !== undefined && totalRows <= minPageSizeOption);
 
   return (
@@ -74,55 +73,16 @@ function shouldAutoHidePagination({
   );
 }
 
-function warnInvalidPaginationConfig({
-  canChangePageSize,
-  pageSize,
-  pageSizeOptions,
-  totalRows,
-}: {
-  canChangePageSize: boolean;
-  pageSize: number;
-  pageSizeOptions: number[];
-  totalRows: number | undefined;
-}) {
-  if (canChangePageSize) {
-    if (pageSizeOptions.length === 0) {
-      consoleWarning(
-        "DataGrid pagination: `pageSizeOptions` must not be empty.",
-      );
-    }
-    if (new Set(pageSizeOptions).size !== pageSizeOptions.length) {
-      consoleWarning(
-        "DataGrid pagination: `pageSizeOptions` must contain unique values.",
-      );
-    }
-    if (pageSizeOptions.some((size) => !Number.isInteger(size) || size <= 0)) {
-      consoleWarning(
-        "DataGrid pagination: `pageSizeOptions` must contain positive integers.",
-      );
-    }
-    if (!pageSizeOptions.includes(pageSize)) {
-      consoleWarning(
-        "DataGrid pagination: the effective `pageSize` is missing from `pageSizeOptions`.",
-      );
-    }
-  }
-  if (totalRows !== undefined && totalRows < 0) {
-    consoleWarning("DataGrid pagination: `totalRows` must not be negative.");
-  }
-}
-
 interface DataGridPaginationWrapperInternalProps {
   page: number;
   pageSize: number;
   pageSizeOptions: number[];
-  allowPageSizeChange: boolean;
   totalRows: number | undefined;
   hasNextPage: boolean | undefined;
   position: DataGridPaginationPosition;
   navLabel: string | undefined;
   onPageChange: (page: number) => void;
-  onPageSizeChange: (pageSize: number) => void;
+  onPageSizeChange: ((pageSize: number) => void) | undefined;
   children: React.ReactNode;
 }
 
@@ -130,7 +90,6 @@ function DataGridPaginationWrapperInternal({
   page,
   pageSize,
   pageSizeOptions,
-  allowPageSizeChange,
   totalRows,
   hasNextPage,
   position,
@@ -161,12 +120,13 @@ function DataGridPaginationWrapperInternal({
     }
   });
 
-  const setPageSize = useEventCallback((nextSize: number) => {
+  const handlePageSizeChange = useEventCallback((nextSize: number) => {
     if (nextSize === pageSize) {
       return;
     }
-    onPageSizeChange(nextSize);
+    onPageSizeChange?.(nextSize);
   });
+  const setPageSize = onPageSizeChange ? handlePageSizeChange : undefined;
 
   const currentSummary = useMemo(
     () => ({ from: range.from, to: range.to, totalRows }),
@@ -178,7 +138,7 @@ function DataGridPaginationWrapperInternal({
     range,
     pageSize,
     pageSizeOptions,
-    allowPageSizeChange,
+    canChangePageSize: setPageSize !== undefined,
     totalRows,
     hasNextPage,
   });
@@ -210,7 +170,6 @@ function DataGridPaginationWrapperInternal({
       totalRows: summary.totalRows,
       pageSize,
       pageSizeOptions,
-      allowPageSizeChange,
       isLoading,
       showAbove,
       showBelow,
@@ -230,7 +189,6 @@ function DataGridPaginationWrapperInternal({
       summary.totalRows,
       pageSize,
       pageSizeOptions,
-      allowPageSizeChange,
       isLoading,
       showAbove,
       showBelow,
@@ -286,7 +244,6 @@ function useDataGridPagination(
     pageSize: pageSizeProp = DEFAULT_PAGE_SIZE,
     onPageSizeChange,
     pageSizeOptions: pageSizeOptionsProp = DEFAULT_PAGE_SIZE_OPTIONS,
-    allowPageSizeChange = true,
     totalRows,
     hasNextPage,
     position = "below",
@@ -294,8 +251,6 @@ function useDataGridPagination(
   } = config;
 
   const pageSize = sanitizePageSize(pageSizeProp);
-  const canChangePageSize =
-    allowPageSizeChange && onPageSizeChange !== undefined;
 
   /* Keeps the reference stable when consumers pass a new array literal with identical values */
   const pageSizeOptionsKey = pageSizeOptionsProp.join(",");
@@ -309,15 +264,9 @@ function useDataGridPagination(
   const stableOnPageSizeChange = useEventCallback((size: number) => {
     onPageSizeChange?.(size);
   });
-
-  if (process.env.NODE_ENV !== "production") {
-    warnInvalidPaginationConfig({
-      canChangePageSize,
-      pageSize,
-      pageSizeOptions,
-      totalRows,
-    });
-  }
+  const resolvedOnPageSizeChange = onPageSizeChange
+    ? stableOnPageSizeChange
+    : undefined;
 
   return useMemo(
     (): DataGridPlugin => ({
@@ -326,13 +275,12 @@ function useDataGridPagination(
           page={page}
           pageSize={pageSize}
           pageSizeOptions={pageSizeOptions}
-          allowPageSizeChange={canChangePageSize}
           totalRows={totalRows}
           hasNextPage={hasNextPage}
           position={position}
           navLabel={navLabel}
           onPageChange={stableOnPageChange}
-          onPageSizeChange={stableOnPageSizeChange}
+          onPageSizeChange={resolvedOnPageSizeChange}
         >
           {children}
         </DataGridPaginationWrapperInternal>
@@ -342,13 +290,12 @@ function useDataGridPagination(
       page,
       pageSize,
       pageSizeOptions,
-      canChangePageSize,
       totalRows,
       hasNextPage,
       position,
       navLabel,
       stableOnPageChange,
-      stableOnPageSizeChange,
+      resolvedOnPageSizeChange,
     ],
   );
 }
