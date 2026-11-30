@@ -42,11 +42,11 @@ interface ComboboxProps<
    */
   name?: string;
   /**
-   * Maximum width of the field that shows current value.
+   * Maximum width of the trigger (the button that shows the current value).
    *
    * **NB: Use a unit that scales with the font size, such as rem or em.**
    */
-  fieldMaxWidth?: string;
+  controlMaxWidth?: string;
 }
 
 const Combobox = forwardRef(
@@ -55,7 +55,7 @@ const Combobox = forwardRef(
       label,
       hideLabel,
       name,
-      fieldMaxWidth,
+      controlMaxWidth,
       size: sizeProp,
       error,
       errorId: errorIdProp,
@@ -121,7 +121,7 @@ const Combobox = forwardRef(
             ref={ref}
             hasError={hasError}
             containerStyle={
-              fieldMaxWidth ? { maxWidth: fieldMaxWidth } : undefined
+              controlMaxWidth ? { maxWidth: controlMaxWidth } : undefined
             }
           />
         </ComboboxTrigger>
@@ -207,7 +207,7 @@ interface ComboboxSingleProps<
  *   label="Select country"
  *   name="country"
  *   options={countries}
- *   fieldMaxWidth="12rem"
+ *   controlMaxWidth="12rem"
  * />
  * ```
  */
