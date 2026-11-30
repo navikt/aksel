@@ -10,7 +10,6 @@ import { Button } from "../../button";
 import { Dialog } from "../../dialog";
 import { Portal } from "../../portal";
 import Spacer from "../../primitives/stack/Spacer";
-import { useClientLayoutEffect } from "../../utils-external";
 import { DismissableLayer } from "../../utils/components/dismissablelayer/DismissableLayer";
 import { Floating } from "../../utils/components/floating/Floating";
 import { getSideAndAlignFromPlacement } from "../../utils/components/floating/Floating.utils";
@@ -138,24 +137,22 @@ const CoachRoot = (props: CoachProps) => {
   const anchorRef =
     currentStep?.type === "anchor" ? currentStep.anchorRef : undefined;
 
-  useClientLayoutEffect(() => {
-    // Smooth scroll to the anchor element if it's outside the viewport
-    const nextAnchorEl = anchorRef?.current ?? null;
-    if (!showTour) {
+  // Smooth scroll to the anchor element if it's outside the viewport
+  useEffect(() => {
+    const nextAnchorEl = showTour ? (anchorRef?.current ?? null) : null;
+    setAnchorEl(nextAnchorEl);
+    if (!nextAnchorEl) {
       return;
     }
 
-    if (nextAnchorEl) {
-      nextAnchorEl.scrollIntoView({
-        block: "nearest",
-        inline: "center",
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "auto"
-          : "smooth",
-      });
-    }
-
-    setAnchorEl(nextAnchorEl);
+    const reduceMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    nextAnchorEl.scrollIntoView?.({
+      block: "nearest",
+      inline: "center",
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
   }, [anchorRef, showTour, activeStepIndex]);
 
   useEffect(() => {
@@ -503,37 +500,37 @@ const Coach = Object.assign(CoachRoot, {
 
 export {
   Coach,
-  CoachStep,
-  CoachTitle,
-  CoachDescription,
+  CoachBeacon,
   CoachCloseTrigger,
-  CoachTrigger,
-  CoachProgress,
-  CoachNextTrigger,
-  CoachPreviousTrigger,
+  CoachDescription,
   CoachFooter,
   CoachImage,
-  CoachBeacon,
+  CoachNextTrigger,
+  CoachPreviousTrigger,
+  CoachProgress,
+  CoachStep,
+  CoachTitle,
+  CoachTrigger,
 };
 
 export type {
   CoachAnchorStep,
-  CoachDialogStep,
-  CoachStepBase,
-  CoachStepItem,
-  CoachStepTarget,
-  CoachProps,
-  CoachTourProps,
-  CoachSingleStepProps,
-  CoachStepProps,
-  CoachTitleProps,
-  CoachDescriptionProps,
+  CoachBeaconProps,
   CoachCloseTriggerProps,
-  CoachTriggerProps,
-  CoachProgressProps,
-  CoachNextTriggerProps,
-  CoachPreviousTriggerProps,
+  CoachDescriptionProps,
+  CoachDialogStep,
   CoachFooterProps,
   CoachImageProps,
-  CoachBeaconProps,
+  CoachNextTriggerProps,
+  CoachPreviousTriggerProps,
+  CoachProgressProps,
+  CoachProps,
+  CoachSingleStepProps,
+  CoachStepBase,
+  CoachStepItem,
+  CoachStepProps,
+  CoachStepTarget,
+  CoachTitleProps,
+  CoachTourProps,
+  CoachTriggerProps,
 };
