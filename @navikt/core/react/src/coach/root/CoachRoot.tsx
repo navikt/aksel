@@ -446,7 +446,7 @@ const CoachRoot = (props: CoachProps) => {
                     className="aksel-coach__anchor"
                   >
                     <div
-                      className="aksel-coach__anchor_content"
+                      className="aksel-coach__anchor-content"
                       data-coach-step-size={getStepSize()}
                       data-coach-step-width={getStepWidth()}
                     >
