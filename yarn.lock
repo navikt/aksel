@@ -5400,7 +5400,7 @@ __metadata:
   resolution: "@navikt/ds-css@workspace:@navikt/core/css"
   dependencies:
     "@navikt/ds-tokens": "npm:^8.23.2"
-    browserslist: "npm:^4.28.7"
+    browserslist: "npm:^4.29.6"
     esbuild: "npm:^0.28.2"
     fast-glob: "npm:3.3.3"
     lightningcss: "npm:^1.33.0"
@@ -11737,7 +11737,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"browserslist@npm:^4.26.3":
+"browserslist@npm:^4.26.3, browserslist@npm:^4.29.6":
   version: 4.29.6
   resolution: "browserslist@npm:4.29.6"
   dependencies:
