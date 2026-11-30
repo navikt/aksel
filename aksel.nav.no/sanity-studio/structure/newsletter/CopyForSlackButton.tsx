@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { CheckmarkIcon, FilesIcon } from "@navikt/aksel-icons";
+import { FilesIcon } from "@navikt/aksel-icons";
 import { Button } from "@navikt/ds-react";
 import type { FeedbackT } from "./feedback";
 import { toSlackHtml } from "./format-slack-message";
@@ -13,8 +12,6 @@ export const CopyForSlackButton = ({
   text,
   onFeedback,
 }: CopyForSlackButtonProps) => {
-  const [copied, setCopied] = useState(false);
-
   const copyAsRichText = async () => {
     onFeedback(null);
     try {
@@ -24,8 +21,6 @@ export const CopyForSlackButton = ({
           "text/plain": new Blob([text], { type: "text/plain" }),
         }),
       ]);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
       onFeedback({
         status: "success",
         message: "Kopiert. Lim inn teksten i Slack.",
@@ -48,12 +43,11 @@ export const CopyForSlackButton = ({
     }
   };
 
-  /* Only the icon changes, so the button keeps its width */
   return (
     <Button
       variant="secondary"
       size="small"
-      icon={copied ? <CheckmarkIcon aria-hidden /> : <FilesIcon aria-hidden />}
+      icon={<FilesIcon aria-hidden />}
       onClick={copyAsRichText}
       disabled={!text.trim()}
     >
