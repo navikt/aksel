@@ -10,10 +10,8 @@ import {
 export type QueryDateRangeT = { from: Date; to: Date };
 
 /**
- * Fetches published newsletter entries for the date range.
- *
- * Uses SWR since it's already a Studio dependency; it handles loading/error state, stale responses and caching.
- * If SWR is removed, this can be rewritten to `useEffect`
+ * Immutable: no refetch on focus or reconnect, so the text isn't regenerated (and edits lost) while editing.
+ * `revalidateOnMount` still refetches when the pane is opened, so newly published content is included.
  */
 export const useBuildNewsletterEntries = (
   dateRange: QueryDateRangeT | undefined,
