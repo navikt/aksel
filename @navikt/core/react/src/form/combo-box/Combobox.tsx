@@ -42,7 +42,7 @@ interface ComboboxProps<
    */
   name?: string;
   /**
-   * Maximum width of the trigger (the button that shows the current value).
+   * Maximum width of the trigger (the element that shows the currently selected value).
    *
    * **NB: Use a unit that scales with the font size, such as rem or em.**
    */
