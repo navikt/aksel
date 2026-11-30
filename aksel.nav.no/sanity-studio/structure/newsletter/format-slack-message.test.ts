@@ -50,6 +50,42 @@ describe("formatSlackMessage", () => {
     expect(message).not.toContain("### Design\n");
   });
 
+  test("puts the summary before the link, dropping sentences that go past the limit", () => {
+    const message = formatSlackMessage(
+      {
+        articles: [
+          {
+            _id: "1",
+            _type: "aksel_artikkel",
+            heading: "Skjema",
+            slug: { current: "god-praksis/artikler/skjema" },
+            summary: "Slik lager du\nskjema som er enkle å fylle ut.",
+            date: "2026-11-17T10:00:00Z",
+          },
+        ],
+        changelog: [
+          {
+            _id: "2",
+            _type: "ds_endringslogg_artikkel",
+            heading: "Dialog",
+            slug: { current: "dialog" },
+            endringstype: "design",
+            summary: `Første setning. ${"Andre setning er lang. ".repeat(10)}`,
+            date: "2026-11-18T10:00:00Z",
+          },
+        ],
+      },
+      period,
+    );
+
+    expect(message).toContain(
+      "- **Skjema**: Slik lager du skjema som er enkle å fylle ut. [Les mer](https://aksel.nav.no/god-praksis/artikler/skjema)",
+    );
+    expect(message).toContain(
+      `- **Dialog**: Første setning. ${"Andre setning er lang. ".repeat(8).trim()} [Les mer](https://aksel.nav.no/grunnleggende/endringslogg/dialog)`,
+    );
+  });
+
   test("uses full dates when the period spans more than one week", () => {
     expect(
       formatSlackMessage(

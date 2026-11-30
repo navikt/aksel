@@ -19,9 +19,36 @@ const ARTICLE_SECTIONS: { title: string; types: string[] }[] = [
   { title: "Annet", types: ["aksel_standalone"] },
 ];
 
+const SUMMARY_MAX_LENGTH = 200;
+
+// Assume that a sentence ends with . ! or ? followed by a space or the end of the text
+const SENTENCES_WITHIN_LIMIT = new RegExp(
+  `^.{0,${SUMMARY_MAX_LENGTH - 1}}[.!?](?= |$)`,
+);
+const FIRST_SENTENCE = /^.+?[.!?](?= |$)/;
+
+// Keep as many sentences as we can fit within the limit, and always the first one
+const shorten = (text: string) => {
+  const singleLine = text.replace(/\s+/g, " ").trim();
+  if (singleLine.length <= SUMMARY_MAX_LENGTH) {
+    return singleLine;
+  }
+  return (
+    singleLine.match(SENTENCES_WITHIN_LIMIT)?.[0] ??
+    singleLine.match(FIRST_SENTENCE)?.[0] ??
+    singleLine
+  );
+};
+
 const formatLine = (entry: NewsletterArticleT) => {
   const title = entry.heading?.trim() || "";
   const url = resolveUrl(entry, "https://aksel.nav.no");
+
+  const summary = entry.summary?.trim();
+  if (summary) {
+    const readMore = url ? ` [Les mer](${url})` : "";
+    return `- **${title}**: ${shorten(summary)}${readMore}`;
+  }
   return url ? `- [${title}](${url})` : `- ${title}`;
 };
 
@@ -29,7 +56,7 @@ const formatSection = (heading: string, lines: string[]) =>
   lines.length > 0 ? [heading, ...lines].join("\n") : null;
 
 /**
- * Formats the entries as editable markdown, with `#` headings, `- ` lists and `[title](url)` links.
+ * Formats the entries as editable markdown, with `#` headings, `- ` lists, `**bold**` titles and `[title](url)` links.
  * Posted as is through the Slack API (`markdown_text`), and converted with `toSlackHtml` when copying.
  */
 export const formatSlackMessage = (
