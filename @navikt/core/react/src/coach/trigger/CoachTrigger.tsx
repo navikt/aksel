@@ -38,7 +38,6 @@ const CoachTrigger = forwardRef<HTMLButtonElement, CoachTriggerProps>(
 
     return (
       <Slot
-        type="button"
         {...restProps}
         ref={forwardedRef}
         aria-haspopup="dialog"

@@ -9,18 +9,19 @@
 }
 
 .aksel-coach__anchor_content {
-  --__axc-coach__content-width: calc(var(--ax-space-128) + var(--ax-space-128) + var(--ax-space-128) + var(--ax-space-16));
+  --__axc-coach-content-width: calc(var(--ax-space-128) + var(--ax-space-128) + var(--ax-space-128) + var(--ax-space-16));
 
   /* stylelint-disable-next-line csstools/value-no-unknown-custom-properties */
   max-height: var(--__axc-floating-available-height);
   padding: var(--ax-space-16) var(--ax-space-20);
-  width: var(--__axc-coach__content-width);
+  width: var(--__axc-coach-content-width);
+
   /* Creates a small gutter between screen-edges on smaller devices */
   max-width: calc(100vw - var(--ax-space-24));
   overflow: auto;
 
   &[data-coach-step-width="small"] {
-    --__axc-coach__content-width: calc(var(--ax-space-128) + var(--ax-space-128) + var(--ax-space-24));
+    --__axc-coach-content-width: calc(var(--ax-space-128) + var(--ax-space-128) + var(--ax-space-24));
   }
 
   &[data-coach-step-size="small"] {
@@ -30,12 +31,12 @@
 
 .aksel-coach__anchor_content,
 .aksel-coach__dialog-body {
-  --__axc-coach__top-bar-padding-b-e: var(--ax-space-12);
-  --__axc-coach__image-padding-b-e: var(--ax-space-16);
+  --__axc-coach-top-bar-padding-b-e: var(--ax-space-12);
+  --__axc-coach-image-padding-b-e: var(--ax-space-16);
 
   &[data-coach-step-size="small"] {
-    --__axc-coach__top-bar-padding-b-e: var(--ax-space-8);
-    --__axc-coach__image-padding-b-e: var(--ax-space-12);
+    --__axc-coach-top-bar-padding-b-e: var(--ax-space-8);
+    --__axc-coach-image-padding-b-e: var(--ax-space-12);
   }
 }
 
@@ -43,7 +44,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-block-end: var(--__axc-coach__top-bar-padding-b-e);
+  padding-block-end: var(--__axc-coach-top-bar-padding-b-e);
 }
 
 .aksel-coach__title,
@@ -62,7 +63,7 @@
 .aksel-coach__image-container {
   overflow: hidden;
   position: relative;
-  padding-block-end: var(--__axc-coach__image-padding-b-e);
+  padding-block-end: var(--__axc-coach-image-padding-b-e);
   display: flex;
 
   & :is(img, picture, svg, video) {
@@ -87,14 +88,14 @@
 }
 
 .aksel-coach__beacon-container {
-  --__axc-coach__beacon-size: var(--ax-space-16);
-  --__axc-coach__beacon-color: var(--ax-bg-strong);
+  --__axc-coach-beacon-size: var(--ax-space-16);
+  --__axc-coach-beacon-color: var(--ax-bg-strong);
 
   position: relative;
   all: unset;
   cursor: pointer;
-  width: calc(var(--__axc-coach__beacon-size) * 2);
-  height: calc(var(--__axc-coach__beacon-size) * 2);
+  width: calc(var(--__axc-coach-beacon-size) * 2);
+  height: calc(var(--__axc-coach-beacon-size) * 2);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -110,9 +111,9 @@
 
 .aksel-coach__beacon {
   position: absolute;
-  width: var(--__axc-coach__beacon-size);
-  height: var(--__axc-coach__beacon-size);
-  background-color: var(--__axc-coach__beacon-color);
+  width: var(--__axc-coach-beacon-size);
+  height: var(--__axc-coach-beacon-size);
+  background-color: var(--__axc-coach-beacon-color);
   border-radius: var(--ax-radius-full);
   border: 2px solid var(--ax-bg-default);
 
@@ -125,9 +126,9 @@
 
 .aksel-coach__beacon-pulse {
   position: absolute;
-  width: var(--__axc-coach__beacon-size);
-  height: var(--__axc-coach__beacon-size);
-  background-color: var(--__axc-coach__beacon-color);
+  width: var(--__axc-coach-beacon-size);
+  height: var(--__axc-coach-beacon-size);
+  background-color: var(--__axc-coach-beacon-color);
   border-radius: var(--ax-radius-full);
   animation: aksel-coach-pulse 3s infinite;
 
