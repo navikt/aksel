@@ -36,15 +36,20 @@ export const NewsletterSlackView = () => {
       onValidate: setValidation,
     });
 
+  const isInverted =
+    !!selectedRange?.from &&
+    !!selectedRange.to &&
+    selectedRange.from > selectedRange.to;
+
   const range = useMemo<QueryDateRangeT | undefined>(
     () =>
-      selectedRange?.from && selectedRange.to
+      selectedRange?.from && selectedRange.to && !isInverted
         ? {
             from: selectedRange.from,
             to: endOfDay(selectedRange.to),
           }
         : undefined,
-    [selectedRange],
+    [selectedRange, isInverted],
   );
   const { status, entries } = useBuildNewsletterEntries(range);
 
@@ -84,7 +89,11 @@ export const NewsletterSlackView = () => {
             <DatePicker.Input
               {...toInputProps}
               label="Til"
-              error={validation && getDateError(validation.to)}
+              error={
+                isInverted
+                  ? TO_BEFORE_FROM_ERROR
+                  : validation && getDateError(validation.to)
+              }
             />
           </HStack>
         </DatePicker>
@@ -133,6 +142,8 @@ export const NewsletterSlackView = () => {
   );
 };
 
+const TO_BEFORE_FROM_ERROR = "Til-datoen kan ikke være før fra-datoen.";
+
 const getDateError = (validation: RangeValidationT["to"]) => {
   if (validation.isEmpty) {
     return "Velg en dato.";
@@ -141,7 +152,7 @@ const getDateError = (validation: RangeValidationT["to"]) => {
     return "Ugyldig dato. Bruk formatet dd.mm.åååå.";
   }
   if (validation.isBeforeFrom) {
-    return "Til-datoen kan ikke være før fra-datoen.";
+    return TO_BEFORE_FROM_ERROR;
   }
   return undefined;
 };
