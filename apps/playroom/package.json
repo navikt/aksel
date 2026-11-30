@@ -4,7 +4,8 @@
   "version": "0.1.0",
   "scripts": {
     "start": "yarn build:config && yarn sync-imports && playroom start",
-    "build:playroom": "yarn build:config && yarn sync-imports && playroom build",
+    "build:playroom": "yarn build:config && yarn sync-imports && playroom build && yarn copy:frame-host",
+    "copy:frame-host": "node -e \"require('node:fs').cpSync('public', 'dist/sandbox', { recursive: true })\"",
     "build:config": "tsc --project ./tsconfig.json",
     "sync-imports": "tsx --tsconfig ./scripts/tsconfig.json ./scripts/generate-imports.ts"
   },
