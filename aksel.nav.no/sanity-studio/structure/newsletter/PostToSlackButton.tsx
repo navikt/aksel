@@ -72,7 +72,7 @@ export const PostToSlackButton = ({
           variant="primary"
           size="small"
           icon={<PaperplaneIcon aria-hidden />}
-          disabled={disabled || posting}
+          disabled={disabled}
         >
           Send til Slack
         </Button>
