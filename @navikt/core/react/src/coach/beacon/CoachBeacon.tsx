@@ -3,6 +3,8 @@ import type { AkselColor } from "../../types";
 import { cl, composeEventHandlers } from "../../utils/helpers";
 import { consoleWarning } from "../../utils/helpers/consoleWarning";
 import type { SpacingScale } from "../../utils/hooks/base-primitive/helpers/types";
+import { useI18n } from "../../utils/i18n/i18n.hooks";
+import { ComponentTranslation } from "../../utils/i18n/i18n.types";
 import { useCoachContext } from "../root/Coach.context";
 
 type CoachBeaconProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
@@ -14,6 +16,10 @@ type CoachBeaconProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
      * @see [📝 Documentation](https://aksel.nav.no/grunnleggende/styling/farger-tokens)
      */
     "data-color"?: AkselColor;
+    /**
+     * Translations for the Coach component.
+     */
+    translations?: ComponentTranslation<"Coach">;
   } & (
     | {
         /**
@@ -35,11 +41,9 @@ type CoachBeaconProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
  * @example
  * ```jsx
  * <Coach type="dialog" title="Help">
- *   <Coach.Trigger>
- *     <Coach.Beacon>
- *       <Button>Target</Button>
- *     </Coach.Beacon>
- *   </Coach.Trigger>
+ *   <Coach.Beacon>
+ *     <Button>Target</Button>
+ *   </Coach.Beacon>
  * </Coach>
  * ```
  */
@@ -53,12 +57,14 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledBy,
       "aria-hidden": ariaHidden,
+      translations,
       style,
       ...restProps
     },
     forwardedRef,
   ) => {
     const coach = useCoachContext(false);
+    const translate = useI18n("Coach", translations, coach?.coachTranslations);
 
     if (coach === undefined && onClick === undefined) {
       consoleWarning(
@@ -91,7 +97,7 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
         ref={forwardedRef}
         data-color={color}
         aria-hidden={ariaHidden}
-        aria-label={ariaLabel}
+        aria-label={ariaLabel ?? translate("openCoach")}
         aria-labelledby={ariaLabelledBy}
         aria-haspopup="dialog"
         className={cl("aksel-coach__beacon-container", className)}

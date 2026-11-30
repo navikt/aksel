@@ -28,11 +28,9 @@ const Example = () => {
           },
         ]}
       >
-        <Coach.Trigger>
-          <Coach.Beacon>
-            <Button ref={mediumRef}>Medium (standard)</Button>
-          </Coach.Beacon>
-        </Coach.Trigger>
+        <Coach.Beacon>
+          <Button ref={mediumRef}>Medium (standard)</Button>
+        </Coach.Beacon>
       </Coach>
       <Coach
         steps={[
@@ -55,11 +53,9 @@ const Example = () => {
           },
         ]}
       >
-        <Coach.Trigger>
-          <Coach.Beacon>
-            <Button ref={smallRef}>Small</Button>
-          </Coach.Beacon>
-        </Coach.Trigger>
+        <Coach.Beacon>
+          <Button ref={smallRef}>Small</Button>
+        </Coach.Beacon>
       </Coach>
     </HStack>
   );

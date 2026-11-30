@@ -13,11 +13,9 @@ const Example = () => {
       title="Et stegs coach"
       description="Denne coachen har kun ett steg."
     >
-      <Coach.Trigger>
-        <Coach.Beacon>
-          <Button ref={buttonRef}>Opprett oppgave</Button>
-        </Coach.Beacon>
-      </Coach.Trigger>
+      <Coach.Beacon>
+        <Button ref={buttonRef}>Opprett oppgave</Button>
+      </Coach.Beacon>
     </Coach>
   );
 };

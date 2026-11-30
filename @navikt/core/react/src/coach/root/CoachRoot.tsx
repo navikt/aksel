@@ -69,11 +69,9 @@ import { CoachContextProvider } from "./Coach.context";
  *     { id: "start", type: "anchor", anchorRef: buttonRef, title: "Start here." },
  *   ]}
  * >
- *   <Coach.Trigger>
- *     <Coach.Beacon>
- *       <Button>Start tour</Button>
- *     </Coach.Beacon>
- *   </Coach.Trigger>
+ *  <Coach.Beacon>
+ *    <Button>Start tour</Button>
+ *  </Coach.Beacon>
  * </Coach>
  * ```
  */
@@ -291,16 +289,16 @@ const CoachRoot = (props: CoachProps) => {
     // Prevent focus from interrupting the smooth scroll to the anchor.
     trigger.focus?.({ preventScroll: true });
 
-    // Returns undefined to override the default focus behavior of the FocusBoundary and Dialog components
-    return undefined;
+    // Returns undefined to override the default focus behavior of the FocusBoundary and Dialog components, and null to indicate no initial focus should be set.
+    return popup.contains(popup.ownerDocument.activeElement) ? undefined : null;
   }, [currentStep?.id]);
 
-  useClientLayoutEffect(() => {
+  /*useClientLayoutEffect(() => {
     // Dialog stays mounted between dialog steps, so its initial focus does not rerun.
     if (showTour && currentStep?.type === "dialog") {
       getInitialFocus();
     }
-  }, [showTour, currentStep?.type, getInitialFocus, stepElement]);
+  }, [showTour, currentStep?.type, getInitialFocus, stepElement]);*/
 
   const disableTourRef = useRef(false);
   useEffect(() => {

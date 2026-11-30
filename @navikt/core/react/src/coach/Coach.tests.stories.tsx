@@ -161,6 +161,9 @@ export const UncontrolledNavigation: Story = {
     );
     await userEvent.click(finalCloseButtons[finalCloseButtons.length - 1]);
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Start tour" })).toHaveFocus(),
+    );
     expect(args.onStepChange).toHaveBeenNthCalledWith(1, 1);
     expect(args.onStepChange).toHaveBeenNthCalledWith(2, 0);
     expect(args.onShowTourChange).toHaveBeenCalledWith(false);
@@ -694,8 +697,60 @@ export const SingleStep: SingleStepStory = {
     );
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Start tour" })).toHaveFocus(),
+    );
     expect(args.onShowTourChange).toHaveBeenCalledWith(false);
   },
+};
+
+export const DisabledNextInitialFocus: StoryObj<{ loading: boolean }> = {
+  args: {
+    loading: false,
+  },
+  render: ({ loading }) => (
+    <Tour
+      steps={dialogSteps}
+      renderStep={({ title }) => (
+        <Coach.Step>
+          <Coach.Title>{title}</Coach.Title>
+          <Coach.Footer>
+            <Coach.CloseTrigger>
+              <Button>Close</Button>
+            </Coach.CloseTrigger>
+            <Coach.NextTrigger>
+              <Button aria-label="Next" disabled={!loading} loading={loading}>
+                Next
+              </Button>
+            </Coach.NextTrigger>
+          </Coach.Footer>
+        </Coach.Step>
+      )}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const launcher = canvas.getByRole("button", { name: "Start tour" });
+    await userEvent.click(launcher);
+    const popup = await canvas.findByRole("dialog", { name: "Welcome" });
+    expect(within(popup).getByRole("button", { name: "Next" })).toBeDisabled();
+    await waitFor(() =>
+      expect(
+        within(popup).getByRole("button", { name: "Close" }),
+      ).toHaveFocus(),
+    );
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(launcher).toHaveFocus());
+  },
+};
+
+export const LoadingNextInitialFocus: StoryObj<{ loading: boolean }> = {
+  ...DisabledNextInitialFocus,
+  args: {
+    loading: true,
+  },
+  play: DisabledNextInitialFocus.play,
 };
 
 export const SingleStepRenderStep: SingleStepStory = {
@@ -780,10 +835,20 @@ export const SingleAnchorWithRenderStep: StoryObj = {
 export const Beacon: StoryObj = {
   render: () => {
     return (
-      <Coach type="dialog" title="Help" translations={translations}>
-        <Coach.Beacon aria-label="Show help">
+      <Coach
+        type="dialog"
+        title="Help"
+        translations={{ ...translations, openCoach: "Show help" }}
+      >
+        <Coach.Beacon>
           <Button>Target action</Button>
         </Coach.Beacon>
+        <Coach.Trigger>
+          <Button>Open help from text</Button>
+        </Coach.Trigger>
+        <Coach.Beacon aria-label="Custom help" />
+        <span id="beacon-label">Help for target action</span>
+        <Coach.Beacon aria-labelledby="beacon-label" />
       </Coach>
     );
   },
@@ -791,6 +856,16 @@ export const Beacon: StoryObj = {
     const canvas = within(canvasElement);
     const beacon = canvas.getByRole("button", { name: "Show help" });
     expect(beacon).toHaveAttribute("aria-haspopup", "dialog");
+    expect(
+      canvas.getByRole("button", { name: "Open help from text" }),
+    ).toBeVisible();
+    expect(canvas.getByRole("button", { name: "Custom help" })).toBeVisible();
+    expect(
+      canvas.getByRole("button", { name: "Help for target action" }),
+    ).toHaveAttribute(
+      "aria-labelledby",
+      canvas.getByText("Help for target action").id,
+    );
     await userEvent.click(
       canvas.getByRole("button", { name: "Target action" }),
     );
@@ -835,6 +910,7 @@ export const ControlledBeacon: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Start tour" }));
+    expect(args.onShowTourChange).toHaveBeenCalledTimes(1);
     expect(args.onShowTourChange).toHaveBeenLastCalledWith(true);
     await canvas.findByRole("dialog", { name: "Welcome" });
     await userEvent.keyboard("{ArrowRight}{ArrowRight}");

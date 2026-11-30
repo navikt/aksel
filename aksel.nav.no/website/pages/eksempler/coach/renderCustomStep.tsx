@@ -67,11 +67,9 @@ const Example = () => {
         },
       ]}
     >
-      <Coach.Trigger>
-        <Coach.Beacon>
-          <Button ref={buttonRef}>Lorem ipsum</Button>
-        </Coach.Beacon>
-      </Coach.Trigger>
+      <Coach.Beacon>
+        <Button ref={buttonRef}>Lorem ipsum</Button>
+      </Coach.Beacon>
     </Coach>
   );
 };
