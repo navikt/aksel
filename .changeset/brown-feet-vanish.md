@@ -3,4 +3,4 @@
 "@navikt/ds-css": minor
 ---
 
-ComboboxSingle: New component in preview
+ComboboxSingle: New component in PREVIEW
