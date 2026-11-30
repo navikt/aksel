@@ -120,6 +120,7 @@
     forced-color-adjust: none;
     background: canvastext;
     color: canvas;
+    border-color: canvas;
   }
 }
 
