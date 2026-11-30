@@ -50,5 +50,5 @@ export const Demo = {
 
 export const args: ExampleArgsT = {
   index: 6,
-  desc: "Bruk `name` når den valgte verdien skal inkluderes ved innsending av et skjema.",
+  desc: "Bruk `name` når verdien skal inkluderes ved innsending av et skjema.",
 };
