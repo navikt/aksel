@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const NEWSLETTER_SECRET_SOURCE = "aksel-newsletter";
+
 /* Shared by NewsletterSlackView and the website route (api/newsletter/slack) */
 export const newsletterPayloadSchema = z.object({
   text: z

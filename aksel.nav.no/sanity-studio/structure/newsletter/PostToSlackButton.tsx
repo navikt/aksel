@@ -1,22 +1,28 @@
 import { createPreviewSecret } from "@sanity/preview-url-secret/create-secret";
 import { useState } from "react";
-import { useClient } from "sanity";
+import { useClient, useCurrentUser } from "sanity";
 import { PaperplaneIcon } from "@navikt/aksel-icons";
 import { BodyLong, Button, Dialog } from "@navikt/ds-react";
 import { SANITY_API_VERSION } from "../../sanity.env";
 import type { FeedbackT } from "./feedback";
+import { NEWSLETTER_SECRET_SOURCE } from "./newsletter-schema";
 
 // pinned @sanity/client 7 but useClient returns v8. maybe bump?
 type PreviewSecretClient = Parameters<typeof createPreviewSecret>[0];
 
 /* The website route only exists when the Studio runs inside the website (/admin, /admin-dev) */
-const postToSlack = async (text: string, client: PreviewSecretClient) => {
+const postToSlack = async (
+  text: string,
+  client: PreviewSecretClient,
+  userId?: string,
+) => {
   try {
     // prove to the website route that the user is at least a contributor. it has a short expiration time and its a draft
     const { secret } = await createPreviewSecret(
       client,
-      "aksel-newsletter",
+      NEWSLETTER_SECRET_SOURCE,
       window.location.href,
+      userId,
     );
     const response = await fetch("/api/newsletter/slack", {
       method: "POST",
@@ -45,10 +51,11 @@ export const PostToSlackButton = ({
   const client = useClient({
     apiVersion: SANITY_API_VERSION,
   }) as unknown as PreviewSecretClient;
+  const user = useCurrentUser();
 
   const post = async () => {
     setPosting(true);
-    const posted = await postToSlack(text, client);
+    const posted = await postToSlack(text, client, user?.id);
     setPosting(false);
     setOpen(false);
     onFeedback(

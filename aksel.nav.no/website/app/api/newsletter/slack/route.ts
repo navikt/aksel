@@ -1,6 +1,9 @@
-import { fetchSecretQuery } from "@sanity/preview-url-secret/constants";
+import { SECRET_TTL, schemaType } from "@sanity/preview-url-secret/constants";
 import { WebClient } from "@slack/web-api";
-import { newsletterPayloadSchema } from "aksel-sanity-studio/newsletter-schema";
+import {
+  NEWSLETTER_SECRET_SOURCE,
+  newsletterPayloadSchema,
+} from "aksel-sanity-studio/newsletter-schema";
 import { type NextRequest, NextResponse } from "next/server";
 import { logger } from "@navikt/next-logger";
 import { client } from "@/app/_sanity/client";
@@ -10,11 +13,23 @@ const NEWSLETTER_CHANNEL_ID = "C0CM7HFLAJV";
 
 const slackClient = new WebClient(process.env.SLACK_BOT_USER_TOKEN);
 
+// only accept secrets made for the newsletter, not preview URL secrets. in addition, get the user id so that we can log who posted
+const NEWSLETTER_SECRET_QUERY = `*[
+  _type == "${schemaType}" &&
+  source == $source &&
+  secret == $secret &&
+  dateTime(_updatedAt) > dateTime(now()) - ${SECRET_TTL}
+][0]{ userId }`;
+
 // Only Contributors or above can create the secret (see PostToSlackButton).
-const isValidStudioSecret = async (secret: string) =>
-  !!(await client
+const fetchStudioSecret = (secret: string) =>
+  client
     .withConfig({ useCdn: false, perspective: "raw" }) // the secret is a draft document
-    .fetch(fetchSecretQuery, { secret }, { cache: "no-store" }));
+    .fetch<{ userId: string | null } | null>(
+      NEWSLETTER_SECRET_QUERY,
+      { secret, source: NEWSLETTER_SECRET_SOURCE },
+      { cache: "no-store" },
+    );
 
 /**
  * Posts the newsletter from the "Nyhetsbrev til Slack" (admin pane) in Sanity Studio to Slack.
@@ -29,7 +44,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "invalid-payload" }, { status: 400 });
   }
 
-  if (!(await isValidStudioSecret(payload.data.secret))) {
+  const studioSecret = await fetchStudioSecret(payload.data.secret);
+  if (!studioSecret) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
@@ -45,6 +61,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "slack-error" }, { status: 502 });
   }
 
-  logger.info("Newsletter posted to Slack");
+  logger.info(
+    `Newsletter posted to Slack by Sanity user ${studioSecret.userId ?? "unknown"}`,
+  );
   return NextResponse.json({ ok: true });
 }
