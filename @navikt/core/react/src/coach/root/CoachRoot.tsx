@@ -99,6 +99,7 @@ const CoachRoot = (props: CoachProps) => {
 
   const showTour = !disableTour && (showTourControlled ?? uncontrolledShowTour);
 
+  // TODO: Optimize this useMemo later to avoid recreating steps array on every render if props haven't changed
   // Generate the steps for the tour based on props or fallback to single step.
   const steps: readonly CoachStepItem[] = useMemo(
     () =>
@@ -354,6 +355,7 @@ const CoachRoot = (props: CoachProps) => {
 
   // Render custom step if renderStep is provided
   const renderedStep =
+    showTour &&
     currentStep &&
     renderStep?.(
       {
@@ -465,7 +467,7 @@ const CoachRoot = (props: CoachProps) => {
   return (
     <CoachContextProvider
       showTour={showTour}
-      openTour={() => setShowTour(true)}
+      openTour={useCallback(() => setShowTour(true), [setShowTour])}
       disableTour={disableTour}
       currentStepSize={getStepSize()}
       onClose={endTour}

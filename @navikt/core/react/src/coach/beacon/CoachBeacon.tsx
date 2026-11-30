@@ -90,10 +90,15 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
         }
       : style;
 
+    const buttonProps =
+      "offset" in restProps
+        ? { offset: restProps.offset, ...restProps }
+        : { ...restProps };
+
     const Beacon = (
       <button
         type="button"
-        {...restProps}
+        {...buttonProps}
         ref={forwardedRef}
         data-color={color}
         aria-hidden={ariaHidden}
@@ -104,8 +109,8 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
         style={containerStyle}
         onClick={composeEventHandlers(onClick, handleClick)}
       >
-        <div className="aksel-coach__beacon-pulse" />
-        <div className="aksel-coach__beacon" />
+        <span className="aksel-coach__beacon-pulse" />
+        <span className="aksel-coach__beacon" />
       </button>
     );
 
