@@ -8,7 +8,6 @@ const Example = () => {
 
   return (
     <Coach
-      disableTour={true}
       steps={[
         {
           id: "velkommen",
@@ -28,7 +27,7 @@ const Example = () => {
         },
       ]}
     >
-      <Coach.Beacon>
+      <Coach.Beacon disabled>
         <Button ref={opprettRef}>Opprett oppgave</Button>
       </Coach.Beacon>
     </Coach>
@@ -45,5 +44,4 @@ export const Demo = {
 
 export const args: ExampleArgsT = {
   index: 8,
-  desc: "Når `disableTour` er satt til `true`, vil `Coach.Beacon` ikke vises og omvisningen vil være deaktivert.",
 };

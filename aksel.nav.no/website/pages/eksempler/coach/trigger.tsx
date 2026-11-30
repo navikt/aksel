@@ -8,7 +8,6 @@ const Example = () => {
 
   return (
     <Coach
-      disableTour={true}
       steps={[
         {
           id: "velkommen",

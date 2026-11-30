@@ -12,10 +12,6 @@ interface CoachContextProps {
    *  */
   openTour?: () => void;
   /**
-   * Whether tour triggers are disabled.
-   *  */
-  disableTour?: boolean;
-  /**
    * Called when the tour is dismissed or finished.
    */
   onClose?: (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void;

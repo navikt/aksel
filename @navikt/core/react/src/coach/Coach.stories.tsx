@@ -545,12 +545,11 @@ export const KeyboardNavigation: StoryFn<typeof Coach> = () => {
   );
 };
 
-export const DisableTour: StoryObj<typeof Coach> = {
+export const DisabledBeacon: StoryObj<typeof CoachBeacon> = {
   render: (props) => {
     return (
       <VStack padding="space-40" gap="space-64">
         <Coach
-          disableTour={props.disableTour}
           steps={[
             {
               id: "step-1",
@@ -570,20 +569,46 @@ export const DisableTour: StoryObj<typeof Coach> = {
             },
           ]}
         >
-          <Coach.Beacon>
+          <Coach.Beacon disabled={props.disabled}>
             <Button onClick={() => console.log("Button clicked")}>
-              Click me
+              Click me (beacon)
             </Button>
           </Coach.Beacon>
+        </Coach>
+        <Coach
+          steps={[
+            {
+              id: "step-1",
+              type: "dialog",
+              size: "small",
+              width: "small",
+              title: "Step 1",
+              description: "This is the first step",
+            },
+            {
+              id: "step-2",
+              type: "dialog",
+              size: "small",
+              width: "small",
+              title: "Step 2",
+              description: "This is the second step",
+            },
+          ]}
+        >
+          <Coach.Trigger disabled={props.disabled}>
+            <Button onClick={() => console.log("Button clicked")}>
+              Click me (trigger)
+            </Button>
+          </Coach.Trigger>
         </Coach>
       </VStack>
     );
   },
   args: {
-    disableTour: true,
+    disabled: true,
   },
   argTypes: {
-    disableTour: { control: "boolean" },
+    disabled: { control: "boolean" },
   },
 };
 

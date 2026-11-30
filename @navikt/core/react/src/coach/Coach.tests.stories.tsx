@@ -928,20 +928,32 @@ export const ControlledBeacon: Story = {
 
 export const DisabledBeacon: StoryObj = {
   render: () => (
-    <Coach type="dialog" title="Help" disableTour showTour>
-      <Coach.Beacon aria-label="Show help">
+    <Coach type="dialog" title="Help" translations={translations}>
+      <Coach.Beacon disabled aria-label="Show help">
         <Button>Target action</Button>
       </Coach.Beacon>
+      <Coach.Beacon disabled aria-label="Start tour" />
+      <Coach.Trigger>
+        <Button>Open help</Button>
+      </Coach.Trigger>
     </Coach>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     expect(canvas.queryByRole("button", { name: "Show help" })).toBeNull();
+    expect(canvas.queryByRole("button", { name: "Start tour" })).toBeNull();
     expect(canvas.getByRole("button", { name: "Target action" })).toBeVisible();
     await userEvent.click(
       canvas.getByRole("button", { name: "Target action" }),
     );
     expect(canvas.queryByRole("dialog")).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Open help" }));
+    const popup = await canvas.findByRole("dialog", { name: "Help" });
+    const closeButtons = within(popup).getAllByRole("button", {
+      name: "Close",
+    });
+    await userEvent.click(closeButtons[closeButtons.length - 1]);
+    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
   },
 };
 

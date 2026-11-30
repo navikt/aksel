@@ -20,6 +20,10 @@ type CoachBeaconProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
      * Translations for the Coach component.
      */
     translations?: ComponentTranslation<"Coach">;
+    /**
+     * Whether the coach beacon is disabled. Hides the beacon when set to true.
+     */
+    disabled?: boolean;
   } & (
     | {
         /**
@@ -59,6 +63,7 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
       "aria-hidden": ariaHidden,
       translations,
       style,
+      disabled,
       ...restProps
     },
     forwardedRef,
@@ -106,6 +111,7 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
         aria-labelledby={ariaLabelledBy}
         aria-haspopup="dialog"
         className={cl("aksel-coach__beacon-container", className)}
+        disabled={disabled}
         style={containerStyle}
         onClick={composeEventHandlers(onClick, handleClick)}
       >
@@ -114,8 +120,8 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
       </button>
     );
 
-    // If tour is disabled, only render the children without the beacon
-    if (coach?.disableTour) {
+    // If beacon is disabled, only render the children without the beacon
+    if (disabled) {
       return children ?? null;
     }
 

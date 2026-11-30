@@ -127,7 +127,7 @@ describe("Coach invalid steps", () => {
     ];
     const renderStep = vi.fn(({ id }: { id: string }) => id.toUpperCase());
     const { rerender } = render(
-      <Coach steps={steps} defaultStep={1} renderStep={renderStep} />,
+      <Coach steps={steps} defaultStep={1} renderStep={renderStep} showTour />,
     );
     expect(renderStep).toHaveBeenCalledWith(
       expect.objectContaining({ id: "second" }),
@@ -140,6 +140,7 @@ describe("Coach invalid steps", () => {
         steps={steps.slice(0, 1)}
         defaultStep={1}
         renderStep={renderStep}
+        showTour
       />,
     );
     expect(renderStep).not.toHaveBeenCalled();
@@ -147,7 +148,9 @@ describe("Coach invalid steps", () => {
       expect.stringContaining("index 1 in 1 steps"),
     );
 
-    rerender(<Coach steps={steps} defaultStep={1} renderStep={renderStep} />);
+    rerender(
+      <Coach steps={steps} defaultStep={1} renderStep={renderStep} showTour />,
+    );
     expect(renderStep).toHaveBeenCalledWith(
       expect.objectContaining({ id: "second" }),
       expect.anything(),
@@ -234,7 +237,7 @@ describe("Coach.Beacon", () => {
 
   test("hides disabled beacons without hiding their anchor", () => {
     const { rerender } = render(
-      <CoachContextProvider {...createContext({ disableTour: false })}>
+      <CoachContextProvider {...createContext()}>
         <Coach.Beacon aria-label="Show help">
           <button type="button">Target</button>
         </Coach.Beacon>
@@ -247,11 +250,11 @@ describe("Coach.Beacon", () => {
     expect(screen.getByRole("button", { name: "Start tour" })).toBeVisible();
 
     rerender(
-      <CoachContextProvider {...createContext({ disableTour: true })}>
-        <Coach.Beacon aria-label="Show help">
+      <CoachContextProvider {...createContext()}>
+        <Coach.Beacon disabled aria-label="Show help">
           <button type="button">Target</button>
         </Coach.Beacon>
-        <Coach.Beacon aria-label="Start tour" />
+        <Coach.Beacon disabled aria-label="Start tour" />
       </CoachContextProvider>,
     );
     expect(screen.queryByRole("button", { name: "Show help" })).toBeNull();

@@ -78,7 +78,6 @@ const CoachRoot = (props: CoachProps) => {
   const {
     showTour: showTourControlled,
     onShowTourChange,
-    disableTour = false,
     currentStep: currentStepControlled,
     defaultStep = 0,
     onStepChange,
@@ -97,7 +96,7 @@ const CoachRoot = (props: CoachProps) => {
   const stepRef = useRef<HTMLElement | null>(null);
   const mergedStepRef = useMergeRefs(stepRef, setStepElement);
 
-  const showTour = !disableTour && (showTourControlled ?? uncontrolledShowTour);
+  const showTour = showTourControlled ?? uncontrolledShowTour;
 
   // TODO: Optimize this useMemo later to avoid recreating steps array on every render if props haven't changed
   // Generate the steps for the tour based on props or fallback to single step.
@@ -291,23 +290,6 @@ const CoachRoot = (props: CoachProps) => {
     return popup.contains(popup.ownerDocument.activeElement) ? undefined : null;
   }, [currentStep?.id]);
 
-  /*useClientLayoutEffect(() => {
-    // Dialog stays mounted between dialog steps, so its initial focus does not rerun.
-    if (showTour && currentStep?.type === "dialog") {
-      getInitialFocus();
-    }
-  }, [showTour, currentStep?.type, getInitialFocus, stepElement]);*/
-
-  const disableTourRef = useRef(false);
-  useEffect(() => {
-    const tourWasDisabled = disableTour && !disableTourRef.current;
-    disableTourRef.current = disableTour;
-
-    if (tourWasDisabled) {
-      setShowTour(false);
-    }
-  }, [disableTour, setShowTour]);
-
   // Default content for a step
   const defaultStepContent = (
     <CoachStep>
@@ -468,7 +450,6 @@ const CoachRoot = (props: CoachProps) => {
     <CoachContextProvider
       showTour={showTour}
       openTour={useCallback(() => setShowTour(true), [setShowTour])}
-      disableTour={disableTour}
       currentStepSize={getStepSize()}
       onClose={endTour}
       currentStep={currentStep ?? null}
