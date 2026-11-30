@@ -61,19 +61,31 @@ describe("Coach anchor warnings", () => {
     expect(consoleWarning).not.toHaveBeenCalled();
   });
 
-  test("waits for anchor refs to attach during the commit", () => {
-    const anchorRef = React.createRef<HTMLButtonElement>();
-    render(
-      <>
-        <Coach type="anchor" anchorRef={anchorRef} showTour />
+  test.each(["before", "after"] as const)(
+    "renders anchor step when Coach is mounted %s its anchor",
+    async (position) => {
+      const anchorRef = React.createRef<HTMLButtonElement>();
+      const coach = (
+        <Coach type="anchor" anchorRef={anchorRef} title="Anchored" showTour />
+      );
+      const anchor = (
         <button ref={anchorRef} type="button">
           Target
         </button>
-      </>,
-    );
+      );
 
-    expect(consoleWarning).not.toHaveBeenCalled();
-  });
+      render(
+        <>
+          {position === "before" ? coach : anchor}
+          {position === "before" ? anchor : coach}
+        </>,
+      );
+
+      expect(
+        await screen.findByRole("dialog", { name: "Anchored" }),
+      ).toBeInTheDocument();
+    },
+  );
 });
 
 describe("Coach invalid steps", () => {
