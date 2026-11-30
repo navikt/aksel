@@ -40,5 +40,4 @@ export const Demo = {
 
 export const args: ExampleArgsT = {
   index: 7,
-  desc: "Bruk `defaultValue` hvis du bare vil sette en initiell verdi.",
 };
