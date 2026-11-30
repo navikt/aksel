@@ -40,7 +40,7 @@ const CoachTrigger = forwardRef<HTMLButtonElement, CoachTriggerProps>(
       <Slot
         {...restProps}
         ref={forwardedRef}
-        aria-haspopup={!disabled ? "dialog" : undefined}
+        aria-haspopup={!restProps.disabled ? "dialog" : undefined}
         aria-label={ariaLabel}
         onClick={composeEventHandlers(onClick, handleClick)}
       >
