@@ -31,6 +31,7 @@ export const ComboboxFilter = (props: ComboboxFilterProps) => {
           label={translate("filter")}
           hideLabel
           variant="simple"
+          clearButton={false}
           onKeyUp={(event) => {
             if (["ArrowUp", "ArrowDown"].includes(event.key)) {
               event.preventDefault(); // Prevents navigation with screen reader
