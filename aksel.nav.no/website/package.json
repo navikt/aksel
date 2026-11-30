@@ -35,7 +35,7 @@
     "@navikt/next-logger": "5.0.2",
     "@navikt/oasis": "4.2.2",
     "@portabletext/react": "^8.0.1",
-    "@sanity/client": "7.27.0",
+    "@sanity/client": "8.17.0",
     "@sanity/image-url": "2.2.0",
     "@slack/web-api": "^8.0.0",
     "aksel-sanity-studio": "workspace:*",

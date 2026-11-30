@@ -7279,7 +7279,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sanity/client@npm:7.27.0, @sanity/client@npm:^7.22.1, @sanity/client@npm:^7.25.0, @sanity/client@npm:^7.26.2":
+"@sanity/client@npm:8.17.0":
+  version: 8.17.0
+  resolution: "@sanity/client@npm:8.17.0"
+  dependencies:
+    eventsource: "npm:^5.1.4"
+    get-it: "npm:^9.7.0"
+    obug: "npm:^3.0.0"
+    rxjs: "npm:^7.8.2"
+  checksum: 10/d9fa1f78924ce7d41c98ce5bbbf8cbd93e03f34c1bdcd45eb533991d87e3e5066901999256cfbe455a41d8244bb50e29861c02d44e63c5de0b77d585e68ae126
+  languageName: node
+  linkType: hard
+
+"@sanity/client@npm:^7.22.1, @sanity/client@npm:^7.25.0, @sanity/client@npm:^7.26.2":
   version: 7.27.0
   resolution: "@sanity/client@npm:7.27.0"
   dependencies:
@@ -7472,16 +7484,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sanity/functions@npm:1.11.0":
-  version: 1.11.0
-  resolution: "@sanity/functions@npm:1.11.0"
+"@sanity/functions@npm:1.11.1":
+  version: 1.11.1
+  resolution: "@sanity/functions@npm:1.11.1"
   peerDependencies:
     "@aws-lite/client": ^0.24.1
     "@aws-lite/dynamodb": ^0.3.9
     "@aws-lite/lambda": ^0.1.5
     "@aws-lite/sns": ^0.0.8
     "@aws-lite/sqs": ^0.2.4
-  checksum: 10/ee6e6da36e3caf5fa841188ec5591c3939b01b53f1698b34f97ba168f5e39c0c3a4d224907f515e44e6ea5427a680f5478627a2b7ef473ef71a5ed59d1607a1b
+  checksum: 10/5872375eea507db909e8dcfd230bd9afcd97637c6c141a9a380511f5cfc2ffbb2478a4c4f2469d070ef52205f9a0160db919672b1c959b301c94fa9bfaf101d4
   languageName: node
   linkType: hard
 
@@ -10725,7 +10737,7 @@ __metadata:
     "@navikt/aksel": "npm:^8.23.2"
     "@navikt/aksel-icons": "npm:^8.23.2"
     "@navikt/ds-tokens": "npm:^8.23.2"
-    "@sanity/client": "npm:7.27.0"
+    "@sanity/client": "npm:8.17.0"
     "@types/express": "npm:^5.0.3"
     "@types/node": "npm:^24.10.9"
     express: "npm:^5.1.0"
@@ -10765,11 +10777,11 @@ __metadata:
   dependencies:
     "@portabletext/react": "npm:^8.0.1"
     "@sanity/blueprints": "npm:0.34.1"
-    "@sanity/client": "npm:7.27.0"
+    "@sanity/client": "npm:8.17.0"
     "@sanity/code-input": "npm:7.3.16"
     "@sanity/color-input": "npm:6.1.10"
     "@sanity/export": "npm:7.1.1"
-    "@sanity/functions": "npm:1.11.0"
+    "@sanity/functions": "npm:1.11.1"
     "@sanity/image-url": "npm:2.2.0"
     "@sanity/locale-nb-no": "npm:1.1.39"
     "@sanity/preview-url-secret": "npm:4.1.5"
@@ -25642,7 +25654,7 @@ __metadata:
     "@portabletext/block-tools": "npm:^6.0.8"
     "@portabletext/markdown": "npm:^2.5.1"
     "@portabletext/react": "npm:^8.0.1"
-    "@sanity/client": "npm:7.27.0"
+    "@sanity/client": "npm:8.17.0"
     "@sanity/image-url": "npm:2.2.0"
     "@sanity/schema": "npm:6.24.0"
     "@slack/web-api": "npm:^8.0.0"
