@@ -8,7 +8,7 @@
   overflow: hidden;
 }
 
-.aksel-coach__anchor_content {
+.aksel-coach__anchor-content {
   --__axc-coach-content-width: calc(var(--ax-space-128) + var(--ax-space-128) + var(--ax-space-128) + var(--ax-space-16));
 
   max-height: var(--__axc-floating-available-height);
@@ -28,7 +28,7 @@
   }
 }
 
-.aksel-coach__anchor_content,
+.aksel-coach__anchor-content,
 .aksel-coach__dialog-body {
   --__axc-coach-top-bar-padding-b-e: var(--ax-space-12);
   --__axc-coach-image-padding-b-e: var(--ax-space-16);
