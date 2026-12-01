@@ -177,17 +177,38 @@ export const FixedWeeks: Story = {
         fixedWeeks={false}
         defaultMonth={new Date("01 Feb 2021")}
       />
+      <DatePicker.Standalone
+        defaultMonth={new Date(2022, 1, 1)}
+        fromDate={new Date(2022, 1, 1)}
+        toDate={new Date(2022, 1, 28)}
+      />
     </HStack>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const [fixedGrid, variableGrid] = canvas.getAllByRole("grid");
+    const [fixedGrid, variableGrid, boundedGrid] = canvas.getAllByRole("grid");
 
     expect(within(fixedGrid).getAllByRole("row")).toHaveLength(6);
     expect(fixedGrid.querySelectorAll("button")).toHaveLength(42);
     expect(within(fixedGrid).getAllByRole("button")).toHaveLength(28);
 
     expect(within(variableGrid).getAllByRole("row")).toHaveLength(4);
+
+    const boundedButtons = boundedGrid.querySelectorAll("button");
+    expect(boundedButtons).toHaveLength(42);
+    expect(within(boundedGrid).getAllByRole("row")).toHaveLength(6);
+    expect(within(boundedGrid).getAllByRole("button")).toHaveLength(28);
+    for (const button of boundedButtons) {
+      expect(button).toBeVisible();
+    }
+
+    const adjacentButtons = boundedGrid.querySelectorAll("button.rdp-day_outside");
+    expect(adjacentButtons).toHaveLength(14);
+    for (const button of adjacentButtons) {
+      expect(button).toBeDisabled();
+      expect(button).toHaveAttribute("tabindex", "-1");
+      expect(button).toHaveAttribute("aria-hidden", "true");
+    }
   },
 };
 
