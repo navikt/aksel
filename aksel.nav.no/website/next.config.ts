@@ -4,6 +4,10 @@ import path from "node:path";
 
 const useCdn = process.env.USE_CDN_ASSETS === "true";
 const isProduction = process.env.PRODUCTION === "true";
+const localRendererScripts =
+  process.env.NODE_ENV === "development"
+    ? "script-src-elem http://localhost:3000/sandbox/;"
+    : "";
 
 const cdnUrl = "https://cdn.nav.no";
 const dekoratorUrl = "https://www.nav.no";
@@ -92,7 +96,7 @@ const nextConfig: NextConfig = {
         headers: [
           {
             key: "Content-Security-Policy",
-            value: `${cspHeader}, sandbox allow-scripts; script-src 'self' 'unsafe-eval'; connect-src 'none'; frame-src 'none'; form-action 'none'`,
+            value: `${cspHeader}${localRendererScripts}, ${localRendererScripts}sandbox allow-scripts; script-src 'self' 'unsafe-eval'; connect-src 'none'; frame-src 'none'; form-action 'none'`,
           },
         ],
       },
