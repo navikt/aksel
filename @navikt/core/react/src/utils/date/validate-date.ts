@@ -1,7 +1,11 @@
 import { differenceInCalendarDays } from "date-fns/differenceInCalendarDays";
+import { endOfMonth } from "date-fns/endOfMonth";
 import { isWeekend } from "date-fns/isWeekend";
+import { startOfMonth } from "date-fns/startOfMonth";
 import { type Matcher, dateMatchModifiers } from "react-day-picker";
+import type { Matcher as MonthMatcher } from "../components/date/Date.typeutils";
 import { isValidDate } from "./check-dates";
+import { isMatch } from "./is-match";
 
 type ValidateDateOptions = {
   fromDate?: Date;
@@ -9,6 +13,7 @@ type ValidateDateOptions = {
   disabled?: Matcher[];
   disableWeekends?: boolean;
   isEmpty?: boolean;
+  granularity?: "day" | "month";
 };
 
 type DateValidationResult = {
@@ -30,18 +35,27 @@ function validateDate(
   opt?: ValidateDateOptions,
 ): DateValidationResult {
   const valid = isValidDate(date);
+  const isMonth = opt?.granularity === "month";
+  const fromBound =
+    opt?.fromDate && isMonth ? startOfMonth(opt.fromDate) : opt?.fromDate;
+  const toBound = opt?.toDate && isMonth ? endOfMonth(opt.toDate) : opt?.toDate;
   const isEmpty = Boolean(opt?.isEmpty);
   const isInvalid = !valid;
   const isWeekendDay =
-    valid && Boolean(opt?.disableWeekends && isWeekend(date));
+    valid && !isMonth && Boolean(opt?.disableWeekends && isWeekend(date));
   const isDisabled =
-    valid && Boolean(opt?.disabled && dateMatchModifiers(date, opt.disabled));
+    valid &&
+    Boolean(
+      opt?.disabled &&
+      (isMonth
+        ? isMatch(date, opt.disabled as MonthMatcher[])
+        : dateMatchModifiers(date, opt.disabled)),
+    );
   const isBefore =
     valid &&
-    Boolean(opt?.fromDate && differenceInCalendarDays(opt.fromDate, date) > 0);
+    Boolean(fromBound && differenceInCalendarDays(fromBound, date) > 0);
   const isAfter =
-    valid &&
-    Boolean(opt?.toDate && differenceInCalendarDays(date, opt.toDate) > 0);
+    valid && Boolean(toBound && differenceInCalendarDays(date, toBound) > 0);
 
   return {
     isValidDate:

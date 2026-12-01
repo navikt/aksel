@@ -1,5 +1,3 @@
-import { endOfMonth } from "date-fns/endOfMonth";
-import { startOfMonth } from "date-fns/startOfMonth";
 import React, { useCallback, useMemo, useState } from "react";
 import { getLocaleFromString } from "../../utils/components/date/Date.locale";
 import type { DateInputProps } from "../../utils/components/date/input/DateInput";
@@ -278,10 +276,11 @@ export const useMonthpicker = (
     );
 
     const validation = validateDate(month, {
-      fromDate: fromDate ? startOfMonth(fromDate) : undefined,
-      toDate: toDate ? endOfMonth(toDate) : undefined,
+      fromDate,
+      toDate,
       disabled,
       isEmpty: !e.target.value,
+      granularity: "month",
     });
 
     if (!validation.isValidDate) {

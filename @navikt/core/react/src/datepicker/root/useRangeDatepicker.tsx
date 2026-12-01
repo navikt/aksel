@@ -1,6 +1,6 @@
 import { differenceInCalendarDays } from "date-fns/differenceInCalendarDays";
 import { isSameDay } from "date-fns/isSameDay";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { getLocaleFromString } from "../../utils/components/date/Date.locale";
 import type { DateRange } from "../../utils/components/date/Date.typeutils";
 import type { DateInputProps } from "../../utils/components/date/input/DateInput";
@@ -189,6 +189,7 @@ export const useRangeDatepicker = (
       ? formatDateForInput(defaultSelected.to, locale, "date", inputFormat)
       : "",
   );
+  const toCandidateRef = useRef<Date | undefined>(defaultSelected?.to);
 
   const [validation, setValidation] = useState<RangeValidationT>(
     initialValidation(selectedRange, opt),
@@ -231,6 +232,7 @@ export const useRangeDatepicker = (
         ? formatDateForInput(defaultSelected.to, locale, "date", inputFormat)
         : "",
     );
+    toCandidateRef.current = defaultSelected?.to;
     setDefaultSelected(_defaultSelected);
   };
 
@@ -246,6 +248,7 @@ export const useRangeDatepicker = (
         ? formatDateForInput(range?.to, locale, "date", inputFormat)
         : "",
     );
+    toCandidateRef.current = range?.to;
     setValidation(initialValidation(range, opt));
   };
 
@@ -303,6 +306,8 @@ export const useRangeDatepicker = (
       }
     }
 
+    toCandidateRef.current = range?.to;
+
     setFromInputValue(
       range?.from
         ? formatDateForInput(range.from, locale, "date", inputFormat)
@@ -315,22 +320,42 @@ export const useRangeDatepicker = (
     );
 
     updateRange({ from: range?.from, to: range?.to });
-    updateValidation(
-      { isValidDate: !!range?.from, isEmpty: !range?.from },
-      { isValidDate: !!range?.to, isEmpty: !range?.to },
-    );
-  };
-
-  const fromChange = (val: string = "", day: Date) => {
-    setFromInputValue(val);
-    const fromValidationResult = validateDate(day, {
+    const nextValidation = initialValidation(range, {
       fromDate,
       toDate,
       disabled,
       disableWeekends,
+    });
+    updateValidation(nextValidation.from, nextValidation.to);
+  };
+
+  const fromChange = (val: string = "", day: Date) => {
+    setFromInputValue(val);
+    const validationOpt = {
+      fromDate,
+      toDate,
+      disabled,
+      disableWeekends,
+    };
+    const fromValidationResult = validateDate(day, {
+      ...validationOpt,
       isEmpty: !val,
     });
     if (!fromValidationResult.isValidDate) {
+      const toDateCandidate = selectedRange?.to ?? toCandidateRef.current;
+      if (toDateCandidate) {
+        const toValidationResult = validateToDate(
+          toDateCandidate,
+          undefined,
+          validationOpt,
+        );
+        updateRange({
+          from: undefined,
+          to: toValidationResult.isValidDate ? toDateCandidate : undefined,
+        });
+        updateValidation(fromValidationResult, toValidationResult);
+        return;
+      }
       updateRange({ ...selectedRange, from: undefined });
       updateValidation(fromValidationResult, validation.to);
       return;
@@ -340,6 +365,7 @@ export const useRangeDatepicker = (
       selectedRange?.to &&
       differenceInCalendarDays(day, selectedRange?.to) > 0
     ) {
+      toCandidateRef.current = day;
       updateRange({ to: day, from: day });
       setToInputValue(formatDateForInput(day, locale, "date", inputFormat));
       setMonth(day);
@@ -347,47 +373,22 @@ export const useRangeDatepicker = (
       return;
     }
 
-    if (selectedRange?.to) {
-      const toValidationResult = validateToDate(selectedRange.to, day, {
-        fromDate,
-        toDate,
-        disabled,
-        disableWeekends,
-      });
+    const toDateCandidate = selectedRange?.to ?? toCandidateRef.current;
+    if (toDateCandidate) {
+      const toValidationResult = validateToDate(
+        toDateCandidate,
+        day,
+        validationOpt,
+      );
       updateRange({
         from: day,
-        to: toValidationResult.isValidDate ? selectedRange.to : undefined,
+        to: toValidationResult.isValidDate ? toDateCandidate : undefined,
       });
       updateValidation({}, toValidationResult);
       setMonth(day);
       return;
     }
 
-    if (toInputValue && !selectedRange?.to) {
-      const toDay = parseDate(
-        toInputValue,
-        today,
-        locale,
-        "date",
-        allowTwoDigitYear,
-      );
-      const toValidationResult = validateToDate(toDay, day, {
-        fromDate,
-        toDate,
-        disabled,
-        disableWeekends,
-      });
-      if (toValidationResult.isValidDate) {
-        updateRange({ from: day, to: toDay });
-        setMonth(day);
-        updateValidation();
-        return;
-      }
-      updateRange({ ...selectedRange, from: day });
-      updateValidation({}, toValidationResult);
-      setMonth(day);
-      return;
-    }
     updateRange({ ...selectedRange, from: day });
     updateValidation({}, validation.to);
     setMonth(day);
@@ -395,21 +396,29 @@ export const useRangeDatepicker = (
 
   const toChange = (val: string = "", day: Date) => {
     setToInputValue(val);
-    const toValidationResult = validateToDate(day, selectedRange?.from, {
+    toCandidateRef.current = isValidDate(day) ? day : undefined;
+
+    const validationOpt = {
       fromDate,
       toDate,
       disabled,
       disableWeekends,
+    };
+    const fromValidationResult = selectedRange?.from
+      ? validateDate(selectedRange.from, validationOpt)
+      : validation.from;
+    const toValidationResult = validateToDate(day, selectedRange?.from, {
+      ...validationOpt,
       isEmpty: !val,
     });
     if (!toValidationResult.isValidDate) {
       updateRange({ from: selectedRange?.from, to: undefined });
-      updateValidation(validation.from, toValidationResult);
+      updateValidation(fromValidationResult, toValidationResult);
       return;
     }
 
     updateRange({ from: selectedRange?.from, to: day });
-    updateValidation(validation.from, {});
+    updateValidation(fromValidationResult, {});
     setMonth(day);
   };
 
