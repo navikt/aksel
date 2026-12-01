@@ -1,6 +1,8 @@
+import { stegaClean } from "next-sanity";
 import { useId } from "react";
 import { BodyLong, Box, ReadMore, VStack } from "@navikt/ds-react";
 import type { ExtractPortableComponentProps } from "@/app/_sanity/types";
+import { urlForImage } from "@/app/_sanity/utils";
 import styles from "./Video.module.css";
 import { VideoPlayer } from "./VideoPlayer";
 
@@ -13,6 +15,12 @@ function Video(props: ExtractPortableComponentProps<"video">) {
     return null;
   }
 
+  const imageUrl = urlForImage(props.value?.poster)
+    ?.width(1280)
+    .height(720)
+    .fit("crop")
+    .url();
+
   /* https://www.w3.org/WAI/PF/HTML/wiki/Media_Alt_Technologies#1:_Use_.40aria-label_for_the_text_description_of_player */
   return (
     <VStack gap="space-8" data-block-margin="space-28">
@@ -24,14 +32,21 @@ function Video(props: ExtractPortableComponentProps<"video">) {
         controls
         loop
         aria-describedby={transkripsjon ? transcriptId : undefined}
-        poster="/images/og/video-poster.png"
+        poster={imageUrl}
+        preload="metadata"
         crossOrigin="anonymous" // Needed for the <track>
       >
         {webm.url && (
-          <source src={webm.url} type={`video/${webm?.extension}`} />
+          <source
+            src={webm.url}
+            type={`video/${stegaClean(webm?.extension)}`}
+          />
         )}
         {fallback.url && (
-          <source src={fallback.url} type={`video/${fallback.extension}`} />
+          <source
+            src={fallback.url}
+            type={`video/${stegaClean(fallback.extension)}`}
+          />
         )}
         {track && <track kind="captions" srcLang="no" src={track} />}
       </VideoPlayer>

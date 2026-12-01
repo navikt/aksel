@@ -68,7 +68,7 @@ export const InContext: StoryFn<typeof Collapsible> = () => {
 };
 
 export const Animated: StoryFn<typeof Collapsible> = () => (
-  <Collapsible lazy>
+  <Collapsible>
     <Collapsible.Trigger asChild>
       <Button size="small" variant="secondary">
         Animer open/lukk
