@@ -5,6 +5,7 @@ import {
   type CustomPointerEvent,
   dispatchCustomEvent,
 } from "./dispatchCustomEvent";
+import { getShadowRoots } from "./getShadowRoots";
 
 /**
  * Listens for `pointerdown` outside a react subtree. We use `pointerdown` rather than `pointerup`
@@ -16,6 +17,8 @@ export function usePointerDownOutside(
   callback?: (event: CustomPointerEvent) => void,
   ownerDocument: Document = globalThis?.document,
   enabled: boolean = true,
+  node?: Element | null,
+  anchor?: Element | null,
 ) {
   const handlePointerDownOutside = useEventCallback(callback) as EventListener;
   const isPointerInsideReactTreeRef = useRef(false);
@@ -27,7 +30,25 @@ export function usePointerDownOutside(
       return;
     }
 
+    const shadowRoots = getShadowRoots([node, anchor]);
+    let capturedEvent: PointerEvent | null = null;
+    let capturedTarget: EventTarget | null = null;
+
+    // Capture phase runs outer -> inner across nested shadow roots,
+    // so the deepest accessible un-retargeted target wins.
+    const handleShadowPointerDown = (event: Event) => {
+      capturedEvent = event as PointerEvent;
+      capturedTarget = event.target;
+    };
+
     const handlePointerDown = (event: PointerEvent) => {
+      const target =
+        capturedEvent === event && capturedTarget
+          ? capturedTarget
+          : event.target;
+      capturedEvent = null;
+      capturedTarget = null;
+
       /**
        * The `DismisableLayer`-API is based on the ability to stop events from propagating and in the end calling `onDismiss`
        * if `usePointerDownOutside` runs `event.preventDefault()`.
@@ -39,10 +60,11 @@ export function usePointerDownOutside(
           CUSTOM_EVENTS.POINTER_DOWN_OUTSIDE,
           handlePointerDownOutside,
           { originalEvent: event },
+          target,
         );
       }
 
-      if (event.target && !isPointerInsideReactTreeRef.current) {
+      if (target && !isPointerInsideReactTreeRef.current) {
         /**
          * On touch devices, we delay reactivating pointer-events to account for the browser's delay in executing events after touch ends.
          * This also handles cancellations when no click event is raised due to scrolling or long-pressing.
@@ -78,14 +100,25 @@ export function usePointerDownOutside(
      * });
      */
     timeout.start(0, () => {
+      for (const root of shadowRoots) {
+        root.addEventListener("pointerdown", handleShadowPointerDown, {
+          capture: true,
+        });
+      }
       ownerDocument.addEventListener("pointerdown", handlePointerDown);
     });
 
     return () => {
+      timeout.clear();
+      for (const root of shadowRoots) {
+        root.removeEventListener("pointerdown", handleShadowPointerDown, {
+          capture: true,
+        });
+      }
       ownerDocument.removeEventListener("pointerdown", handlePointerDown);
       ownerDocument.removeEventListener("click", handleClickRef.current);
     };
-  }, [ownerDocument, handlePointerDownOutside, timeout, enabled]);
+  }, [ownerDocument, handlePointerDownOutside, timeout, enabled, node, anchor]);
 
   return {
     // ensures we check React component tree (not just DOM tree)

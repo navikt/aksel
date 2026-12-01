@@ -210,6 +210,8 @@ const DismissableLayer = forwardRef<HTMLDivElement, DismissableLayerProps>(
       },
       ownerDoc,
       enabled,
+      node,
+      safeZone?.anchor,
     );
 
     const pointerUpOutside = usePointerUpOutside(
@@ -239,6 +241,8 @@ const DismissableLayer = forwardRef<HTMLDivElement, DismissableLayerProps>(
       },
       ownerDoc,
       enabled,
+      node,
+      safeZone?.anchor,
     );
 
     useEscapeKeydown(

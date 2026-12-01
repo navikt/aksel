@@ -5,6 +5,7 @@ import {
   type CustomPointerEvent,
   dispatchCustomEvent,
 } from "./dispatchCustomEvent";
+import { getShadowRoots } from "./getShadowRoots";
 
 /**
  * Listens for `pointerup` outside a react subtree.
@@ -15,6 +16,8 @@ export function usePointerUpOutside(
   callback?: (event: CustomPointerEvent) => void,
   ownerDocument: Document = globalThis?.document,
   enabled: boolean = true,
+  node?: Element | null,
+  anchor?: Element | null,
 ) {
   // Keep callback ref stable
   const handlePointerUpOutside = useEventCallback(callback) as EventListener;
@@ -26,7 +29,25 @@ export function usePointerUpOutside(
       return;
     }
 
+    const shadowRoots = getShadowRoots([node, anchor]);
+    let capturedEvent: PointerEvent | null = null;
+    let capturedTarget: EventTarget | null = null;
+
+    // Capture phase runs outer -> inner across nested shadow roots,
+    // so the deepest accessible un-retargeted target wins.
+    const handleShadowPointerUp = (event: Event) => {
+      capturedEvent = event as PointerEvent;
+      capturedTarget = event.target;
+    };
+
     const handlePointerUp = (event: PointerEvent) => {
+      const target =
+        capturedEvent === event && capturedTarget
+          ? capturedTarget
+          : event.target;
+      capturedEvent = null;
+      capturedTarget = null;
+
       /**
        * The `DismisableLayer`-API is based on the ability to stop events from propagating and in the end calling `onDismiss`
        * if `usePointerUpOutside`-callback does not run `event.preventDefault()`.
@@ -34,11 +55,12 @@ export function usePointerUpOutside(
        * Although `pointerup` is already a cancelable event, we still dispatch a custom event
        * to keep parity with focus outside handling and ensure ordering.
        */
-      if (event.target && !isPointerInsideReactTreeRef.current) {
+      if (target && !isPointerInsideReactTreeRef.current) {
         dispatchCustomEvent(
           CUSTOM_EVENTS.POINTER_UP_OUTSIDE,
           handlePointerUpOutside,
           { originalEvent: event },
+          target,
         );
       }
       /* Reset for next interaction. */
@@ -47,6 +69,8 @@ export function usePointerUpOutside(
 
     /* Mostly relevant if user moved touch after touch-start */
     const handlePointerCancel = () => {
+      capturedEvent = null;
+      capturedTarget = null;
       /* Reset state if interaction is cancelled */
       isPointerInsideReactTreeRef.current = false;
     };
@@ -65,16 +89,26 @@ export function usePointerUpOutside(
      * });
      */
     const timerId = window.setTimeout(() => {
+      for (const root of shadowRoots) {
+        root.addEventListener("pointerup", handleShadowPointerUp, {
+          capture: true,
+        });
+      }
       ownerDocument.addEventListener("pointerup", handlePointerUp);
       ownerDocument.addEventListener("pointercancel", handlePointerCancel);
     }, 0);
 
     return () => {
       window.clearTimeout(timerId);
+      for (const root of shadowRoots) {
+        root.removeEventListener("pointerup", handleShadowPointerUp, {
+          capture: true,
+        });
+      }
       ownerDocument.removeEventListener("pointerup", handlePointerUp);
       ownerDocument.removeEventListener("pointercancel", handlePointerCancel);
     };
-  }, [ownerDocument, handlePointerUpOutside, enabled]);
+  }, [ownerDocument, handlePointerUpOutside, enabled, node, anchor]);
 
   /**
    * Ensures we check React component tree (not just DOM tree).

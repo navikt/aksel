@@ -5,6 +5,7 @@ import {
   type CustomFocusEvent,
   dispatchCustomEvent,
 } from "./dispatchCustomEvent";
+import { getShadowRoots } from "./getShadowRoots";
 
 /**
  * Tracks focus moving outside the layer's React subtree (including portals) and anchor.
@@ -27,18 +28,10 @@ function useFocusOutside(
     }
 
     // Focus moving between siblings in a shadow root may only reach that root.
-    const roots = new Set<Node>([node.ownerDocument]);
-    for (const element of [node, anchor]) {
-      const view = element?.ownerDocument.defaultView;
-      let root = element?.getRootNode();
-      while (root && !roots.has(root)) {
-        roots.add(root);
-        root =
-          view && root instanceof view.ShadowRoot
-            ? root.host.getRootNode()
-            : undefined;
-      }
-    }
+    const roots: (Document | ShadowRoot)[] = [
+      node.ownerDocument,
+      ...getShadowRoots([node, anchor]),
+    ];
 
     const handleFocusIn = (event: FocusEvent) => {
       // Read now: the browser clears targets in shadow trees after dispatch.
