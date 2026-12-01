@@ -225,6 +225,12 @@ export const OutsideClickIntentionalClose: Story = {
 };
 
 /* ----------------------------- Focus handling ----------------------------- */
+async function expectMountFocus(target: HTMLElement) {
+  // Dialog sets mount focus on the next frame, which WebKit may delay on CI.
+  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  await expect(target).toHaveFocus();
+}
+
 export const TrapFocusWithOutsideClick: Story = {
   render: (props) => {
     const [counter, setCounter] = React.useState(0);
@@ -250,7 +256,7 @@ export const TrapFocusWithOutsideClick: Story = {
     expectPopupOpen();
 
     const popup = canvas.getByTestId("popup");
-    await waitFor(() => expect(popup).toHaveFocus());
+    await expectMountFocus(popup);
 
     await fireEvent.click(document.body);
     expectPopupOpen();
@@ -289,7 +295,7 @@ export const TrapFocusWithFocusBlur: Story = {
     expectPopupOpen();
 
     const popup = canvas.getByTestId("popup");
-    await waitFor(() => expect(popup).toHaveFocus());
+    await expectMountFocus(popup);
 
     await fireEvent.focus(document.body);
     expectPopupOpen();
@@ -329,7 +335,7 @@ export const FocusLock: Story = {
     const popup = canvas.getByTestId("popup");
     const closeButton = canvas.getByRole("button", { name: "Close" });
     const testButton = canvas.getByText("Focus test");
-    await waitFor(() => expect(popup).toHaveFocus());
+    await expectMountFocus(popup);
 
     await userEvent.tab();
     expect(closeButton).toHaveFocus();
@@ -474,7 +480,7 @@ export const FocusAutoOnOpen: Story = {
     await userEvent.click(triggerButton);
     expectPopupOpen();
 
-    await waitFor(() => expect(canvas.getByText("Autofocus")).toHaveFocus());
+    await expectMountFocus(canvas.getByText("Autofocus"));
   },
   args: {
     popupProps: {
@@ -702,7 +708,7 @@ export const TabToLinks: Story = {
   play: async ({ canvasElement, args }) => {
     const { canvas } = testUtils(canvasElement, args);
 
-    await waitFor(() => expect(canvas.getByTestId("popup")).toHaveFocus());
+    await expectMountFocus(canvas.getByTestId("popup"));
     await userEvent.tab();
     expect(canvas.getByPlaceholderText("test")).toHaveFocus();
     await userEvent.tab();
@@ -749,7 +755,7 @@ export const PopoverInsideDialog: Story = {
       canvasElement,
       args,
     );
-    await waitFor(() => expect(canvas.getByTestId("popup")).toHaveFocus());
+    await expectMountFocus(canvas.getByTestId("popup"));
 
     const popoverTrigger = canvas.getByRole("button", {
       name: "Popover trigger",
