@@ -215,7 +215,7 @@ const DialogPopupInternal = forwardRef<
               data-position={position}
               data-size={size}
               width={translateWidth(width, position)}
-              height={translateHeight(height, position)}
+              height={resolveHeight(height, position)}
               style={{
                 ...style,
                 "--__axc-nested-level": nestedOpenDialogCountProp,
@@ -250,7 +250,7 @@ function translateWidth(
   }
 }
 
-function translateHeight(
+function resolveHeight(
   height: DialogPopupInternalProps["height"],
   position: DialogPosition,
 ): BoxProps["height"] {
