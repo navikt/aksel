@@ -63,7 +63,7 @@ interface DialogPopupInternalProps extends React.HTMLAttributes<HTMLDivElement> 
    *
    * Has no effect when `position` is set to `fullscreen`, `left` or `right`.
    */
-  height?: (string & {}) | "small" | "medium" | "large";
+  height?: string;
   /**
    * Adds a backdrop behind the dialog popup.
    * @default true if `modal={true}`, else `false`
