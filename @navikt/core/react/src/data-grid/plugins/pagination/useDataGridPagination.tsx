@@ -1,4 +1,5 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useAnnounce } from "../../../form/combo-box/list/useAnnounce";
 import { useEventCallback } from "../../../utils/hooks";
 import { useI18n } from "../../../utils/i18n/i18n.hooks";
 import { useDataGridContext } from "../../root/DataGridRoot.context";
@@ -11,13 +12,22 @@ import { DataGridPaginationBarInternal } from "./bar/DataGridPaginationBarIntern
 import {
   DataGridPaginationContextProvider,
   type DataGridPaginationContextValue,
-  type PaginationAnnounceTarget,
 } from "./context/DataGridPagination.context";
 import { DEFAULT_PAGE_SIZE, sanitizePageSize } from "./helpers/paginate-data";
 import { getPaginationRange } from "./helpers/pagination-range";
-import { DataGridPaginationLiveRegionInternal } from "./live-region/DataGridPaginationLiveRegionInternal";
+import { getPaginationSummary } from "./helpers/pagination-summary";
 
 const DEFAULT_PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
+
+/**
+ * Page and/or page size requested by pagination controls.
+ * `page` is omitted for page-size changes so the announcement still fires whether
+ * or not the consumer resets `page` to 1 inside `onPageSizeChange`.
+ */
+type PaginationAnnounceTarget = {
+  page?: number;
+  pageSize: number;
+};
 
 /**
  * Holds the previous non-loading value (or initial value on first load) so summary text does not flicker while loading.
@@ -79,8 +89,61 @@ function DataGridPaginationWrapperInternal({
    * Tracks page/page-size requests initiated by pagination controls so only
    * user-driven transitions are announced; clamping and rejected requests stay silent.
    */
+  const announce = useAnnounce();
   const announceTargetRef = useRef<PaginationAnnounceTarget | null>(null);
+  const lastAnnouncedPageRef = useRef({ page: range.page, pageSize });
   const [announceRequestId, setAnnounceRequestId] = useState(0);
+
+  useEffect(() => {
+    if (!announcePageChanges) {
+      announceTargetRef.current = null;
+      lastAnnouncedPageRef.current = { page: range.page, pageSize };
+      return;
+    }
+
+    if (isLoading) {
+      return;
+    }
+
+    if (
+      lastAnnouncedPageRef.current.page === range.page &&
+      lastAnnouncedPageRef.current.pageSize === pageSize
+    ) {
+      /* Clear rejected requests so a later external change does not falsely announce. */
+      announceTargetRef.current = null;
+      return;
+    }
+
+    lastAnnouncedPageRef.current = { page: range.page, pageSize };
+    const target = announceTargetRef.current;
+    announceTargetRef.current = null;
+    if (
+      !target ||
+      target.pageSize !== pageSize ||
+      (target.page !== undefined && target.page !== range.page)
+    ) {
+      return;
+    }
+
+    announce(
+      getPaginationSummary(translate, {
+        from: range.from,
+        to: range.to,
+        totalRows,
+      }),
+    );
+  }, [
+    announce,
+    announcePageChanges,
+    isLoading,
+    range.page,
+    pageSize,
+    range.from,
+    range.to,
+    totalRows,
+    translate,
+    announceRequestId,
+  ]);
 
   const setPage = useEventCallback((requestedPage: number) => {
     const nextRange = resolveRange(requestedPage);
@@ -168,12 +231,6 @@ function DataGridPaginationWrapperInternal({
   return (
     <DataGridPaginationContextProvider value={contextValue}>
       {children}
-      {announcePageChanges && (
-        <DataGridPaginationLiveRegionInternal
-          announceTargetRef={announceTargetRef}
-          announceRequestId={announceRequestId}
-        />
-      )}
     </DataGridPaginationContextProvider>
   );
 }

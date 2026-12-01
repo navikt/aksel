@@ -1,16 +1,6 @@
 import React, { useContext } from "react";
 import { useDataGridContext } from "../../../root/DataGridRoot.context";
 
-/**
- * Page and/or page size requested by pagination controls.
- * `page` is omitted for page-size changes so the announcement still fires whether
- * or not the consumer resets `page` to 1 inside `onPageSizeChange`.
- */
-type PaginationAnnounceTarget = {
-  page?: number;
-  pageSize: number;
-};
-
 type DataGridPaginationContextValue = {
   ownerGridId: symbol;
   /** 1-based resolved page number. */
@@ -66,4 +56,4 @@ function useDataGridPaginationContext(): DataGridPaginationContextValue {
 }
 
 export { DataGridPaginationContextProvider, useDataGridPaginationContext };
-export type { DataGridPaginationContextValue, PaginationAnnounceTarget };
+export type { DataGridPaginationContextValue };
