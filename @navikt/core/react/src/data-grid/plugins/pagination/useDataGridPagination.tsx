@@ -7,6 +7,7 @@ import type {
   DataGridPaginationPosition,
   UseDataGridPaginationConfig,
 } from "./DataGridPagination.types";
+import { DataGridPaginationBarInternal } from "./bar/DataGridPaginationBarInternal";
 import {
   DataGridPaginationContextProvider,
   type DataGridPaginationContextValue,
@@ -255,7 +256,13 @@ function useDataGridPagination(
           onPageChange={stableOnPageChange}
           onPageSizeChange={resolvedOnPageSizeChange}
         >
+          {position === "above" && (
+            <DataGridPaginationBarInternal navLabel={navLabel} />
+          )}
           {children}
+          {position === "below" && (
+            <DataGridPaginationBarInternal navLabel={navLabel} />
+          )}
         </DataGridPaginationWrapperInternal>
       ),
     }),

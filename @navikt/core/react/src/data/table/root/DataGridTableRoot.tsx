@@ -6,8 +6,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { DataGridPaginationBarInternal } from "../../../data-grid/plugins/pagination/bar/DataGridPaginationBarInternal";
-import { useOptionalDataGridPaginationContext } from "../../../data-grid/plugins/pagination/context/DataGridPagination.context";
 import { useDataGridContext } from "../../../data-grid/root/DataGridRoot.context";
 import { Skeleton } from "../../../skeleton";
 import { useId } from "../../../utils-external";
@@ -185,7 +183,6 @@ const DataGridTableInternal = forwardRef<
       isLoading,
       tableSettings,
     } = useDataGridContext();
-    const pagination = useOptionalDataGridPaginationContext();
 
     const sortingState = useTableSort(sorting);
 
@@ -214,34 +211,11 @@ const DataGridTableInternal = forwardRef<
 
     const tableId = useId(id);
 
-    const hasTopContent = Boolean(pagination?.showAbove);
-    const hasBottomContent = Boolean(pagination?.showBelow);
-    let attachmentPosition: "top" | "bottom" | "both" | undefined;
-
     /* TODO: Need to figure out how to handle this since settings is provided from root, not table itself */
     const truncateContent = tableSettings?.truncateContent ?? layout !== "auto";
 
-    if (hasTopContent && hasBottomContent) {
-      attachmentPosition = "both";
-    } else if (hasTopContent) {
-      attachmentPosition = "top";
-    } else if (hasBottomContent) {
-      attachmentPosition = "bottom";
-    }
-
     return (
-      <div
-        className="aksel-data-table__frame"
-        data-attachments={attachmentPosition}
-      >
-        {pagination?.showAbove && (
-          <div className="aksel-data-table__attachment" data-attachment="top">
-            <DataGridPaginationBarInternal
-              navLabel={pagination.aboveNavLabel}
-            />
-          </div>
-        )}
-
+      <div className="aksel-data-table__frame">
         <DataTableContextProvider
           layout={layout}
           withKeyboardNav={true}
@@ -319,16 +293,6 @@ const DataGridTableInternal = forwardRef<
             </table>
           </TableElementWrapper>
         </DataTableContextProvider>
-        {pagination?.showBelow && (
-          <div
-            className="aksel-data-table__attachment"
-            data-attachment="bottom"
-          >
-            <DataGridPaginationBarInternal
-              navLabel={pagination.belowNavLabel}
-            />
-          </div>
-        )}
       </div>
     );
   },

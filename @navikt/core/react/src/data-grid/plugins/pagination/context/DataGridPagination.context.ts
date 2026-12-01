@@ -65,9 +65,5 @@ function useDataGridPaginationContext(): DataGridPaginationContextValue {
   return context;
 }
 
-export {
-  DataGridPaginationContextProvider,
-  useDataGridPaginationContext,
-  useOptionalDataGridPaginationContext,
-};
+export { DataGridPaginationContextProvider, useDataGridPaginationContext };
 export type { DataGridPaginationContextValue, PaginationAnnounceTarget };
