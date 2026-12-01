@@ -41,6 +41,9 @@ export const ComboboxFilter = (props: ComboboxFilterProps) => {
             if (["ArrowLeft", "ArrowRight"].includes(event.key)) {
               setVirtuallyFocusedOptionValue(""); // Assume you want to edit the input, so remove virtual focus
             }
+            if (event.key === "Enter") {
+              event.preventDefault(); // Prevent form submission
+            }
           }}
           aria-autocomplete="list"
           aria-expanded="true"
