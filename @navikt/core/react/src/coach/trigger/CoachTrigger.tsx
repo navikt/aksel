@@ -17,10 +17,7 @@ interface CoachTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement
  * ```
  */
 const CoachTrigger = forwardRef<HTMLButtonElement, CoachTriggerProps>(
-  (
-    { children, onClick, "aria-label": ariaLabel, disabled, ...restProps },
-    forwardedRef,
-  ) => {
+  ({ children, onClick, disabled, ...restProps }, forwardedRef) => {
     const { showTour, onClose, openTour } = useCoachContext();
 
     const handleClick = (
@@ -40,7 +37,6 @@ const CoachTrigger = forwardRef<HTMLButtonElement, CoachTriggerProps>(
         {...restProps}
         ref={forwardedRef}
         aria-haspopup={disabled ? undefined : "dialog"}
-        aria-label={ariaLabel}
         onClick={composeEventHandlers(onClick, handleClick)}
       >
         {children}
