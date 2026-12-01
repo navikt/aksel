@@ -115,6 +115,76 @@ describe("useRangeDatepicker", () => {
     );
   });
 
+  test("does not promote or overwrite rejected to date when clearing and retyping from", () => {
+    const onRangeChange = vi.fn<(val?: DateRange) => void>();
+    const onValidate = vi.fn<(val: RangeValidationT) => void>();
+
+    render(
+      <RangeDatepickerHookHarness
+        fromDate={new Date(2024, 4, 1)}
+        toDate={new Date(2024, 4, 31)}
+        onRangeChange={onRangeChange}
+        onValidate={onValidate}
+      />,
+    );
+
+    const fromInput = screen.getByLabelText("from");
+    const toInput = screen.getByLabelText("to");
+
+    fireEvent.change(fromInput, { target: { value: "10.05.2024" } });
+    fireEvent.change(toInput, { target: { value: "05.05.2024" } });
+
+    // Clearing `from` must not promote the rejected `to` candidate into selectedRange
+    fireEvent.change(fromInput, { target: { value: "" } });
+    expect(onRangeChange).toHaveBeenLastCalledWith({
+      from: undefined,
+      to: undefined,
+    });
+    expect(toInput).toHaveValue("05.05.2024");
+    expect(onValidate).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        from: expect.objectContaining({ isValidDate: false, isEmpty: true }),
+        to: expect.objectContaining({
+          isValidDate: true,
+          isBeforeFrom: false,
+        }),
+      }),
+    );
+
+    // Retyping `from` > rejected `to` must keep `to` rejected and untouched
+    fireEvent.change(fromInput, { target: { value: "08.05.2024" } });
+    expect(onRangeChange).toHaveBeenLastCalledWith({
+      from: new Date(2024, 4, 8),
+      to: undefined,
+    });
+    expect(toInput).toHaveValue("05.05.2024");
+    expect(onValidate).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        from: expect.objectContaining({ isValidDate: true }),
+        to: expect.objectContaining({
+          isValidDate: false,
+          isBeforeFrom: true,
+        }),
+      }),
+    );
+
+    // Control: retyping `from` <= rejected `to` commits the valid range
+    fireEvent.change(fromInput, { target: { value: "02.05.2024" } });
+    expect(onRangeChange).toHaveBeenLastCalledWith({
+      from: new Date(2024, 4, 2),
+      to: new Date(2024, 4, 5),
+    });
+    expect(onValidate).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        from: expect.objectContaining({ isValidDate: true }),
+        to: expect.objectContaining({
+          isValidDate: true,
+          isBeforeFrom: false,
+        }),
+      }),
+    );
+  });
+
   test("seeds accurate initial validation from defaultSelected, setSelected, and reset", () => {
     const onValidate = vi.fn<(val: RangeValidationT) => void>();
     let hookApi: {

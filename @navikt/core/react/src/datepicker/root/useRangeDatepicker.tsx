@@ -351,7 +351,10 @@ export const useRangeDatepicker = (
         );
         updateRange({
           from: undefined,
-          to: toValidationResult.isValidDate ? toDateCandidate : undefined,
+          to:
+            selectedRange?.to && toValidationResult.isValidDate
+              ? selectedRange.to
+              : undefined,
         });
         updateValidation(fromValidationResult, toValidationResult);
         return;
