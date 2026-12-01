@@ -106,6 +106,16 @@
         "default": "./cjs/form/checkbox-card/index.js"
       }
     },
+    "./PREVIEW/ComboboxSingle": {
+      "import": {
+        "types": "./esm/form/combo-box/index.d.ts",
+        "default": "./esm/form/combo-box/index.js"
+      },
+      "require": {
+        "types": "./cjs/form/combo-box/index.d.ts",
+        "default": "./cjs/form/combo-box/index.js"
+      }
+    },
     "./types/theme": {
       "types": "./esm/types/theme.d.ts"
     },

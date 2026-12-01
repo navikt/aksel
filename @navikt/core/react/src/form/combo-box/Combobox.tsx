@@ -226,7 +226,9 @@ const ComboboxSingle = forwardRef(
       option,
       isSelected,
     ) => {
-      setLocalValue(isSelected ? option.value : null);
+      if (!rest.readOnly) {
+        setLocalValue(isSelected ? option.value : null);
+      }
     };
 
     return (
@@ -292,6 +294,9 @@ function ComboboxMulti<
     option,
     isSelected,
   ) => {
+    if (rest.readOnly) {
+      return;
+    }
     onToggleOption?.(option, isSelected);
     setLocalValue((prevSelectedOptions) =>
       isSelected
