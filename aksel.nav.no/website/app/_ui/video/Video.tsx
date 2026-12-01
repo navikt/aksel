@@ -25,8 +25,8 @@ function Video(props: ExtractPortableComponentProps<"video">) {
         controls
         loop
         aria-describedby={transkripsjon ? transcriptId : undefined}
-        poster="/images/og/video-poster.png"
         crossOrigin="anonymous" // Needed for the <track>
+        preload="metadata"
       >
         {webm.url && (
           <source
