@@ -86,5 +86,10 @@ export const Video = defineType({
         "Hvis videoen inneholder lyd, anbelfaler vi å skrive en transkripsjon som kan leses under videoen.",
       type: "text",
     }),
+    defineField({
+      name: "poster",
+      title: "Poster bilde (thumbnail)",
+      type: "image",
+    }),
   ],
 });
