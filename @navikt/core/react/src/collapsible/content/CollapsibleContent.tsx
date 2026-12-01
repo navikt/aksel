@@ -30,7 +30,7 @@ export const CollapsibleContent = forwardRef<
       aria-controls={ctx.open ? ctx.triggerId : undefined}
       id={ctx.contentId}
     >
-      {ctx.lazy || ctx.open ? children : null}
+      {!ctx.lazy || ctx.open ? children : null}
     </Comp>
   );
 });
