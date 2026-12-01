@@ -4,6 +4,15 @@ import path from "node:path";
 
 const useCdn = process.env.USE_CDN_ASSETS === "true";
 const isProduction = process.env.PRODUCTION === "true";
+/**
+ * WebKit does not match `'self'` in iframes with a `sandbox` attribute, so the
+ * renderer must allow its own `/sandbox/` scripts explicitly. `:host` is the raw
+ * Host header (including port), captured in the `/sandbox/frame.html` rule below.
+ */
+const rendererScripts =
+  "script-src-elem 'self' http://:host/sandbox/ https://:host/sandbox/;";
+const rendererPolicy =
+  "sandbox allow-scripts; script-src 'self' 'unsafe-eval'; connect-src 'none'; frame-src 'none'; form-action 'none'";
 
 const cdnUrl = "https://cdn.nav.no";
 const dekoratorUrl = "https://www.nav.no";
@@ -92,7 +101,24 @@ const nextConfig: NextConfig = {
         headers: [
           {
             key: "Content-Security-Policy",
-            value: `${cspHeader}, sandbox allow-scripts; script-src 'self' 'unsafe-eval'; connect-src 'none'; frame-src 'none'; form-action 'none'`,
+            value: `${cspHeader}, ${rendererPolicy}`,
+          },
+        ],
+      },
+      {
+        // Overrides the rule above for valid hosts. The strict pattern keeps the Host header from injecting CSP directives.
+        source: "/sandbox/frame.html",
+        has: [
+          {
+            type: "header",
+            key: "host",
+            value: "(?<host>[a-zA-Z0-9.-]+(?::\\d+)?)",
+          },
+        ],
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: `${cspHeader}${rendererScripts}, ${rendererScripts}${rendererPolicy}`,
           },
         ],
       },
