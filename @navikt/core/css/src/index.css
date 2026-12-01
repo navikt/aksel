@@ -53,6 +53,7 @@
 @import "./stepper.css" layer(aksel.components.modules);
 @import "./table.css" layer(aksel.components.modules);
 @import "./tabs.css" layer(aksel.components.modules);
+@import "./listbox.css" layer(aksel.components.modules);
 @import "./list.css" layer(aksel.components.modules);
 @import "./coach.css" layer(aksel.components.modules);
 

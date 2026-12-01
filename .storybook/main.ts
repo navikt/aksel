@@ -119,8 +119,16 @@ export default defineMain({
     } satisfies typeof config);
   },
 
-  /* Lets us preview Roboto-flex font in storybook. */
-  previewHead: (head) => `
+  /*
+   * Lets us preview Open Sans font in storybook.
+   * Skipped in Vitest: `@storybook/addon-vitest` injects this into every test iframe, and the external
+   * stylesheet is render-blocking. Until it loads, WebKit runs no `requestAnimationFrame` callbacks,
+   * which delays rAF-based focus (e.g. Dialog mount focus) and makes focus assertions flaky.
+   */
+  previewHead: (head) =>
+    process.env.VITEST
+      ? head
+      : `
   ${head}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

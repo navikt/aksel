@@ -24,7 +24,7 @@ const cspHeader = `
     img-src 'self' blob: data: cdn.sanity.io ${dekoratorUrl} https://avatars.githubusercontent.com data: ${cdnUrl};
     connect-src 'self' ${dekoratorUrl} ${cdnUrl} ${tempChromaticRedirect} https://raw.githubusercontent.com/navikt/ https://hnbe3yhs.apicdn.sanity.io wss://hnbe3yhs.api.sanity.io cdn.sanity.io https://sanity-cdn.com *.api.sanity.io https://reops-event-proxy.ekstern.dev.nav.no https://reops-event-proxy.nav.no https://login.nav.no https://main--66b4b3beb91603ed0ab5c45e.chromatic.com;
     ${isProduction ? "upgrade-insecure-requests;" : ""}
-`;
+`.replace(/\n/g, "");
 
 const securityHeaders = [
   {
@@ -49,7 +49,7 @@ const securityHeaders = [
   },
   {
     key: "Content-Security-Policy",
-    value: cspHeader.replace(/\n/g, ""),
+    value: cspHeader,
   },
 ];
 
@@ -76,6 +76,25 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: securityHeaders,
+      },
+      {
+        source: "/sandbox/:path*",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: `${cspHeader}, script-src 'self'`,
+          },
+        ],
+      },
+      {
+        // Only the renderer evaluates examples. Isolate it even when opened directly.
+        source: "/sandbox/frame.html",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: `${cspHeader}, sandbox allow-scripts; script-src 'self' 'unsafe-eval'; connect-src 'none'; frame-src 'none'; form-action 'none'`,
+          },
+        ],
       },
     ];
   },

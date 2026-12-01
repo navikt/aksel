@@ -55,6 +55,18 @@ const config: PlaywrightTestConfig = {
       name: "Chromium",
       use: {
         ...devices["Desktop Chrome"],
+        /*
+         * CI runs against http://testapp:3000 (not localhost), which Chromium
+         * treats as a non-secure context. Playwright's route.fulfill() then
+         * triggers Private Network Access blocks on same-origin subresources.
+         */
+        ...(process.env.CI && {
+          launchOptions: {
+            args: [
+              `--unsafely-treat-insecure-origin-as-secure=${opts.baseURL}`,
+            ],
+          },
+        }),
       },
       testMatch: [/.*\.e2e\.(ts|tsx)/],
     },
