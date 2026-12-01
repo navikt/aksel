@@ -1,3 +1,4 @@
+import { stegaClean } from "next-sanity";
 import { useId } from "react";
 import { BodyLong, Box, ReadMore, VStack } from "@navikt/ds-react";
 import type { ExtractPortableComponentProps } from "@/app/_sanity/types";
@@ -28,10 +29,16 @@ function Video(props: ExtractPortableComponentProps<"video">) {
         crossOrigin="anonymous" // Needed for the <track>
       >
         {webm.url && (
-          <source src={webm.url} type={`video/${webm?.extension}`} />
+          <source
+            src={webm.url}
+            type={`video/${stegaClean(webm?.extension)}`}
+          />
         )}
         {fallback.url && (
-          <source src={fallback.url} type={`video/${fallback.extension}`} />
+          <source
+            src={fallback.url}
+            type={`video/${stegaClean(fallback.extension)}`}
+          />
         )}
         {track && <track kind="captions" srcLang="no" src={track} />}
       </VideoPlayer>
