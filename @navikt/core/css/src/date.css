@@ -135,6 +135,10 @@
 
   .rdp-day_outside {
     pointer-events: none;
+
+    .rdp-day__inner {
+      background-color: transparent;
+    }
   }
 
   .aksel-date__modal & {
