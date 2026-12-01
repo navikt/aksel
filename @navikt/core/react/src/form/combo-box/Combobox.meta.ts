@@ -9,7 +9,6 @@ const metadata: ComponentMetadata = {
   keywords: [
     "combobox",
     "select",
-    "multiselect",
     "nedtrekksliste",
     "dropdown",
     "form",
