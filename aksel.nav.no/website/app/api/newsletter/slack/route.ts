@@ -1,4 +1,4 @@
-import { SECRET_TTL, schemaType } from "@sanity/preview-url-secret/constants";
+import { schemaType } from "@sanity/preview-url-secret/constants";
 import { WebClient } from "@slack/web-api";
 import {
   NEWSLETTER_SECRET_SOURCE,
@@ -13,12 +13,15 @@ const NEWSLETTER_CHANNEL_ID = "C0CM7HFLAJV";
 
 const slackClient = new WebClient(process.env.SLACK_BOT_USER_TOKEN);
 
+// the studio creates the secret right before posting, so we dont need the 1hr ttl
+const SECRET_MAX_AGE_SECONDS = 60;
+
 // only accept secrets made for the newsletter, not preview URL secrets. in addition, get the user id so that we can log who posted
 const NEWSLETTER_SECRET_QUERY = `*[
   _type == "${schemaType}" &&
   source == $source &&
   secret == $secret &&
-  dateTime(_updatedAt) > dateTime(now()) - ${SECRET_TTL}
+  dateTime(_updatedAt) > dateTime(now()) - ${SECRET_MAX_AGE_SECONDS}
 ][0]{ userId }`;
 
 // Only Contributors or above can create the secret (see PostToSlackButton).
