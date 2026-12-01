@@ -32,6 +32,7 @@ function isTriggerOrLabel(
   }
   const root = trigger.getRootNode();
   return (
+    label.getRootNode() === root &&
     Boolean(label.htmlFor) &&
     "getElementById" in root &&
     typeof root.getElementById === "function" &&
