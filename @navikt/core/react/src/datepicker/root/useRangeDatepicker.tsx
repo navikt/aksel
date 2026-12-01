@@ -347,6 +347,22 @@ export const useRangeDatepicker = (
       return;
     }
 
+    if (selectedRange?.to) {
+      const toValidationResult = validateToDate(selectedRange.to, day, {
+        fromDate,
+        toDate,
+        disabled,
+        disableWeekends,
+      });
+      updateRange({
+        from: day,
+        to: toValidationResult.isValidDate ? selectedRange.to : undefined,
+      });
+      updateValidation({}, toValidationResult);
+      setMonth(day);
+      return;
+    }
+
     if (toInputValue && !selectedRange?.to) {
       const toDay = parseDate(
         toInputValue,

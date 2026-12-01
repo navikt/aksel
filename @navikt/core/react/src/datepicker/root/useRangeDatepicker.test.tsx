@@ -199,6 +199,18 @@ describe("useRangeDatepicker", () => {
       }),
     );
 
+    // Correcting `from` to before the existing `to` clears stale `isBeforeFrom`
+    fireEvent.change(fromInput, { target: { value: "06.05.2024" } });
+    expect(onValidate).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        from: expect.objectContaining({ isValidDate: true }),
+        to: expect.objectContaining({
+          isValidDate: true,
+          isBeforeFrom: false,
+        }),
+      }),
+    );
+
     // setSelected with disabled from date seeds `from.isDisabled: true, isValidDate: false`
     act(() => {
       hookApi.setSelected({
