@@ -1,5 +1,17 @@
 # Changelog
 
+## 8.24.0
+
+### @navikt/ds-css
+
+- ComboboxSingle: New component in PREVIEW ([#5567](https://github.com/navikt/aksel/pull/5567))
+
+* ActionMenu: Use `rem` instead of `px` for indicator icon. ([#5597](https://github.com/navikt/aksel/pull/5597))
+
+### @navikt/ds-react
+
+- ComboboxSingle: New component in PREVIEW ([#5567](https://github.com/navikt/aksel/pull/5567))
+
 ## 8.23.2
 
 ### @navikt/ds-react
