@@ -12,19 +12,24 @@ function renderedExample(page: Page) {
 }
 
 test.describe("Check website sandbox", () => {
-  test("the editor renders shared code and updates the isolated example", async ({
+  test("the editor renders shared code and updates the example after an edit", async ({
     page,
   }) => {
     await page.goto(`/sandbox/index.html?code=${example}`);
     const wrapper = renderedExample(page);
-    await expect(wrapper.getByRole("button")).toBeVisible();
-    expect(await wrapper.evaluate(() => window.origin)).toBe("null");
-
-    await page.locator(".CodeMirror-code").first().click();
-    await page.keyboard.press("ControlOrMeta+a");
-    await page.keyboard.insertText("<Button>Updated example</Button>");
     await expect(
-      wrapper.getByRole("button", { name: "Updated example" }),
+      wrapper.getByRole("button", { name: "Button", exact: true }),
+    ).toBeVisible();
+
+    const labelLine = page.locator(".CodeMirror-line");
+    await labelLine.filter({ hasText: /^\s*Button\s*$/ }).click();
+    await page.keyboard.press("End");
+    await page.keyboard.insertText(" updated");
+    await expect(
+      labelLine.filter({ hasText: /^\s*Button updated\s*$/ }),
+    ).toBeVisible();
+    await expect(
+      wrapper.getByRole("button", { name: "Button updated", exact: true }),
     ).toBeVisible();
   });
 
@@ -38,7 +43,9 @@ test.describe("Check website sandbox", () => {
       "allow-scripts",
     );
     const wrapper = renderedExample(page);
-    await expect(wrapper.getByRole("button")).toBeVisible();
+    await expect(
+      wrapper.getByRole("button", { name: "Button", exact: true }),
+    ).toBeVisible();
     expect(await wrapper.evaluate(() => window.origin)).toBe("null");
   });
 
