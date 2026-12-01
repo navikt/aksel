@@ -1,5 +1,5 @@
 ---
-"@navikt/ds-react": major
+"@navikt/ds-react": patch
 "@navikt/ds-css": patch
 ---
 
