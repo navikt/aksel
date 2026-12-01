@@ -1,13 +1,16 @@
+import { useState } from "react";
 import { ComboboxSingle } from "@navikt/ds-react/PREVIEW";
 import { withDsExample } from "@/web/examples/withDsExample";
 
 const Example = () => {
+  const [showError, setShowError] = useState(true);
   return (
     <ComboboxSingle
       label="Velg land"
       options={countries}
       controlMaxWidth="12rem"
-      error="Du må velge land."
+      onChange={(newValue) => setShowError(!newValue)}
+      error={showError ? "Du må velge land." : undefined}
     />
   );
 };
