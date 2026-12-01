@@ -90,6 +90,11 @@ export const Video = defineType({
       name: "poster",
       title: "Poster bilde (thumbnail)",
       type: "image",
+      options: {
+        hotspot: {
+          previews: [{ title: "16:9", aspectRatio: 16 / 9 }],
+        },
+      },
     }),
   ],
 });
