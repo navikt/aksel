@@ -8,7 +8,6 @@ import type {
   DataGridPaginationPosition,
   UseDataGridPaginationConfig,
 } from "./DataGridPagination.types";
-import { DataGridPaginationBarInternal } from "./bar/DataGridPaginationBarInternal";
 import {
   DataGridPaginationContextProvider,
   type DataGridPaginationContextValue,
@@ -16,6 +15,8 @@ import {
 import { DEFAULT_PAGE_SIZE, sanitizePageSize } from "./helpers/paginate-data";
 import { getPaginationRange } from "./helpers/pagination-range";
 import { getPaginationSummary } from "./helpers/pagination-summary";
+import { DataGridPaginationPagesInternal } from "./pages/DataGridPaginationPagesInternal";
+import { DataGridPaginationRowsInternal } from "./rows/DataGridPaginationRowsInternal";
 
 const DEFAULT_PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
@@ -314,11 +315,21 @@ function useDataGridPagination(
           onPageSizeChange={resolvedOnPageSizeChange}
         >
           {position === "above" && (
-            <DataGridPaginationBarInternal navLabel={navLabel} />
+            <div className="aksel-data-grid__pagination-wrapper">
+              <div className="aksel-data-grid__pagination">
+                <DataGridPaginationRowsInternal />
+                <DataGridPaginationPagesInternal navLabel={navLabel} />
+              </div>
+            </div>
           )}
           {children}
           {position === "below" && (
-            <DataGridPaginationBarInternal navLabel={navLabel} />
+            <div className="aksel-data-grid__pagination-wrapper">
+              <div className="aksel-data-grid__pagination">
+                <DataGridPaginationRowsInternal />
+                <DataGridPaginationPagesInternal navLabel={navLabel} />
+              </div>
+            </div>
           )}
         </DataGridPaginationWrapperInternal>
       ),
