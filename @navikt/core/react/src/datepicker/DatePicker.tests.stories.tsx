@@ -164,6 +164,33 @@ export const ControlledMonthPreservesFocus: Story = {
   },
 };
 
+/**
+ * Validate that six weeks are shown by default,
+ * and only the weeks of the month when fixedWeeks is false
+ */
+export const FixedWeeks: Story = {
+  tags: ["!skip-test"],
+  render: () => (
+    <HStack gap="space-16">
+      <DatePicker.Standalone defaultMonth={new Date("01 Feb 2021")} />
+      <DatePicker.Standalone
+        fixedWeeks={false}
+        defaultMonth={new Date("01 Feb 2021")}
+      />
+    </HStack>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const [fixedGrid, variableGrid] = canvas.getAllByRole("grid");
+
+    expect(within(fixedGrid).getAllByRole("row")).toHaveLength(6);
+    expect(fixedGrid.querySelectorAll("button")).toHaveLength(42);
+    expect(within(fixedGrid).getAllByRole("button")).toHaveLength(28);
+
+    expect(within(variableGrid).getAllByRole("row")).toHaveLength(4);
+  },
+};
+
 export const Required: Story = {
   render: () => {
     const { datepickerProps } = useDatepicker({
@@ -274,7 +301,7 @@ export const DomStructure: Story = {
 
     /**
      * Since default selected date is 3 Jan 2025:
-     * - node 0 and 1 is "invisible"
+     * - node 0 and 1 is disabled and hidden from screen readers
      * - node 2 and 3 is unselected
      * - node 4 is selected
      * - node 5 and 6 is unselected
@@ -299,6 +326,7 @@ export const DomStructure: Story = {
 
           if (index <= 1) {
             expect(typedButton.ariaHidden).toBe("true");
+            expect(typedButton).toBeDisabled();
           }
 
           if (index !== 4) {

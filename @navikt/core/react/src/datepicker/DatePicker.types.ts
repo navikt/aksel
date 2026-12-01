@@ -98,8 +98,8 @@ export interface DatePickerDefaultProps
    */
   showWeekNumber?: boolean;
   /**
-   * If datepicker should be fixed to 6 weeks, regardless of actual weeks in month.
-   * @default false
+   * Datepicker displays 6 weeks by default to avoid layout shifts when navigating between months.
+   * @default true
    */
   fixedWeeks?: boolean;
   /**

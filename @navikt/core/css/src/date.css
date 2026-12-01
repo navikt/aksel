@@ -134,7 +134,6 @@
   }
 
   .rdp-day_outside {
-    visibility: hidden;
     pointer-events: none;
   }
 

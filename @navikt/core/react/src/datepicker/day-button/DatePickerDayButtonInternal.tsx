@@ -16,12 +16,14 @@ const DatePickerDayButton = ({
   locale: Locale;
 } & React.ButtonHTMLAttributes<HTMLButtonElement>) => {
   const ref = useRef<HTMLButtonElement>(null);
+  const outside = modifiers.outside;
+  const selected = modifiers.selected && !outside;
 
   useEffect(() => {
-    if (modifiers.focused) {
+    if (modifiers.focused && !outside) {
       ref.current?.focus();
     }
-  }, [modifiers.focused]);
+  }, [modifiers.focused, outside]);
 
   if (modifiers.hidden) {
     return null;
@@ -30,23 +32,23 @@ const DatePickerDayButton = ({
   return (
     <button
       {...rest}
+      {...(outside && { disabled: true, tabIndex: -1, "aria-hidden": true })}
       ref={ref}
-      aria-hidden={day.outside}
-      aria-pressed={!!modifiers.selected}
+      aria-pressed={!!selected}
       aria-label={format(day.date, "cccc d", {
         locale,
       })}
-      data-pressed={modifiers.selected}
-      data-today={modifiers.today || undefined}
+      data-pressed={selected}
+      data-today={(!outside && modifiers.today) || undefined}
       className={cl(rest.className, {
-        "rdp-day_disabled": modifiers.disabled,
-        "rdp-day_selected": modifiers.selected,
-        "rdp-day_range_start": modifiers.range_start,
-        "rdp-day_range_middle": modifiers.range_middle,
-        "rdp-day_range_end": modifiers.range_end,
-        "rdp-day__range-hover-middle": modifiers.hoverRange,
-        "rdp-day_today": modifiers.today,
-        "rdp-day_outside": modifiers.outside,
+        "rdp-day_disabled": modifiers.disabled || outside,
+        "rdp-day_selected": selected,
+        "rdp-day_range_start": !outside && modifiers.range_start,
+        "rdp-day_range_middle": !outside && modifiers.range_middle,
+        "rdp-day_range_end": !outside && modifiers.range_end,
+        "rdp-day__range-hover-middle": !outside && modifiers.hoverRange,
+        "rdp-day_today": !outside && modifiers.today,
+        "rdp-day_outside": outside,
         "rdp-day__weekend": modifiers.weekend,
       })}
       type="button"
