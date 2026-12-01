@@ -1,8 +1,14 @@
+import { endOfMonth } from "date-fns/endOfMonth";
+import { startOfMonth } from "date-fns/startOfMonth";
 import React, { useCallback, useMemo, useState } from "react";
-import { dateMatchModifiers } from "react-day-picker";
 import { getLocaleFromString } from "../../utils/components/date/Date.locale";
 import type { DateInputProps } from "../../utils/components/date/input/DateInput";
-import { formatDateForInput, isValidDate, parseDate } from "../../utils/date";
+import {
+  formatDateForInput,
+  isValidDate,
+  parseDate,
+  validateDate,
+} from "../../utils/date";
 import { focusElement } from "../../utils/helpers/focus";
 import { useDateLocale } from "../../utils/i18n/i18n.hooks";
 import type { MonthPickerProps } from "../MonthPicker.types";
@@ -271,40 +277,26 @@ export const useMonthpicker = (
       allowTwoDigitYear,
     );
 
-    const isBefore = getIsBefore({ fromDate, date: month });
-    const isAfter = getIsAfter({ toDate, date: month });
+    const validation = validateDate(month, {
+      fromDate: fromDate ? startOfMonth(fromDate) : undefined,
+      toDate: toDate ? endOfMonth(toDate) : undefined,
+      disabled,
+      isEmpty: !e.target.value,
+    });
 
-    if (
-      !isValidDate(month) ||
-      (disabled && dateMatchModifiers(month, disabled))
-    ) {
+    if (!validation.isValidDate) {
       updateMonth(undefined);
       updateValidation({
-        isInvalid: isValidDate(month),
-        isDisabled: disabled && dateMatchModifiers(month, disabled),
         isValidMonth: false,
-        isEmpty: !e.target.value,
-        isBefore: isBefore ?? false,
-        isAfter: isAfter ?? false,
+        isDisabled: validation.isDisabled,
+        isEmpty: validation.isEmpty,
+        isInvalid: validation.isInvalid,
+        isBefore: validation.isBefore,
+        isAfter: validation.isAfter,
       });
       return;
     }
 
-    if (
-      isAfter ||
-      isBefore ||
-      (fromDate &&
-        toDate &&
-        !dateMatchModifiers(month, [{ from: fromDate, to: toDate }]))
-    ) {
-      updateMonth(undefined);
-      updateValidation({
-        isValidMonth: false,
-        isBefore: isBefore ?? false,
-        isAfter: isAfter ?? false,
-      });
-      return;
-    }
     updateMonth(month);
     updateValidation();
     setYear(month);

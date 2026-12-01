@@ -1,10 +1,14 @@
 import { differenceInCalendarDays } from "date-fns/differenceInCalendarDays";
-import { isWeekend } from "date-fns/isWeekend";
 import React, { useCallback, useState } from "react";
-import { type DayEventHandler, dateMatchModifiers } from "react-day-picker";
+import type { DayEventHandler } from "react-day-picker";
 import { getLocaleFromString } from "../../utils/components/date/Date.locale";
 import type { DateInputProps } from "../../utils/components/date/input/DateInput";
-import { formatDateForInput, isValidDate, parseDate } from "../../utils/date";
+import {
+  formatDateForInput,
+  isValidDate,
+  parseDate,
+  validateDate,
+} from "../../utils/date";
 import { focusElement } from "../../utils/helpers/focus";
 import { useDateLocale } from "../../utils/i18n/i18n.hooks";
 import type { DatePickerProps } from "./DatePickerRoot";
@@ -282,37 +286,20 @@ export const useDatepicker = (
       allowTwoDigitYear,
     );
 
-    const isBefore =
-      fromDate && day && differenceInCalendarDays(fromDate, day) > 0;
-    const isAfter = toDate && day && differenceInCalendarDays(day, toDate) > 0;
+    const validation = validateDate(day, {
+      fromDate,
+      toDate,
+      disabled,
+      disableWeekends,
+      isEmpty: !e.target.value,
+    });
 
-    if (
-      !isValidDate(day) ||
-      (disableWeekends && isWeekend(day)) ||
-      (disabled && dateMatchModifiers(day, disabled))
-    ) {
+    if (!validation.isValidDate) {
       updateDate(undefined);
-      updateValidation({
-        isInvalid: !isValidDate(day),
-        isWeekend: disableWeekends && isWeekend(day),
-        isDisabled: disabled && dateMatchModifiers(day, disabled),
-        isValidDate: false,
-        isEmpty: !e.target.value,
-        isBefore: isBefore ?? false,
-        isAfter: isAfter ?? false,
-      });
+      updateValidation(validation);
       return;
     }
 
-    if (isBefore || isAfter) {
-      updateDate(undefined);
-      updateValidation({
-        isValidDate: false,
-        isBefore: isBefore ?? false,
-        isAfter: isAfter ?? false,
-      });
-      return;
-    }
     updateDate(day);
     updateValidation();
     setMonth(defaultMonth ?? day);

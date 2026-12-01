@@ -1,12 +1,16 @@
 import { differenceInCalendarDays } from "date-fns/differenceInCalendarDays";
 import { isSameDay } from "date-fns/isSameDay";
-import { isWeekend } from "date-fns/isWeekend";
 import React, { useState } from "react";
-import { dateMatchModifiers } from "react-day-picker";
 import { getLocaleFromString } from "../../utils/components/date/Date.locale";
 import type { DateRange } from "../../utils/components/date/Date.typeutils";
 import type { DateInputProps } from "../../utils/components/date/input/DateInput";
-import { formatDateForInput, isValidDate, parseDate } from "../../utils/date";
+import {
+  formatDateForInput,
+  isValidDate,
+  parseDate,
+  validateDate,
+  validateToDate,
+} from "../../utils/date";
 import { focusElement } from "../../utils/helpers/focus";
 import { useDateLocale } from "../../utils/i18n/i18n.hooks";
 import type { DatePickerProps } from "./DatePickerRoot";
@@ -114,92 +118,18 @@ const RANGE = {
 
 type RangeT = (typeof RANGE)[keyof typeof RANGE];
 
-const fromValidation = (day: Date, opt?: UseRangeDatepickerOptions) => {
-  const isBefore =
-    opt?.fromDate && day && differenceInCalendarDays(opt?.fromDate, day) > 0;
-  const isAfter =
-    opt?.toDate && day && differenceInCalendarDays(day, opt?.toDate) > 0;
-  const isDayValidDate = isValidDate(day);
-
-  if (
-    isDayValidDate &&
-    !(opt?.disableWeekends && isWeekend(day)) &&
-    !(opt?.disabled && dateMatchModifiers(day, opt.disabled))
-  ) {
-    return {
-      isValidDate: isDayValidDate,
-      isInvalid: !isDayValidDate,
-      isWeekend: opt?.disableWeekends && isWeekend(day),
-      isDisabled: opt?.disabled && dateMatchModifiers(day, opt.disabled),
-      isBefore,
-      isAfter,
-    };
-  }
-  if (isBefore || isAfter) {
-    return {
-      isValidDate: isDayValidDate,
-      isBefore,
-      isAfter,
-    };
-  }
-};
-
-const toValidation = (
-  day: Date,
-  from: Date,
-  opt?: UseRangeDatepickerOptions,
-) => {
-  const isBefore =
-    opt?.fromDate && day && differenceInCalendarDays(opt?.fromDate, day) > 0;
-  const isAfter =
-    opt?.toDate && day && differenceInCalendarDays(day, opt?.toDate) > 0;
-
-  const isBeforeFrom =
-    (from && differenceInCalendarDays(from, day) > 0) ?? false;
-  const isDayValidDate = isValidDate(day);
-
-  if (
-    isDayValidDate &&
-    !(opt?.disableWeekends && isWeekend(day)) &&
-    !(opt?.disabled && dateMatchModifiers(day, opt.disabled))
-  ) {
-    return {
-      isValidDate: isDayValidDate,
-      isInvalid: !isDayValidDate,
-      isWeekend: opt?.disableWeekends && isWeekend(day),
-      isDisabled: opt?.disabled && dateMatchModifiers(day, opt.disabled),
-      isBefore,
-      isAfter,
-      isBeforeFrom,
-    };
-  }
-  if (isBefore || isAfter || isBeforeFrom) {
-    return {
-      isValidDate: isDayValidDate,
-      isBefore,
-      isAfter,
-      isBeforeFrom,
-    };
-  }
-};
-
 const initialValidation = (
   range?: DateRange,
   opt?: UseRangeDatepickerOptions,
 ): RangeValidationT => {
-  if (!range?.from) {
-    return getValidationMessage(
-      { isEmpty: true, isValidDate: false },
-      { isEmpty: true, isValidDate: false },
-    );
-  }
-
-  const fromVal = fromValidation(range.from, opt);
-  const toVal = range.to
-    ? toValidation(range.to, range.from, opt)
+  const fromVal = range?.from
+    ? validateDate(range.from, opt)
+    : { isEmpty: true, isValidDate: false };
+  const toVal = range?.to
+    ? validateToDate(range.to, range.from, opt)
     : { isEmpty: true, isValidDate: false };
 
-  return getValidationMessage({ ...fromVal }, { ...toVal });
+  return getValidationMessage(fromVal, toVal);
 };
 
 /**
@@ -365,14 +295,6 @@ export const useRangeDatepicker = (
     }
   };
 
-  const validateDay = (day: any) => {
-    return (
-      isValidDate(day) &&
-      !(disableWeekends && isWeekend(day)) &&
-      !(disabled && dateMatchModifiers(day, disabled))
-    );
-  };
-
   const handleSelect = (range) => {
     if (range?.from && range?.to) {
       if (!isSameDay(range.from, range.to)) {
@@ -399,39 +321,18 @@ export const useRangeDatepicker = (
     );
   };
 
-  const fromChange = (
-    val: string = "",
-    day: Date,
-    isBefore = false,
-    isAfter = false,
-  ) => {
+  const fromChange = (val: string = "", day: Date) => {
     setFromInputValue(val);
-    if (!validateDay(day)) {
+    const fromValidationResult = validateDate(day, {
+      fromDate,
+      toDate,
+      disabled,
+      disableWeekends,
+      isEmpty: !val,
+    });
+    if (!fromValidationResult.isValidDate) {
       updateRange({ ...selectedRange, from: undefined });
-      updateValidation(
-        {
-          isEmpty: !val,
-          isValidDate: false,
-          isInvalid: !isValidDate(day),
-          isWeekend: disableWeekends && isWeekend(day),
-          isDisabled: disabled && dateMatchModifiers(day, disabled),
-          isBefore,
-          isAfter,
-        },
-        validation.to,
-      );
-      return;
-    }
-    if (isBefore || isAfter) {
-      updateRange({ ...selectedRange, from: undefined });
-      updateValidation(
-        {
-          isValidDate: false,
-          isBefore,
-          isAfter,
-        },
-        validation.to,
-      );
+      updateValidation(fromValidationResult, validation.to);
       return;
     }
 
@@ -454,61 +355,43 @@ export const useRangeDatepicker = (
         "date",
         allowTwoDigitYear,
       );
-      if (validateDay(toDay)) {
+      const toValidationResult = validateToDate(toDay, day, {
+        fromDate,
+        toDate,
+        disabled,
+        disableWeekends,
+      });
+      if (toValidationResult.isValidDate) {
         updateRange({ from: day, to: toDay });
         setMonth(day);
         updateValidation();
         return;
       }
+      updateRange({ ...selectedRange, from: day });
+      updateValidation({}, toValidationResult);
+      setMonth(day);
+      return;
     }
     updateRange({ ...selectedRange, from: day });
     updateValidation({}, validation.to);
     setMonth(day);
   };
 
-  const toChange = (
-    val: string = "",
-    day: Date,
-    isBefore = false,
-    isAfter = false,
-  ) => {
+  const toChange = (val: string = "", day: Date) => {
     setToInputValue(val);
-    if (!validateDay(day)) {
+    const toValidationResult = validateToDate(day, selectedRange?.from, {
+      fromDate,
+      toDate,
+      disabled,
+      disableWeekends,
+      isEmpty: !val,
+    });
+    if (!toValidationResult.isValidDate) {
       updateRange({ from: selectedRange?.from, to: undefined });
-      updateValidation(validation.from, {
-        isEmpty: !val,
-        isValidDate: false,
-        isInvalid: !isValidDate(day),
-        isWeekend: disableWeekends && isWeekend(day),
-        isDisabled: disabled && dateMatchModifiers(day, disabled),
-        isBefore,
-        isAfter,
-      });
+      updateValidation(validation.from, toValidationResult);
       return;
     }
 
-    if (isBefore || isAfter) {
-      updateRange({ from: selectedRange?.from, to: undefined });
-      updateValidation(validation.from, {
-        isValidDate: false,
-        isBefore,
-        isAfter,
-      });
-      return;
-    }
-
-    /* If to-value < from-value */
-    if (
-      selectedRange?.from &&
-      differenceInCalendarDays(selectedRange?.from, day) > 0
-    ) {
-      updateRange({ from: selectedRange?.from, to: undefined });
-      updateValidation(validation.from, {
-        isValidDate: false,
-        isBeforeFrom: true,
-      });
-      return;
-    }
     updateRange({ from: selectedRange?.from, to: day });
     updateValidation(validation.from, {});
     setMonth(day);
@@ -523,12 +406,10 @@ export const useRangeDatepicker = (
       "date",
       allowTwoDigitYear,
     );
-    const isBefore = fromDate && differenceInCalendarDays(fromDate, day) > 0;
-    const isAfter = toDate && differenceInCalendarDays(day, toDate) > 0;
 
     return src === RANGE.FROM
-      ? fromChange(e.target.value, day, isBefore, isAfter)
-      : toChange(e.target.value, day, isBefore, isAfter);
+      ? fromChange(e.target.value, day)
+      : toChange(e.target.value, day);
   };
 
   const datepickerProps = {
