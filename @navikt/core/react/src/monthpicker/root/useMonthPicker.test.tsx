@@ -128,4 +128,33 @@ describe("useMonthpicker", () => {
       isAfter: true,
     });
   });
+
+  test("rejects boundary month when disabled matcher targets a mid-month date", () => {
+    const onValidate = vi.fn<(val: MonthValidationT) => void>();
+    const onMonthChange = vi.fn<(date?: Date) => void>();
+
+    render(
+      <MonthPickerHookHarness
+        locale="nb"
+        fromDate={new Date(2024, 4, 15)}
+        toDate={new Date(2024, 5, 30)}
+        disabled={[new Date(2024, 4, 20)]}
+        onValidate={onValidate}
+        onMonthChange={onMonthChange}
+      />,
+    );
+
+    const input = screen.getByLabelText("month");
+
+    fireEvent.change(input, { target: { value: "05.2024" } });
+    expect(onMonthChange).toHaveBeenLastCalledWith(undefined);
+    expect(onValidate).toHaveBeenLastCalledWith({
+      isValidMonth: false,
+      isInvalid: false,
+      isDisabled: true,
+      isEmpty: false,
+      isBefore: false,
+      isAfter: false,
+    });
+  });
 });

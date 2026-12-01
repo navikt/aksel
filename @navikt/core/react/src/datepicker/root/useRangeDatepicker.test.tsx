@@ -15,12 +15,17 @@ function RangeDatepickerHookHarness({
   onHookReady?: (api: {
     setSelected: (range?: DateRange) => void;
     reset: () => void;
+    onSelect: (range?: DateRange) => void;
   }) => void;
 }) {
-  const { fromInputProps, toInputProps, setSelected, reset } =
+  const { datepickerProps, fromInputProps, toInputProps, setSelected, reset } =
     useRangeDatepicker(props);
 
-  onHookReady?.({ setSelected, reset });
+  onHookReady?.({
+    setSelected,
+    reset,
+    onSelect: datepickerProps.onSelect as (range?: DateRange) => void,
+  });
 
   return (
     <div>
@@ -115,9 +120,11 @@ describe("useRangeDatepicker", () => {
     let hookApi: {
       setSelected: (range?: DateRange) => void;
       reset: () => void;
+      onSelect: (range?: DateRange) => void;
     } = {
       setSelected: () => {},
       reset: () => {},
+      onSelect: () => {},
     };
 
     render(
@@ -153,23 +160,41 @@ describe("useRangeDatepicker", () => {
       }),
     );
 
-    // setSelected with inverted range seeds `to.isBeforeFrom: true, isValidDate: false`
+    // setSelected with inverted range: correcting `from` before `to` clears `isBeforeFrom`
     act(() => {
       hookApi.setSelected({
         from: new Date(2024, 4, 20),
         to: new Date(2024, 4, 10),
       });
     });
-    fireEvent.change(fromInput, { target: { value: "not-a-date" } });
+    fireEvent.change(fromInput, { target: { value: "06.05.2024" } });
+    expect(onValidate).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        from: expect.objectContaining({ isValidDate: true }),
+        to: expect.objectContaining({
+          isValidDate: true,
+          isBeforeFrom: false,
+        }),
+      }),
+    );
+
+    // Clearing `from` on an inverted range clears the impossible `to.isBeforeFrom`
+    act(() => {
+      hookApi.setSelected({
+        from: new Date(2024, 4, 20),
+        to: new Date(2024, 4, 10),
+      });
+    });
+    fireEvent.change(fromInput, { target: { value: "" } });
     expect(onValidate).toHaveBeenLastCalledWith(
       expect.objectContaining({
         from: expect.objectContaining({
           isValidDate: false,
-          isInvalid: true,
+          isEmpty: true,
         }),
         to: expect.objectContaining({
-          isValidDate: false,
-          isBeforeFrom: true,
+          isValidDate: true,
+          isBeforeFrom: false,
         }),
       }),
     );
@@ -203,6 +228,119 @@ describe("useRangeDatepicker", () => {
           isWeekend: true,
           isBefore: true,
         }),
+      }),
+    );
+  });
+
+  test("retains rejected to candidate across from edits without reparsing custom inputFormat", () => {
+    const onRangeChange = vi.fn<(val?: DateRange) => void>();
+    const onValidate = vi.fn<(val: RangeValidationT) => void>();
+
+    render(
+      <RangeDatepickerHookHarness
+        locale="nb"
+        inputFormat="MM/dd/yyyy"
+        disabled={[new Date(2024, 4, 6)]}
+        defaultSelected={{
+          from: new Date(2024, 4, 1),
+          to: new Date(2024, 4, 6),
+        }}
+        onRangeChange={onRangeChange}
+        onValidate={onValidate}
+      />,
+    );
+
+    const fromInput = screen.getByLabelText("from");
+    const toInput = screen.getByLabelText("to");
+    expect(toInput).toHaveValue("05/06/2024");
+
+    fireEvent.change(fromInput, { target: { value: "02.05.2024" } });
+    fireEvent.change(fromInput, { target: { value: "03.05.2024" } });
+
+    expect(onRangeChange).toHaveBeenLastCalledWith({
+      from: new Date(2024, 4, 3),
+      to: undefined,
+    });
+    expect(onValidate).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        from: expect.objectContaining({ isValidDate: true }),
+        to: expect.objectContaining({
+          isValidDate: false,
+          isDisabled: true,
+        }),
+      }),
+    );
+  });
+
+  test("revalidates retained endpoints on calendar selection and when constraints relax", () => {
+    const onValidate = vi.fn<(val: RangeValidationT) => void>();
+    let hookApi: {
+      setSelected: (range?: DateRange) => void;
+      reset: () => void;
+      onSelect: (range?: DateRange) => void;
+    } = {
+      setSelected: () => {},
+      reset: () => {},
+      onSelect: () => {},
+    };
+
+    const { rerender } = render(
+      <RangeDatepickerHookHarness
+        locale="nb"
+        disabled={[new Date(2024, 4, 15)]}
+        defaultSelected={{
+          from: new Date(2024, 4, 15),
+          to: new Date(2024, 4, 20),
+        }}
+        onValidate={onValidate}
+        onHookReady={(api) => {
+          hookApi = api;
+        }}
+      />,
+    );
+
+    // Calendar selection must not clear an invalid/disabled retained `from`
+    act(() => {
+      hookApi.onSelect({
+        from: new Date(2024, 4, 15),
+        to: new Date(2024, 4, 21),
+      });
+    });
+    expect(onValidate).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        from: expect.objectContaining({
+          isValidDate: false,
+          isDisabled: true,
+        }),
+        to: expect.objectContaining({ isValidDate: true }),
+      }),
+    );
+
+    // Relaxing `disabled` and editing `to` revalidates retained `from`
+    rerender(
+      <RangeDatepickerHookHarness
+        locale="nb"
+        disabled={[]}
+        defaultSelected={{
+          from: new Date(2024, 4, 15),
+          to: new Date(2024, 4, 20),
+        }}
+        onValidate={onValidate}
+        onHookReady={(api) => {
+          hookApi = api;
+        }}
+      />,
+    );
+
+    const toInput = screen.getByLabelText("to");
+    fireEvent.change(toInput, { target: { value: "22.05.2024" } });
+    expect(onValidate).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        from: expect.objectContaining({
+          isValidDate: true,
+          isDisabled: false,
+        }),
+        to: expect.objectContaining({ isValidDate: true }),
       }),
     );
   });
