@@ -959,6 +959,13 @@ export type Video = {
   alt?: string;
   caption?: string;
   transkripsjon?: string;
+  poster?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
 };
 
 export type Do_dont_block = {
@@ -2623,6 +2630,13 @@ export type BLOGG_BY_SLUG_QUERY_RESULT = {
                 alt?: string;
                 caption?: string;
                 transkripsjon?: string;
+                poster?: {
+                  asset?: SanityImageAssetReference;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  _type: "image";
+                };
                 markDefs: null;
               }
           > | null;
@@ -3175,6 +3189,13 @@ export type BLOGG_BY_SLUG_QUERY_RESULT = {
               alt?: string;
               caption?: string;
               transkripsjon?: string;
+              poster?: {
+                asset?: SanityImageAssetReference;
+                media?: unknown;
+                hotspot?: SanityImageHotspot;
+                crop?: SanityImageCrop;
+                _type: "image";
+              };
               markDefs: null;
             }
         > | null;
@@ -3388,6 +3409,13 @@ export type BLOGG_BY_SLUG_QUERY_RESULT = {
         alt?: string;
         caption?: string;
         transkripsjon?: string;
+        poster?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        };
         markDefs: null;
       }
   > | null;
@@ -3967,6 +3995,13 @@ export type KOMPONENT_BY_SLUG_QUERY_RESULT = {
           alt?: string;
           caption?: string;
           transkripsjon?: string;
+          poster?: {
+            asset?: SanityImageAssetReference;
+            media?: unknown;
+            hotspot?: SanityImageHotspot;
+            crop?: SanityImageCrop;
+            _type: "image";
+          };
           markDefs: null;
         }
     > | null;
@@ -4426,6 +4461,13 @@ export type KOMPONENT_BY_SLUG_QUERY_RESULT = {
                 alt?: string;
                 caption?: string;
                 transkripsjon?: string;
+                poster?: {
+                  asset?: SanityImageAssetReference;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  _type: "image";
+                };
                 markDefs: null;
               }
           > | null;
@@ -4954,6 +4996,13 @@ export type KOMPONENT_BY_SLUG_QUERY_RESULT = {
               alt?: string;
               caption?: string;
               transkripsjon?: string;
+              poster?: {
+                asset?: SanityImageAssetReference;
+                media?: unknown;
+                hotspot?: SanityImageHotspot;
+                crop?: SanityImageCrop;
+                _type: "image";
+              };
               markDefs: null;
             }
         > | null;
@@ -5205,6 +5254,13 @@ export type KOMPONENT_BY_SLUG_QUERY_RESULT = {
         alt?: string;
         caption?: string;
         transkripsjon?: string;
+        poster?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        };
         markDefs: null;
       }
   > | null;
@@ -5908,6 +5964,13 @@ export type GRUNNLEGGENDE_BY_SLUG_QUERY_RESULT = {
                 alt?: string;
                 caption?: string;
                 transkripsjon?: string;
+                poster?: {
+                  asset?: SanityImageAssetReference;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  _type: "image";
+                };
                 markDefs: null;
               }
           > | null;
@@ -6519,6 +6582,13 @@ export type GRUNNLEGGENDE_BY_SLUG_QUERY_RESULT = {
               alt?: string;
               caption?: string;
               transkripsjon?: string;
+              poster?: {
+                asset?: SanityImageAssetReference;
+                media?: unknown;
+                hotspot?: SanityImageHotspot;
+                crop?: SanityImageCrop;
+                _type: "image";
+              };
               markDefs: null;
             }
         > | null;
@@ -6732,6 +6802,13 @@ export type GRUNNLEGGENDE_BY_SLUG_QUERY_RESULT = {
         alt?: string;
         caption?: string;
         transkripsjon?: string;
+        poster?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        };
         markDefs: null;
       }
   > | null;
@@ -7138,6 +7215,13 @@ export type MONSTER_MALER_BY_SLUG_QUERY_RESULT = {
                 alt?: string;
                 caption?: string;
                 transkripsjon?: string;
+                poster?: {
+                  asset?: SanityImageAssetReference;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  _type: "image";
+                };
                 markDefs: null;
               }
           > | null;
@@ -7666,6 +7750,13 @@ export type MONSTER_MALER_BY_SLUG_QUERY_RESULT = {
               alt?: string;
               caption?: string;
               transkripsjon?: string;
+              poster?: {
+                asset?: SanityImageAssetReference;
+                media?: unknown;
+                hotspot?: SanityImageHotspot;
+                crop?: SanityImageCrop;
+                _type: "image";
+              };
               markDefs: null;
             }
         > | null;
@@ -7917,6 +8008,13 @@ export type MONSTER_MALER_BY_SLUG_QUERY_RESULT = {
         alt?: string;
         caption?: string;
         transkripsjon?: string;
+        poster?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        };
         markDefs: null;
       }
   > | null;
@@ -8327,6 +8425,13 @@ export type ENDRINGSLOGG_QUERY_RESULT = Array<{
                 alt?: string;
                 caption?: string;
                 transkripsjon?: string;
+                poster?: {
+                  asset?: SanityImageAssetReference;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  _type: "image";
+                };
                 markDefs: null;
               }
           > | null;
@@ -8938,6 +9043,13 @@ export type ENDRINGSLOGG_QUERY_RESULT = Array<{
               alt?: string;
               caption?: string;
               transkripsjon?: string;
+              poster?: {
+                asset?: SanityImageAssetReference;
+                media?: unknown;
+                hotspot?: SanityImageHotspot;
+                crop?: SanityImageCrop;
+                _type: "image";
+              };
               markDefs: null;
             }
         > | null;
@@ -9151,6 +9263,13 @@ export type ENDRINGSLOGG_QUERY_RESULT = Array<{
         alt?: string;
         caption?: string;
         transkripsjon?: string;
+        poster?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        };
         markDefs: null;
       }
   > | null;
@@ -9531,6 +9650,13 @@ export type ENDRINGSLOGG_WITH_NEIGHBORS_QUERY_RESULT = {
                   alt?: string;
                   caption?: string;
                   transkripsjon?: string;
+                  poster?: {
+                    asset?: SanityImageAssetReference;
+                    media?: unknown;
+                    hotspot?: SanityImageHotspot;
+                    crop?: SanityImageCrop;
+                    _type: "image";
+                  };
                   markDefs: null;
                 }
             > | null;
@@ -10142,6 +10268,13 @@ export type ENDRINGSLOGG_WITH_NEIGHBORS_QUERY_RESULT = {
                 alt?: string;
                 caption?: string;
                 transkripsjon?: string;
+                poster?: {
+                  asset?: SanityImageAssetReference;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  _type: "image";
+                };
                 markDefs: null;
               }
           > | null;
@@ -10355,6 +10488,13 @@ export type ENDRINGSLOGG_WITH_NEIGHBORS_QUERY_RESULT = {
           alt?: string;
           caption?: string;
           transkripsjon?: string;
+          poster?: {
+            asset?: SanityImageAssetReference;
+            media?: unknown;
+            hotspot?: SanityImageHotspot;
+            crop?: SanityImageCrop;
+            _type: "image";
+          };
           markDefs: null;
         }
     > | null;
@@ -10916,6 +11056,13 @@ export type GOD_PRAKSIS_ARTICLE_BY_SLUG_QUERY_RESULT = {
                 alt?: string;
                 caption?: string;
                 transkripsjon?: string;
+                poster?: {
+                  asset?: SanityImageAssetReference;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  _type: "image";
+                };
                 markDefs: null;
               }
           > | null;
@@ -11444,6 +11591,13 @@ export type GOD_PRAKSIS_ARTICLE_BY_SLUG_QUERY_RESULT = {
               alt?: string;
               caption?: string;
               transkripsjon?: string;
+              poster?: {
+                asset?: SanityImageAssetReference;
+                media?: unknown;
+                hotspot?: SanityImageHotspot;
+                crop?: SanityImageCrop;
+                _type: "image";
+              };
               markDefs: null;
             }
         > | null;
@@ -11657,6 +11811,13 @@ export type GOD_PRAKSIS_ARTICLE_BY_SLUG_QUERY_RESULT = {
         alt?: string;
         caption?: string;
         transkripsjon?: string;
+        poster?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        };
         markDefs: null;
       }
   > | null;
@@ -12439,6 +12600,13 @@ export type SIDE_ARTICLE_BY_SLUG_QUERY_RESULT = {
                 alt?: string;
                 caption?: string;
                 transkripsjon?: string;
+                poster?: {
+                  asset?: SanityImageAssetReference;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  _type: "image";
+                };
                 markDefs: null;
               }
           > | null;
@@ -12967,6 +13135,13 @@ export type SIDE_ARTICLE_BY_SLUG_QUERY_RESULT = {
               alt?: string;
               caption?: string;
               transkripsjon?: string;
+              poster?: {
+                asset?: SanityImageAssetReference;
+                media?: unknown;
+                hotspot?: SanityImageHotspot;
+                crop?: SanityImageCrop;
+                _type: "image";
+              };
               markDefs: null;
             }
         > | null;
@@ -13180,6 +13355,13 @@ export type SIDE_ARTICLE_BY_SLUG_QUERY_RESULT = {
         alt?: string;
         caption?: string;
         transkripsjon?: string;
+        poster?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        };
         markDefs: null;
       }
   > | null;
@@ -13563,6 +13745,13 @@ export type PRINSIPPER_BY_SLUG_QUERY_RESULT = {
                 alt?: string;
                 caption?: string;
                 transkripsjon?: string;
+                poster?: {
+                  asset?: SanityImageAssetReference;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  _type: "image";
+                };
                 markDefs: null;
               }
           > | null;
@@ -14091,6 +14280,13 @@ export type PRINSIPPER_BY_SLUG_QUERY_RESULT = {
               alt?: string;
               caption?: string;
               transkripsjon?: string;
+              poster?: {
+                asset?: SanityImageAssetReference;
+                media?: unknown;
+                hotspot?: SanityImageHotspot;
+                crop?: SanityImageCrop;
+                _type: "image";
+              };
               markDefs: null;
             }
         > | null;
@@ -14304,6 +14500,13 @@ export type PRINSIPPER_BY_SLUG_QUERY_RESULT = {
         alt?: string;
         caption?: string;
         transkripsjon?: string;
+        poster?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        };
         markDefs: null;
       }
   > | null;
@@ -14773,6 +14976,13 @@ export type GP_CHANGELOGS_BY_SLUG_QUERY_RESULT = {
                 alt?: string;
                 caption?: string;
                 transkripsjon?: string;
+                poster?: {
+                  asset?: SanityImageAssetReference;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  _type: "image";
+                };
                 markDefs: null;
               }
           > | null;
@@ -15301,6 +15511,13 @@ export type GP_CHANGELOGS_BY_SLUG_QUERY_RESULT = {
               alt?: string;
               caption?: string;
               transkripsjon?: string;
+              poster?: {
+                asset?: SanityImageAssetReference;
+                media?: unknown;
+                hotspot?: SanityImageHotspot;
+                crop?: SanityImageCrop;
+                _type: "image";
+              };
               markDefs: null;
             }
         > | null;
@@ -15514,6 +15731,13 @@ export type GP_CHANGELOGS_BY_SLUG_QUERY_RESULT = {
         alt?: string;
         caption?: string;
         transkripsjon?: string;
+        poster?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        };
         markDefs: null;
       }
   > | null;
@@ -15929,6 +16153,13 @@ export type ALL_KOMPONENTS_MARKDOWN_QUERY_RESULT = Array<{
                 alt?: string;
                 caption?: string;
                 transkripsjon?: string;
+                poster?: {
+                  asset?: SanityImageAssetReference;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  _type: "image";
+                };
                 markDefs: null;
               }
           > | null;
@@ -16457,6 +16688,13 @@ export type ALL_KOMPONENTS_MARKDOWN_QUERY_RESULT = Array<{
               alt?: string;
               caption?: string;
               transkripsjon?: string;
+              poster?: {
+                asset?: SanityImageAssetReference;
+                media?: unknown;
+                hotspot?: SanityImageHotspot;
+                crop?: SanityImageCrop;
+                _type: "image";
+              };
               markDefs: null;
             }
         > | null;
@@ -16708,6 +16946,13 @@ export type ALL_KOMPONENTS_MARKDOWN_QUERY_RESULT = Array<{
         alt?: string;
         caption?: string;
         transkripsjon?: string;
+        poster?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        };
         markDefs: null;
       }
   > | null;
@@ -17165,6 +17410,13 @@ export type ALL_GRUNNLEGGENDE_MARKDOWN_QUERY_RESULT = Array<{
                 alt?: string;
                 caption?: string;
                 transkripsjon?: string;
+                poster?: {
+                  asset?: SanityImageAssetReference;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  _type: "image";
+                };
                 markDefs: null;
               }
           > | null;
@@ -17776,6 +18028,13 @@ export type ALL_GRUNNLEGGENDE_MARKDOWN_QUERY_RESULT = Array<{
               alt?: string;
               caption?: string;
               transkripsjon?: string;
+              poster?: {
+                asset?: SanityImageAssetReference;
+                media?: unknown;
+                hotspot?: SanityImageHotspot;
+                crop?: SanityImageCrop;
+                _type: "image";
+              };
               markDefs: null;
             }
         > | null;
@@ -17989,6 +18248,13 @@ export type ALL_GRUNNLEGGENDE_MARKDOWN_QUERY_RESULT = Array<{
         alt?: string;
         caption?: string;
         transkripsjon?: string;
+        poster?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        };
         markDefs: null;
       }
   > | null;
@@ -18383,6 +18649,13 @@ export type ALL_TEMPLATES_MARKDOWN_QUERY_RESULT = Array<{
                 alt?: string;
                 caption?: string;
                 transkripsjon?: string;
+                poster?: {
+                  asset?: SanityImageAssetReference;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  _type: "image";
+                };
                 markDefs: null;
               }
           > | null;
@@ -18911,6 +19184,13 @@ export type ALL_TEMPLATES_MARKDOWN_QUERY_RESULT = Array<{
               alt?: string;
               caption?: string;
               transkripsjon?: string;
+              poster?: {
+                asset?: SanityImageAssetReference;
+                media?: unknown;
+                hotspot?: SanityImageHotspot;
+                crop?: SanityImageCrop;
+                _type: "image";
+              };
               markDefs: null;
             }
         > | null;
@@ -19162,6 +19442,13 @@ export type ALL_TEMPLATES_MARKDOWN_QUERY_RESULT = Array<{
         alt?: string;
         caption?: string;
         transkripsjon?: string;
+        poster?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        };
         markDefs: null;
       }
   > | null;
@@ -19574,6 +19861,13 @@ export type KOMPONENT_BY_SLUG_MARKDOWN_QUERY_RESULT = {
                 alt?: string;
                 caption?: string;
                 transkripsjon?: string;
+                poster?: {
+                  asset?: SanityImageAssetReference;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  _type: "image";
+                };
                 markDefs: null;
               }
           > | null;
@@ -20102,6 +20396,13 @@ export type KOMPONENT_BY_SLUG_MARKDOWN_QUERY_RESULT = {
               alt?: string;
               caption?: string;
               transkripsjon?: string;
+              poster?: {
+                asset?: SanityImageAssetReference;
+                media?: unknown;
+                hotspot?: SanityImageHotspot;
+                crop?: SanityImageCrop;
+                _type: "image";
+              };
               markDefs: null;
             }
         > | null;
@@ -20353,6 +20654,13 @@ export type KOMPONENT_BY_SLUG_MARKDOWN_QUERY_RESULT = {
         alt?: string;
         caption?: string;
         transkripsjon?: string;
+        poster?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        };
         markDefs: null;
       }
   > | null;
@@ -20810,6 +21118,13 @@ export type GRUNNLEGGENDE_BY_SLUG_MARKDOWN_QUERY_RESULT = {
                 alt?: string;
                 caption?: string;
                 transkripsjon?: string;
+                poster?: {
+                  asset?: SanityImageAssetReference;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  _type: "image";
+                };
                 markDefs: null;
               }
           > | null;
@@ -21421,6 +21736,13 @@ export type GRUNNLEGGENDE_BY_SLUG_MARKDOWN_QUERY_RESULT = {
               alt?: string;
               caption?: string;
               transkripsjon?: string;
+              poster?: {
+                asset?: SanityImageAssetReference;
+                media?: unknown;
+                hotspot?: SanityImageHotspot;
+                crop?: SanityImageCrop;
+                _type: "image";
+              };
               markDefs: null;
             }
         > | null;
@@ -21634,6 +21956,13 @@ export type GRUNNLEGGENDE_BY_SLUG_MARKDOWN_QUERY_RESULT = {
         alt?: string;
         caption?: string;
         transkripsjon?: string;
+        poster?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        };
         markDefs: null;
       }
   > | null;
@@ -22028,6 +22357,13 @@ export type TEMPLATES_BY_SLUG_MARKDOWN_QUERY_RESULT = {
                 alt?: string;
                 caption?: string;
                 transkripsjon?: string;
+                poster?: {
+                  asset?: SanityImageAssetReference;
+                  media?: unknown;
+                  hotspot?: SanityImageHotspot;
+                  crop?: SanityImageCrop;
+                  _type: "image";
+                };
                 markDefs: null;
               }
           > | null;
@@ -22556,6 +22892,13 @@ export type TEMPLATES_BY_SLUG_MARKDOWN_QUERY_RESULT = {
               alt?: string;
               caption?: string;
               transkripsjon?: string;
+              poster?: {
+                asset?: SanityImageAssetReference;
+                media?: unknown;
+                hotspot?: SanityImageHotspot;
+                crop?: SanityImageCrop;
+                _type: "image";
+              };
               markDefs: null;
             }
         > | null;
@@ -22807,6 +23150,13 @@ export type TEMPLATES_BY_SLUG_MARKDOWN_QUERY_RESULT = {
         alt?: string;
         caption?: string;
         transkripsjon?: string;
+        poster?: {
+          asset?: SanityImageAssetReference;
+          media?: unknown;
+          hotspot?: SanityImageHotspot;
+          crop?: SanityImageCrop;
+          _type: "image";
+        };
         markDefs: null;
       }
   > | null;

@@ -1,5 +1,10 @@
 .video {
   border-radius: var(--ax-radius-8);
+  object-fit: cover;
+
+  &:fullscreen {
+    object-fit: contain;
+  }
 
   &:focus-visible {
     outline: 3px solid var(--ax-border-focus);

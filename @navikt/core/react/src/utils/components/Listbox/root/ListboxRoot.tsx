@@ -14,7 +14,10 @@ import {
   getPreviousPage,
 } from "./domHelpers";
 
-interface ListboxProps extends React.HTMLAttributes<HTMLDivElement> {
+interface ListboxProps extends Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "onKeyDown"
+> {
   children: React.ReactNode;
   setVirtuallyFocusedOptionId: (value: string) => void;
   /**
@@ -87,8 +90,8 @@ const ListboxComponent = forwardRef<HTMLDivElement, ListboxProps>(
               return;
             }
             // No nextOption: Assume you pressed up on first option or down on last option
-            const activeElement = document.activeElement as HTMLElement;
-            if (activeElement.dataset?.akselListboxInput) {
+            const activeElement = document.activeElement as HTMLElement | null;
+            if (activeElement?.dataset?.akselListboxInput) {
               setVirtuallyFocusedOptionId("");
               return;
             }

@@ -1,3 +1,4 @@
+import type { CurrentUser } from "sanity";
 import type { StructureBuilder } from "sanity/structure";
 
 const ADMIN_ROLES = ["developer", "administrator"];
@@ -7,9 +8,8 @@ const ADMIN_ROLES = ["developer", "administrator"];
  * admin-only entries in the studio structure.
  */
 export function isAdminOrDev(S: StructureBuilder) {
-  return Boolean(
-    S.context.currentUser?.roles.some((role) =>
-      ADMIN_ROLES.includes(role.name),
-    ),
-  );
+  return isAdminOrDevUser(S.context.currentUser);
 }
+
+export const isAdminOrDevUser = (user: CurrentUser | null | undefined) =>
+  Boolean(user?.roles.some((role) => ADMIN_ROLES.includes(role.name)));
