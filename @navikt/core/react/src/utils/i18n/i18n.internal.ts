@@ -3,8 +3,6 @@ const internalTranslations = {
   DataGrid: {
     Pagination: {
       navLabel: "Sidenavigering",
-      navLabelAbove: "{label} (øverst)",
-      navLabelBelow: "{label} (nederst)",
     },
   },
   TEST_DATA: {

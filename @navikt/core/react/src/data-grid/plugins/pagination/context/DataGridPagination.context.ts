@@ -14,10 +14,6 @@ type DataGridPaginationContextValue = {
   pageSize: number;
   pageSizeOptions: number[];
   isLoading: boolean;
-  showAbove: boolean;
-  showBelow: boolean;
-  aboveNavLabel: string;
-  belowNavLabel: string;
   setPage: (page: number) => void;
   setPageSize: ((size: number) => void) | undefined;
 };

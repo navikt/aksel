@@ -1,12 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { useEventCallback } from "../../../utils/hooks";
-import { useI18n } from "../../../utils/i18n/i18n.hooks";
 import { useDataGridContext } from "../../root/DataGridRoot.context";
 import type { DataGridPlugin } from "../dataGridPlugins";
-import type {
-  DataGridPaginationPosition,
-  UseDataGridPaginationConfig,
-} from "./DataGridPagination.types";
+import type { UseDataGridPaginationConfig } from "./DataGridPagination.types";
 import {
   DataGridPaginationContextProvider,
   type DataGridPaginationContextValue,
@@ -36,8 +32,6 @@ interface DataGridPaginationWrapperInternalProps {
   pageSizeOptions: number[];
   totalRows: number | undefined;
   hasNextPage: boolean | undefined;
-  position: DataGridPaginationPosition;
-  navLabel: string | undefined;
   onPageChange: (page: number) => void;
   setPageSize: ((pageSize: number) => void) | undefined;
   children: React.ReactNode;
@@ -49,14 +43,12 @@ function DataGridPaginationWrapperInternal({
   pageSizeOptions,
   totalRows,
   hasNextPage,
-  position,
-  navLabel,
   onPageChange,
   setPageSize,
   children,
 }: DataGridPaginationWrapperInternalProps) {
   const { isLoading = false, data, gridId } = useDataGridContext();
-  const translate = useI18n("DataGrid");
+
   const pageRowCount = data.length;
 
   const resolveRange = (targetPage: number) =>
@@ -83,19 +75,6 @@ function DataGridPaginationWrapperInternal({
   );
   const summary = useSettledValue(currentSummary, isLoading);
 
-  const baseNavLabel = navLabel ?? translate("Pagination.navLabel");
-  const aboveNavLabel =
-    position === "both"
-      ? translate("Pagination.navLabelAbove", { label: baseNavLabel })
-      : baseNavLabel;
-  const belowNavLabel =
-    position === "both"
-      ? translate("Pagination.navLabelBelow", { label: baseNavLabel })
-      : baseNavLabel;
-
-  const showAbove = position === "above" || position === "both";
-  const showBelow = position === "below" || position === "both";
-
   const contextValue: DataGridPaginationContextValue = useMemo(
     () => ({
       ownerGridId: gridId,
@@ -109,10 +88,6 @@ function DataGridPaginationWrapperInternal({
       pageSize,
       pageSizeOptions,
       isLoading,
-      showAbove,
-      showBelow,
-      aboveNavLabel,
-      belowNavLabel,
       setPage,
       setPageSize,
     }),
@@ -128,10 +103,6 @@ function DataGridPaginationWrapperInternal({
       pageSize,
       pageSizeOptions,
       isLoading,
-      showAbove,
-      showBelow,
-      aboveNavLabel,
-      belowNavLabel,
       setPage,
       setPageSize,
     ],
@@ -184,8 +155,6 @@ function useDataGridPagination(
     pageSizeOptions: pageSizeOptionsProp = DEFAULT_PAGE_SIZE_OPTIONS,
     totalRows,
     hasNextPage,
-    position = "below",
-    navLabel,
   } = config;
 
   const pageSize = sanitizePageSize(pageSizeProp);
@@ -215,8 +184,6 @@ function useDataGridPagination(
           pageSizeOptions={pageSizeOptions}
           totalRows={totalRows}
           hasNextPage={hasNextPage}
-          position={position}
-          navLabel={navLabel}
           onPageChange={stableOnPageChange}
           setPageSize={setPageSize}
         >
@@ -230,8 +197,6 @@ function useDataGridPagination(
       pageSizeOptions,
       totalRows,
       hasNextPage,
-      position,
-      navLabel,
       stableOnPageChange,
       setPageSize,
     ],

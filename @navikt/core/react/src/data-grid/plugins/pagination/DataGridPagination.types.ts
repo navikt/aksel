@@ -1,4 +1,4 @@
-type DataGridPaginationPosition = "below" | "above" | "both" | "none";
+type DataGridPaginationPosition = "below" | "above" | "none";
 
 type UseDataGridPaginationConfig = {
   /** Current page number (1-based; first page is 1). */
@@ -30,11 +30,6 @@ type UseDataGridPaginationConfig = {
    * @default "below"
    */
   position?: DataGridPaginationPosition;
-  /**
-   * Accessible label for the pagination navigation landmark.
-   * When `position` is `"both"`, each landmark is suffixed with its position so both remain distinct.
-   */
-  navLabel?: string;
 };
 
 export type { DataGridPaginationPosition, UseDataGridPaginationConfig };
