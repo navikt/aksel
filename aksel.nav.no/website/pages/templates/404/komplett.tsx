@@ -65,6 +65,10 @@ const Example = () => {
               links in the menu.
             </BodyShort>
           </div>
+          <Link href="#">
+            <BugIcon aria-hidden />
+            Please report if the link does not work
+          </Link>
         </VStack>
       </Page.Block>
       <Env />
