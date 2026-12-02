@@ -36,7 +36,6 @@
 }
 
 .aksel-listbox__option-inner {
-  cursor: default;
   border-radius: var(--ax-radius-8);
 
   .aksel-listbox[data-size="small"] & {
