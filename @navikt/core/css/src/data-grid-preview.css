@@ -753,6 +753,14 @@ html[data-dragging-cursor="true"] *::after {
   width: 100%;
   flex-shrink: 0;
   container-type: inline-size;
+
+  &[data-position="above"] {
+    padding-block-end: var(--ax-space-16);
+  }
+
+  &[data-position="below"] {
+    padding-block-start: var(--ax-space-16);
+  }
 }
 
 .aksel-data-grid__pagination {

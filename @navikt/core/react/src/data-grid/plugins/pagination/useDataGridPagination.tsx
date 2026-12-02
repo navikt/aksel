@@ -76,7 +76,10 @@ function DataGridPaginationWrapperInternal({
   }, [announce, isLoading, range.page, pageSize, summaryText]);
 
   const paginationBar = (
-    <div className="aksel-data-grid__pagination-wrapper">
+    <div
+      className="aksel-data-grid__pagination-wrapper"
+      data-position={position}
+    >
       <div className="aksel-data-grid__pagination">
         <DataGridPaginationRowsInternal
           pageSize={pageSize}
