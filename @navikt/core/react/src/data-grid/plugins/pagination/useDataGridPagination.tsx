@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { useAnnounce } from "../../../form/combo-box/list/useAnnounce";
 import { useEventCallback } from "../../../utils/hooks";
 import { useI18n } from "../../../utils/i18n/i18n.hooks";
@@ -16,19 +16,6 @@ import { DataGridPaginationRowsInternal } from "./rows/DataGridPaginationRowsInt
 
 const DEFAULT_PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
-/**
- * Holds the previous non-loading value (or initial value on first load) so summary text does not flicker while loading.
- */
-function useSettledValue<T>(value: T, isLoading: boolean): T {
-  const [settled, setSettled] = useState(value);
-
-  if (!isLoading && !Object.is(settled, value)) {
-    setSettled(value);
-  }
-
-  return isLoading ? settled : value;
-}
-
 interface DataGridPaginationWrapperInternalProps {
   page: number;
   pageSize: number;
@@ -38,7 +25,7 @@ interface DataGridPaginationWrapperInternalProps {
   onPageChange: (page: number) => void;
   onPageSizeChange: ((pageSize: number) => void) | undefined;
   children: React.ReactNode;
-  position: DataGridPaginationPosition;
+  position: Exclude<DataGridPaginationPosition, "none">;
 }
 
 function DataGridPaginationWrapperInternal({
@@ -88,30 +75,14 @@ function DataGridPaginationWrapperInternal({
     announce(summaryText);
   }, [announce, isLoading, range.page, pageSize, summaryText]);
 
-  const setPage = (nextPage: number) => {
-    if (nextPage !== range.page) {
-      onPageChange(nextPage);
-    }
-  };
-
-  const setPageSize = onPageSizeChange
-    ? (nextSize: number) => {
-        if (nextSize !== pageSize) {
-          onPageSizeChange(nextSize);
-        }
-      }
-    : undefined;
-
-  const settledSummary = useSettledValue(summaryText, isLoading);
-
   const paginationBar = (
     <div className="aksel-data-grid__pagination-wrapper">
       <div className="aksel-data-grid__pagination">
         <DataGridPaginationRowsInternal
           pageSize={pageSize}
           pageSizeOptions={pageSizeOptions}
-          setPageSize={setPageSize}
-          summary={settledSummary}
+          setPageSize={onPageSizeChange}
+          summary={summaryText}
         />
         <DataGridPaginationPagesInternal
           page={range.page}
@@ -119,7 +90,7 @@ function DataGridPaginationWrapperInternal({
           canPrevious={range.canPrevious}
           canNext={range.canNext}
           isLoading={isLoading}
-          setPage={setPage}
+          setPage={onPageChange}
         />
       </div>
     </div>
@@ -180,9 +151,7 @@ function useDataGridPagination(
   const pageSize = sanitizePageSize(pageSizeProp);
 
   const stableOnPageChange = useEventCallback(onPageChange);
-  const stableOnPageSizeChange = useEventCallback((nextSize: number) => {
-    onPageSizeChange?.(nextSize);
-  });
+  const stableOnPageSizeChange = useEventCallback(onPageSizeChange);
   const resolvedOnPageSizeChange = onPageSizeChange
     ? stableOnPageSizeChange
     : undefined;
