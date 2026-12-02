@@ -104,27 +104,26 @@ function DataGridPaginationWrapperInternal({
 
   const settledSummary = useSettledValue(summaryText, isLoading);
 
-  const paginationBar =
-    position === "none" ? null : (
-      <div className="aksel-data-grid__pagination-wrapper">
-        <div className="aksel-data-grid__pagination">
-          <DataGridPaginationRowsInternal
-            pageSize={pageSize}
-            pageSizeOptions={pageSizeOptions}
-            setPageSize={setPageSize}
-            summary={settledSummary}
-          />
-          <DataGridPaginationPagesInternal
-            page={range.page}
-            pageCount={range.pageCount}
-            canPrevious={range.canPrevious}
-            canNext={range.canNext}
-            isLoading={isLoading}
-            setPage={setPage}
-          />
-        </div>
+  const paginationBar = (
+    <div className="aksel-data-grid__pagination-wrapper">
+      <div className="aksel-data-grid__pagination">
+        <DataGridPaginationRowsInternal
+          pageSize={pageSize}
+          pageSizeOptions={pageSizeOptions}
+          setPageSize={setPageSize}
+          summary={settledSummary}
+        />
+        <DataGridPaginationPagesInternal
+          page={range.page}
+          pageCount={range.pageCount}
+          canPrevious={range.canPrevious}
+          canNext={range.canNext}
+          isLoading={isLoading}
+          setPage={setPage}
+        />
       </div>
-    );
+    </div>
+  );
 
   return (
     <>
@@ -190,20 +189,26 @@ function useDataGridPagination(
 
   return useMemo(
     (): DataGridPlugin => ({
-      transformTableContext: (children) => (
-        <DataGridPaginationWrapperInternal
-          page={page}
-          pageSize={pageSize}
-          pageSizeOptions={pageSizeOptions}
-          totalRows={totalRows}
-          hasNextPage={hasNextPage}
-          onPageChange={stableOnPageChange}
-          onPageSizeChange={resolvedOnPageSizeChange}
-          position={position}
-        >
-          {children}
-        </DataGridPaginationWrapperInternal>
-      ),
+      transformTableContext: (children) => {
+        if (position === "none") {
+          return children;
+        }
+
+        return (
+          <DataGridPaginationWrapperInternal
+            page={page}
+            pageSize={pageSize}
+            pageSizeOptions={pageSizeOptions}
+            totalRows={totalRows}
+            hasNextPage={hasNextPage}
+            onPageChange={stableOnPageChange}
+            onPageSizeChange={resolvedOnPageSizeChange}
+            position={position}
+          >
+            {children}
+          </DataGridPaginationWrapperInternal>
+        );
+      },
     }),
     [
       page,
