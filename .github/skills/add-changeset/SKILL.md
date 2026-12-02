@@ -21,14 +21,15 @@ Not needed:
 
 - Changes only in ignored workspaces (`.changeset/config.json` → `ignore`: website, sanity-studio, playroom, mcp, tooling, figma plugin).
 - Stories, tests, internal refactors with identical output, docs and repo tooling.
+- Changes inside `utils/components/*` (e.g. `Listbox`, `DismissableLayer`) unless a published component's consumer behavior changed (in which case name the published component, not the internal utility).
 
 ## 2. Pick the bump
 
-| Bump    | When                                                                                                                                  |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `patch` | Bug fix, style fix, internal change with visible effect, new icon keyword                                                             |
-| `minor` | New component, prop, export, token, icon or codemod; new preview component                                                            |
-| `major` | Removed/renamed prop, export, CSS class or token, or changed default. Only when explicitly agreed: needs a codemod or migration notes |
+| Bump    | When                                                                                                                                                  |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `patch` | Bug fix, style fix, internal change with visible effect, new icon keyword                                                                             |
+| `minor` | New component, prop, export, token, icon or codemod; new preview component                                                                            |
+| `major` | Removed/renamed prop, export, CSS class or token, or changed default on a stable API. Only when explicitly agreed: needs a codemod or migration notes |
 
 The packages in `config.json` `fixed` release together, so one bump moves all of them to the same version. Still list only the packages whose code changed.
 
@@ -47,8 +48,8 @@ Lookup: New component `Lookup`
 
 Rules:
 
-- The summary starts with `<Component or area>:` (e.g. `Button:`, `Tokens:`, `Icons:`, `CLI:`), then what changed **for consumers**. One changeset per logical change.
-- Optional gitmoji after the colon is fine (`:tada:` for new components), matching nearby entries.
+- Write in **English** only.
+- The summary starts with `<Component or area>:` (e.g. `Button:`, `Tokens:`, `Icons:`, `CLI:`), then what changed **for consumers**. Omit redundant package prefixes (e.g. avoid `Tailwind:` under `@navikt/ds-tailwind`), and name the published component rather than internal `utils/components/*` helpers. One changeset per logical change.
 - Don't edit `CHANGELOG.md`, package versions or `config.json`.
 
 ## Done when
