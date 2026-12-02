@@ -257,6 +257,30 @@ export const ControlledStepDoesNotAdvanceItself: Story = {
   },
 };
 
+export const ControlledCloseDoesNotResetStep: Story = {
+  args: {
+    showTour: true,
+    defaultStep: 1,
+    steps: dialogSteps,
+    onShowTourChange: fn(),
+    onStepChange: fn(),
+  },
+  render: (args) => <Coach {...args} translations={translations} />,
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const second = await canvas.findByRole("dialog", { name: "Features" });
+    await userEvent.click(within(second).getByRole("button", { name: "Next" }));
+    const last = await canvas.findByRole("dialog", { name: "Finished" });
+    const closeButtons = within(last).getAllByRole("button", { name: "Close" });
+    await userEvent.click(closeButtons[closeButtons.length - 1]);
+
+    expect(args.onShowTourChange).toHaveBeenCalledWith(false);
+    expect(canvas.getByRole("dialog", { name: "Finished" })).toBe(last);
+    expect(args.onStepChange).toHaveBeenCalledTimes(1);
+    expect(args.onStepChange).toHaveBeenCalledWith(2);
+  },
+};
+
 export const DefaultStep: Story = {
   args: {
     showTour: false,
@@ -309,10 +333,10 @@ export const KeyboardNavigation: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
     expect(args.onShowTourChange).toHaveBeenCalledWith(false);
-    expect(args.onStepChange).toHaveBeenCalledTimes(5);
-    expect(args.onStepChange).toHaveBeenLastCalledWith(0);
+    expect(args.onStepChange).toHaveBeenCalledTimes(4);
+    expect(args.onStepChange).toHaveBeenLastCalledWith(2);
     await userEvent.keyboard("{ArrowRight}{Escape}");
-    expect(args.onStepChange).toHaveBeenCalledTimes(5);
+    expect(args.onStepChange).toHaveBeenCalledTimes(4);
     expect(args.onShowTourChange).toHaveBeenCalledTimes(1);
   },
 };
@@ -739,6 +763,8 @@ export const DisabledNextInitialFocus: StoryObj<{ loading: boolean }> = {
         within(popup).getByRole("button", { name: "Close" }),
       ).toHaveFocus(),
     );
+    await userEvent.keyboard("{ArrowRight}");
+    expect(canvas.getByRole("dialog", { name: "Welcome" })).toBe(popup);
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
     await waitFor(() => expect(launcher).toHaveFocus());

@@ -98,6 +98,10 @@ const CoachRoot = (props: CoachProps) => {
 
   const showTour = showTourControlled ?? uncontrolledShowTour;
 
+  if (!showTour && !Object.is(uncontrolledStep, defaultStep)) {
+    setUncontrolledStep(defaultStep);
+  }
+
   // TODO: Optimize this useMemo later to avoid recreating steps array on every render if props haven't changed
   // Generate the steps for the tour based on props or fallback to single step.
   const steps: readonly CoachStepItem[] = useMemo(
@@ -209,9 +213,7 @@ const CoachRoot = (props: CoachProps) => {
 
   const endTour = useCallback(() => {
     setShowTour(false);
-    setStep(defaultStep);
-    // TODO:C Reset uncontrolled only or controlled too?
-  }, [setShowTour, setStep, defaultStep]);
+  }, [setShowTour]);
 
   const goToNextStep = useCallback(() => {
     if (activeStepIndex === steps.length - 1) {
@@ -236,6 +238,25 @@ const CoachRoot = (props: CoachProps) => {
     endTour();
   };
 
+  const getNextAndPreviousTriggers = useCallback(() => {
+    const popup = stepRef.current;
+    if (!popup || popup.dataset.coachStepId !== currentStep?.id) {
+      return { nextTrigger: null, previousTrigger: null };
+    }
+
+    const nextTriggers = popup.querySelectorAll<HTMLElement>(
+      "[data-coach-next-trigger]",
+    );
+    const previousTriggers = popup.querySelectorAll<HTMLElement>(
+      "[data-coach-previous-trigger]",
+    );
+
+    return {
+      nextTrigger: nextTriggers[nextTriggers.length - 1] ?? null,
+      previousTrigger: previousTriggers[previousTriggers.length - 1] ?? null,
+    };
+  }, [currentStep?.id]);
+
   const handleArrowKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     const target = event.target;
     // Let editable content and nested widgets handle their own arrow keys first.
@@ -255,12 +276,14 @@ const CoachRoot = (props: CoachProps) => {
       return;
     }
 
+    const { nextTrigger, previousTrigger } = getNextAndPreviousTriggers();
+
     if (event.key === "ArrowRight" && activeStepIndex < steps.length - 1) {
       event.preventDefault();
-      goToNextStep();
+      nextTrigger?.click?.();
     } else if (event.key === "ArrowLeft" && activeStepIndex > 0) {
       event.preventDefault();
-      goToPreviousStep();
+      previousTrigger?.click?.();
     }
   };
 
@@ -276,7 +299,6 @@ const CoachRoot = (props: CoachProps) => {
     const closeTriggers = popup.querySelectorAll<HTMLElement>(
       "[data-coach-close-trigger]",
     );
-
     const trigger =
       nextTriggers[nextTriggers.length - 1] ??
       closeTriggers[closeTriggers.length - 1];
