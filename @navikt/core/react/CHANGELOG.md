@@ -1,5 +1,17 @@
 # @navikt/ds-react
 
+## 8.24.0
+
+### Minor Changes
+
+- ComboboxSingle: New component in PREVIEW ([#5567](https://github.com/navikt/aksel/pull/5567))
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @navikt/ds-tokens@8.24.0
+  - @navikt/aksel-icons@8.24.0
+
 ## 8.23.2
 
 ### Patch Changes

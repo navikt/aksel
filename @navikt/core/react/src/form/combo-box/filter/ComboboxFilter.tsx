@@ -11,7 +11,7 @@ type ComboboxFilterProps = Pick<
 >;
 
 export const ComboboxFilter = (props: ComboboxFilterProps) => {
-  const translate = useI18n("Combobox2");
+  const translate = useI18n("Combobox");
   const { size } = useComboboxRootContext();
   const {
     filterString,
@@ -31,6 +31,7 @@ export const ComboboxFilter = (props: ComboboxFilterProps) => {
           label={translate("filter")}
           hideLabel
           variant="simple"
+          clearButton={false}
           onKeyUp={(event) => {
             if (["ArrowUp", "ArrowDown"].includes(event.key)) {
               event.preventDefault(); // Prevents navigation with screen reader
@@ -39,6 +40,9 @@ export const ComboboxFilter = (props: ComboboxFilterProps) => {
           onKeyDown={(event) => {
             if (["ArrowLeft", "ArrowRight"].includes(event.key)) {
               setVirtuallyFocusedOptionValue(""); // Assume you want to edit the input, so remove virtual focus
+            }
+            if (event.key === "Enter") {
+              event.preventDefault(); // Prevent form submission
             }
           }}
           aria-autocomplete="list"

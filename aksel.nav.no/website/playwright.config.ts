@@ -55,6 +55,20 @@ const config: PlaywrightTestConfig = {
       name: "Chromium",
       use: {
         ...devices["Desktop Chrome"],
+        /*
+         * CI runs against http://testapp:3000 (a private IP, not localhost).
+         * Documents served by route.fulfill() count as public, so Chromium's
+         * Local Network Access blocks their same-origin subresources. The
+         * permission is only grantable in secure contexts, hence the flag.
+         */
+        ...(process.env.CI && {
+          permissions: ["local-network-access"],
+          launchOptions: {
+            args: [
+              `--unsafely-treat-insecure-origin-as-secure=${opts.baseURL}`,
+            ],
+          },
+        }),
       },
       testMatch: [/.*\.e2e\.(ts|tsx)/],
     },
