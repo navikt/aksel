@@ -18,7 +18,6 @@ const DEFAULT_PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
 /**
  * Holds the previous non-loading value (or initial value on first load) so summary text does not flicker while loading.
- * Pass a stable or memoized `value` when `T` is an object so `Object.is` avoids redundant state updates.
  */
 function useSettledValue<T>(value: T, isLoading: boolean): T {
   const [settled, setSettled] = useState(value);
@@ -55,18 +54,20 @@ function DataGridPaginationWrapperInternal({
 }: DataGridPaginationWrapperInternalProps) {
   const { isLoading = false, data } = useDataGridContext();
   const translate = useI18n("DataGrid");
-  const pageRowCount = data.length;
 
-  const resolveRange = (targetPage: number) =>
-    getPaginationRange({
-      page: targetPage,
-      pageSize,
-      pageRowCount,
-      totalRows,
-      hasNextPage,
-    });
+  const range = getPaginationRange({
+    page,
+    pageSize,
+    pageRowCount: data.length,
+    totalRows,
+    hasNextPage,
+  });
 
-  const range = resolveRange(page);
+  const summaryText = getPaginationSummary(translate, {
+    from: range.from,
+    to: range.to,
+    totalRows,
+  });
 
   const announce = useAnnounce();
   const lastAnnouncedPageRef = useRef({ page: range.page, pageSize });
@@ -84,75 +85,52 @@ function DataGridPaginationWrapperInternal({
     }
 
     lastAnnouncedPageRef.current = { page: range.page, pageSize };
-    announce(
-      getPaginationSummary(translate, {
-        from: range.from,
-        to: range.to,
-        totalRows,
-      }),
-    );
-  }, [
-    announce,
-    isLoading,
-    range.page,
-    pageSize,
-    range.from,
-    range.to,
-    totalRows,
-    translate,
-  ]);
+    announce(summaryText);
+  }, [announce, isLoading, range.page, pageSize, summaryText]);
 
-  const setPage = useEventCallback((requestedPage: number) => {
-    const nextRange = resolveRange(requestedPage);
-    if (nextRange.page !== page) {
-      onPageChange(nextRange.page);
+  const setPage = (nextPage: number) => {
+    if (nextPage !== range.page) {
+      onPageChange(nextPage);
     }
-  });
+  };
 
-  const handlePageSizeChange = useEventCallback((nextSize: number) => {
-    if (nextSize !== pageSize) {
-      onPageSizeChange?.(nextSize);
-    }
-  });
-  const setPageSize = onPageSizeChange ? handlePageSizeChange : undefined;
+  const setPageSize = onPageSizeChange
+    ? (nextSize: number) => {
+        if (nextSize !== pageSize) {
+          onPageSizeChange(nextSize);
+        }
+      }
+    : undefined;
 
-  const currentSummary = useMemo(
-    () => ({ from: range.from, to: range.to, totalRows }),
-    [range.from, range.to, totalRows],
-  );
-  const summary = useSettledValue(currentSummary, isLoading);
+  const settledSummary = useSettledValue(summaryText, isLoading);
 
-  const baseNavLabel = translate("Pagination.navLabel");
-
-  const renderBar = () => (
-    <div className="aksel-data-grid__pagination-wrapper">
-      <div className="aksel-data-grid__pagination">
-        <DataGridPaginationRowsInternal
-          pageSize={pageSize}
-          pageSizeOptions={pageSizeOptions}
-          setPageSize={setPageSize}
-          from={summary.from}
-          to={summary.to}
-          totalRows={summary.totalRows}
-        />
-        <DataGridPaginationPagesInternal
-          navLabel={baseNavLabel}
-          page={range.page}
-          pageCount={range.pageCount}
-          canPrevious={range.canPrevious}
-          canNext={range.canNext}
-          isLoading={isLoading}
-          setPage={setPage}
-        />
+  const paginationBar =
+    position === "none" ? null : (
+      <div className="aksel-data-grid__pagination-wrapper">
+        <div className="aksel-data-grid__pagination">
+          <DataGridPaginationRowsInternal
+            pageSize={pageSize}
+            pageSizeOptions={pageSizeOptions}
+            setPageSize={setPageSize}
+            summary={settledSummary}
+          />
+          <DataGridPaginationPagesInternal
+            page={range.page}
+            pageCount={range.pageCount}
+            canPrevious={range.canPrevious}
+            canNext={range.canNext}
+            isLoading={isLoading}
+            setPage={setPage}
+          />
+        </div>
       </div>
-    </div>
-  );
+    );
 
   return (
     <>
-      {position === "above" && renderBar()}
+      {position === "above" && paginationBar}
       {children}
-      {position === "below" && renderBar()}
+      {position === "below" && paginationBar}
     </>
   );
 }
@@ -195,20 +173,12 @@ function useDataGridPagination(
     pageSize: pageSizeProp = DEFAULT_PAGE_SIZE,
     position = "below",
     onPageSizeChange,
-    pageSizeOptions: pageSizeOptionsProp = DEFAULT_PAGE_SIZE_OPTIONS,
+    pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
     totalRows,
     hasNextPage,
   } = config;
 
   const pageSize = sanitizePageSize(pageSizeProp);
-
-  /* Keeps the reference stable when consumers pass a new array literal with identical values */
-  const pageSizeOptionsKey = pageSizeOptionsProp.join(",");
-  const pageSizeOptions = useMemo(
-    () => pageSizeOptionsProp,
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [pageSizeOptionsKey],
-  );
 
   const stableOnPageChange = useEventCallback(onPageChange);
   const stableOnPageSizeChange = useEventCallback((nextSize: number) => {

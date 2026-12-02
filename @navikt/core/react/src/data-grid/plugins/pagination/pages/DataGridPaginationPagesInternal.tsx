@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useState } from "react";
 import {
   ChevronLeftFirstIcon,
   ChevronLeftIcon,
@@ -13,7 +13,6 @@ import { useI18n } from "../../../../utils/i18n/i18n.hooks";
 import { useShiftJumpPreview } from "./useShiftJumpPreview";
 
 interface DataGridPaginationPagesInternalProps {
-  navLabel: string;
   page: number;
   pageCount: number | undefined;
   canPrevious: boolean;
@@ -31,7 +30,6 @@ interface DataGridPaginationPagesInternalProps {
  * Escape discards the input; Enter or blur submits.
  */
 function DataGridPaginationPagesInternal({
-  navLabel,
   page,
   pageCount,
   canPrevious,
@@ -52,7 +50,7 @@ function DataGridPaginationPagesInternal({
   const showFirst = previousPreview.isShiftJump;
   const showLast = nextPreview.isShiftJump && canGoLast;
 
-  const commitPageDraft = useCallback(() => {
+  const commitPageDraft = () => {
     if (pageDraft === null) {
       return;
     }
@@ -61,10 +59,13 @@ function DataGridPaginationPagesInternal({
       setPage(Math.min(Math.max(requestedPage, 1), pageCount));
     }
     setPageDraft(null);
-  }, [pageDraft, isLoading, pageCount, setPage]);
+  };
 
   return (
-    <nav aria-label={navLabel} className="aksel-data-grid__pagination-pages">
+    <nav
+      aria-label={translate("Pagination.navLabel")}
+      className="aksel-data-grid__pagination-pages"
+    >
       <Button
         {...previousPreview.shiftJumpProps}
         type="button"
