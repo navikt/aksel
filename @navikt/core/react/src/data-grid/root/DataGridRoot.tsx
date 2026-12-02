@@ -1,4 +1,4 @@
-import React, { forwardRef, useState } from "react";
+import React, { forwardRef } from "react";
 import { DataGridPreferences } from "../../data-grid-preferences";
 import type { SelectionProps } from "../../data/table/hooks/useTableSelection";
 import type { ColumnDefinitions } from "../../data/table/root/DataGridTable.types";
@@ -121,7 +121,6 @@ const DataGridInternal = forwardRef<HTMLDivElement, DataGridProps<any>>(
     }: DataGridProps<unknown>,
     ref,
   ) => {
-    const [gridId] = useState(() => Symbol());
     const resolvedPlugins = resolveDataGridPlugins(plugins);
     const { settings: resolvedSettings, updateSettings } = useDataGridSettings({
       settings,
@@ -132,7 +131,6 @@ const DataGridInternal = forwardRef<HTMLDivElement, DataGridProps<any>>(
     return (
       <div {...rest} ref={ref} className={cl("aksel-data-grid", className)}>
         <DataGridContextProvider
-          gridId={gridId}
           columnDefinitions={columns}
           data={data}
           getRowId={getRowId}
