@@ -17,16 +17,6 @@ import { DataGridPaginationRowsInternal } from "./rows/DataGridPaginationRowsInt
 const DEFAULT_PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
 /**
- * Page and/or page size requested by pagination controls.
- * `page` is omitted for page-size changes so the announcement still fires whether
- * or not the consumer resets `page` to 1 inside `onPageSizeChange`.
- */
-type PaginationAnnounceTarget = {
-  page?: number;
-  pageSize: number;
-};
-
-/**
  * Holds the previous non-loading value (or initial value on first load) so summary text does not flicker while loading.
  * Pass a stable or memoized `value` when `T` is an object so `Object.is` avoids redundant state updates.
  */
@@ -78,14 +68,8 @@ function DataGridPaginationWrapperInternal({
 
   const range = resolveRange(page);
 
-  /*
-   * Tracks page/page-size requests initiated by pagination controls so only
-   * user-driven transitions are announced; clamping and rejected requests stay silent.
-   */
   const announce = useAnnounce();
-  const announceTargetRef = useRef<PaginationAnnounceTarget | null>(null);
   const lastAnnouncedPageRef = useRef({ page: range.page, pageSize });
-  const [announceRequestId, setAnnounceRequestId] = useState(0);
 
   useEffect(() => {
     if (isLoading) {
@@ -96,22 +80,10 @@ function DataGridPaginationWrapperInternal({
       lastAnnouncedPageRef.current.page === range.page &&
       lastAnnouncedPageRef.current.pageSize === pageSize
     ) {
-      /* Clear rejected requests so a later external change does not falsely announce. */
-      announceTargetRef.current = null;
       return;
     }
 
     lastAnnouncedPageRef.current = { page: range.page, pageSize };
-    const target = announceTargetRef.current;
-    announceTargetRef.current = null;
-    if (
-      !target ||
-      target.pageSize !== pageSize ||
-      (target.page !== undefined && target.page !== range.page)
-    ) {
-      return;
-    }
-
     announce(
       getPaginationSummary(translate, {
         from: range.from,
@@ -128,27 +100,19 @@ function DataGridPaginationWrapperInternal({
     range.to,
     totalRows,
     translate,
-    announceRequestId,
   ]);
 
   const setPage = useEventCallback((requestedPage: number) => {
     const nextRange = resolveRange(requestedPage);
     if (nextRange.page !== page) {
-      announceTargetRef.current = { page: nextRange.page, pageSize };
-      setAnnounceRequestId((id) => id + 1);
-
       onPageChange(nextRange.page);
     }
   });
 
   const handlePageSizeChange = useEventCallback((nextSize: number) => {
-    if (nextSize === pageSize) {
-      return;
+    if (nextSize !== pageSize) {
+      onPageSizeChange?.(nextSize);
     }
-    announceTargetRef.current = { pageSize: nextSize };
-    setAnnounceRequestId((id) => id + 1);
-
-    onPageSizeChange?.(nextSize);
   });
   const setPageSize = onPageSizeChange ? handlePageSizeChange : undefined;
 
