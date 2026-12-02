@@ -8,10 +8,6 @@ import type {
   DataGridPaginationPosition,
   UseDataGridPaginationConfig,
 } from "./DataGridPagination.types";
-import {
-  DataGridPaginationContextProvider,
-  type DataGridPaginationContextValue,
-} from "./context/DataGridPagination.context";
 import { DEFAULT_PAGE_SIZE, sanitizePageSize } from "./helpers/paginate-data";
 import { getPaginationRange } from "./helpers/pagination-range";
 import { getPaginationSummary } from "./helpers/pagination-summary";
@@ -71,7 +67,7 @@ function DataGridPaginationWrapperInternal({
   onPageSizeChange,
   children,
 }: DataGridPaginationWrapperInternalProps) {
-  const { isLoading = false, data, gridId } = useDataGridContext();
+  const { isLoading = false, data } = useDataGridContext();
   const translate = useI18n("DataGrid");
   const pageRowCount = data.length;
 
@@ -188,51 +184,36 @@ function DataGridPaginationWrapperInternal({
   const showAbove = position === "above" || position === "both";
   const showBelow = position === "below" || position === "both";
 
-  const contextValue: DataGridPaginationContextValue = useMemo(
-    () => ({
-      ownerGridId: gridId,
-      page: range.page,
-      pageCount: range.pageCount,
-      canPrevious: range.canPrevious,
-      canNext: range.canNext,
-      from: summary.from,
-      to: summary.to,
-      totalRows: summary.totalRows,
-      pageSize,
-      pageSizeOptions,
-      isLoading,
-      showAbove,
-      showBelow,
-      aboveNavLabel,
-      belowNavLabel,
-      setPage,
-      setPageSize,
-    }),
-    [
-      gridId,
-      range.page,
-      range.pageCount,
-      range.canPrevious,
-      range.canNext,
-      summary.from,
-      summary.to,
-      summary.totalRows,
-      pageSize,
-      pageSizeOptions,
-      isLoading,
-      showAbove,
-      showBelow,
-      aboveNavLabel,
-      belowNavLabel,
-      setPage,
-      setPageSize,
-    ],
+  const renderBar = (label: string) => (
+    <div className="aksel-data-grid__pagination-wrapper">
+      <div className="aksel-data-grid__pagination">
+        <DataGridPaginationRowsInternal
+          pageSize={pageSize}
+          pageSizeOptions={pageSizeOptions}
+          setPageSize={setPageSize}
+          from={summary.from}
+          to={summary.to}
+          totalRows={summary.totalRows}
+        />
+        <DataGridPaginationPagesInternal
+          navLabel={label}
+          page={range.page}
+          pageCount={range.pageCount}
+          canPrevious={range.canPrevious}
+          canNext={range.canNext}
+          isLoading={isLoading}
+          setPage={setPage}
+        />
+      </div>
+    </div>
   );
 
   return (
-    <DataGridPaginationContextProvider value={contextValue}>
+    <>
+      {showAbove && renderBar(aboveNavLabel)}
       {children}
-    </DataGridPaginationContextProvider>
+      {showBelow && renderBar(belowNavLabel)}
+    </>
   );
 }
 
@@ -314,23 +295,7 @@ function useDataGridPagination(
           onPageChange={stableOnPageChange}
           onPageSizeChange={resolvedOnPageSizeChange}
         >
-          {position === "above" && (
-            <div className="aksel-data-grid__pagination-wrapper">
-              <div className="aksel-data-grid__pagination">
-                <DataGridPaginationRowsInternal />
-                <DataGridPaginationPagesInternal navLabel={navLabel} />
-              </div>
-            </div>
-          )}
           {children}
-          {position === "below" && (
-            <div className="aksel-data-grid__pagination-wrapper">
-              <div className="aksel-data-grid__pagination">
-                <DataGridPaginationRowsInternal />
-                <DataGridPaginationPagesInternal navLabel={navLabel} />
-              </div>
-            </div>
-          )}
         </DataGridPaginationWrapperInternal>
       ),
     }),

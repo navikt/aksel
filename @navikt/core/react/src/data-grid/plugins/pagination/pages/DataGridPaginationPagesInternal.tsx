@@ -10,8 +10,17 @@ import { TextField } from "../../../../form/textfield";
 import { BodyShort } from "../../../../typography";
 import { useId } from "../../../../utils-external";
 import { useI18n } from "../../../../utils/i18n/i18n.hooks";
-import { useDataGridPaginationContext } from "../context/DataGridPagination.context";
 import { useShiftJumpPreview } from "./useShiftJumpPreview";
+
+interface DataGridPaginationPagesInternalProps {
+  navLabel: string;
+  page: number;
+  pageCount: number | undefined;
+  canPrevious: boolean;
+  canNext: boolean;
+  isLoading: boolean;
+  setPage: (page: number) => void;
+}
 
 /**
  * Provides previous and next page controls. Hold Shift while hovering or focusing a button
@@ -21,9 +30,15 @@ import { useShiftJumpPreview } from "./useShiftJumpPreview";
  * Out-of-range values are clamped to the first or last page.
  * Escape discards the input; Enter or blur submits.
  */
-function DataGridPaginationPagesInternal({ navLabel }: { navLabel?: string }) {
-  const { page, pageCount, canPrevious, canNext, isLoading, setPage } =
-    useDataGridPaginationContext();
+function DataGridPaginationPagesInternal({
+  navLabel,
+  page,
+  pageCount,
+  canPrevious,
+  canNext,
+  isLoading,
+  setPage,
+}: DataGridPaginationPagesInternalProps) {
   const translate = useI18n("DataGrid");
 
   /* Typed page while editing; null shows the current page */
@@ -49,10 +64,7 @@ function DataGridPaginationPagesInternal({ navLabel }: { navLabel?: string }) {
   }, [pageDraft, isLoading, pageCount, setPage]);
 
   return (
-    <nav
-      aria-label={navLabel ?? translate("Pagination.navLabel")}
-      className="aksel-data-grid__pagination-pages"
-    >
+    <nav aria-label={navLabel} className="aksel-data-grid__pagination-pages">
       <Button
         {...previousPreview.shiftJumpProps}
         type="button"

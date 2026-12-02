@@ -4,16 +4,29 @@ import { ActionMenu } from "../../../../action-menu";
 import { Button } from "../../../../button";
 import { BodyShort } from "../../../../typography";
 import { useI18n } from "../../../../utils/i18n/i18n.hooks";
-import { useDataGridPaginationContext } from "../context/DataGridPagination.context";
 import { getPaginationSummary } from "../helpers/pagination-summary";
+
+interface DataGridPaginationRowsInternalProps {
+  pageSize: number;
+  pageSizeOptions: number[];
+  setPageSize: ((size: number) => void) | undefined;
+  from: number;
+  to: number;
+  totalRows: number | undefined;
+}
 
 /**
  * Shows which rows are displayed (e.g. "Fra 1 til 10 av 245") and lets users choose how many rows to display per page.
  * Renders plain text when `onPageSizeChange` is not provided (`setPageSize` is `undefined`).
  */
-function DataGridPaginationRowsInternal() {
-  const { pageSize, pageSizeOptions, setPageSize, from, to, totalRows } =
-    useDataGridPaginationContext();
+function DataGridPaginationRowsInternal({
+  pageSize,
+  pageSizeOptions,
+  setPageSize,
+  from,
+  to,
+  totalRows,
+}: DataGridPaginationRowsInternalProps) {
   const translate = useI18n("DataGrid");
 
   const text = getPaginationSummary(translate, { from, to, totalRows });

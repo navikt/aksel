@@ -1,10 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React, { useMemo, useState } from "react";
 import { DataGrid } from "..";
-import { Pagination } from "../../pagination";
-import { HStack, VStack } from "../../primitives/stack";
-import { Detail } from "../../typography";
-import type { DataGridPlugin } from "./dataGridPlugins";
+import { useDataGridPagination } from "./pagination/useDataGridPagination";
 
 type InvoiceRow = {
   id: string;
@@ -85,48 +82,6 @@ const DEMO_COLUMNS: DataGrid.Columns<InvoiceRow> = [
   { id: "amount", header: "Amount", bodyCell: (row) => row.amount },
 ];
 
-/**
- * Example first-party plugin hook.
- * The consumer owns pagination state; the hook returns a memoized `DataGridPlugin`
- * that wraps the table with Aksel's `<Pagination />`.
- */
-function useDummyPaginationPlugin({
-  page,
-  pageSize,
-  totalItems,
-  onPageChange,
-}: {
-  page: number;
-  pageSize: number;
-  totalItems: number;
-  onPageChange: (nextPage: number) => void;
-}): DataGridPlugin {
-  return useMemo(() => {
-    const pageCount = Math.max(1, Math.ceil(totalItems / pageSize));
-    const start = (page - 1) * pageSize + 1;
-    const end = Math.min(page * pageSize, totalItems);
-
-    return {
-      transformTableContext: (children) => (
-        <VStack gap="space-12" data-plugin="pagination">
-          {children}
-          <HStack align="center" justify="space-between" gap="space-16" wrap>
-            <Detail>
-              Showing {start}–{end} of {totalItems}
-            </Detail>
-            <Pagination
-              page={page}
-              count={pageCount}
-              onPageChange={onPageChange}
-              size="small"
-            />
-          </HStack>
-        </VStack>
-      ),
-    };
-  }, [page, pageSize, totalItems, onPageChange]);
-}
-
 const meta: Meta = {
   title: "ds-react/DataGrid/Plugins",
   parameters: {
@@ -149,10 +104,10 @@ export const PaginationPlugin: Story = {
     const [page, setPage] = useState(1);
     const pageSize = 3;
 
-    const paginationPlugin = useDummyPaginationPlugin({
+    const paginationPlugin = useDataGridPagination({
       page,
       pageSize,
-      totalItems: DEMO_ROWS.length,
+      totalRows: DEMO_ROWS.length,
       onPageChange: setPage,
     });
 
