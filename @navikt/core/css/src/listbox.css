@@ -15,6 +15,7 @@
 .aksel-listbox__option {
   scroll-margin-block: var(--ax-space-2);
   padding: var(--ax-space-2) var(--ax-space-4);
+  cursor: pointer;
 
   .aksel-listbox__options > &:first-child {
     margin-top: var(--ax-space-2);
