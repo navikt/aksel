@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import React, { useRef, useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "../button";
+import { Modal } from "../modal";
 import { Popover } from "../popover";
 import { Portal } from "../portal";
 import { Provider } from "../provider";
@@ -1022,5 +1023,52 @@ export const BeaconWithCustomStep: StoryObj = {
     expect(canvas.getByRole("button", { name: "Target" })).toBe(target);
     await userEvent.click(canvas.getByRole("button", { name: "Show help" }));
     await canvas.findByRole("dialog", { name: "Default title" });
+  },
+};
+
+export const AnchorInsideModal: StoryObj = {
+  render: () => {
+    const anchorRef = useRef<HTMLButtonElement>(null);
+    return (
+      <Modal open onClose={() => {}} header={{ heading: "Outer modal" }}>
+        <Modal.Body>
+          <Coach
+            type="anchor"
+            anchorRef={anchorRef}
+            title="Modal anchor"
+            description="Anchored inside a modal"
+            translations={translations}
+          >
+            <Coach.Trigger>
+              <Button>Start tour</Button>
+            </Coach.Trigger>
+            <Button ref={anchorRef}>Modal target</Button>
+          </Coach>
+        </Modal.Body>
+      </Modal>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const modal = await canvas.findByRole("dialog", { name: "Outer modal" });
+    await userEvent.click(
+      within(modal).getByRole("button", { name: "Start tour" }),
+    );
+    const popup = await within(modal).findByRole("dialog", {
+      name: "Modal anchor",
+    });
+    expect(modal.contains(popup)).toBe(true);
+    const closeButtons = within(popup).getAllByRole("button", {
+      name: "Close",
+    });
+    await waitFor(() =>
+      expect(closeButtons[closeButtons.length - 1]).toHaveFocus(),
+    );
+    await userEvent.click(closeButtons[closeButtons.length - 1]);
+    await waitFor(() =>
+      expect(
+        within(modal).queryByRole("dialog", { name: "Modal anchor" }),
+      ).toBeNull(),
+    );
   },
 };

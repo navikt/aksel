@@ -8,6 +8,7 @@ import React, {
 import { XMarkIcon } from "@navikt/aksel-icons";
 import { Button } from "../../button";
 import { Dialog } from "../../dialog";
+import { useModalContext } from "../../modal/root/ModalRoot.context";
 import { Portal } from "../../portal";
 import Spacer from "../../primitives/stack/Spacer";
 import { DismissableLayer } from "../../utils/components/dismissablelayer/DismissableLayer";
@@ -87,6 +88,7 @@ const CoachRoot = (props: CoachProps) => {
   } = props;
 
   const translate = useI18n("Coach", translations);
+  const modalContext = useModalContext(false);
 
   const [uncontrolledShowTour, setUncontrolledShowTour] = useState(false);
   const [uncontrolledStep, setUncontrolledStep] = useState(defaultStep);
@@ -427,7 +429,10 @@ const CoachRoot = (props: CoachProps) => {
       );
 
       return (
-        <Portal key={currentStep.id}>
+        <Portal
+          key={currentStep.id}
+          rootElement={modalContext?.modalRef.current}
+        >
           <Floating>
             <Floating.Anchor virtualRef={anchorEl} />
             <FocusGuards>
