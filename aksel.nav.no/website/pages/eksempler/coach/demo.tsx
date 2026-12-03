@@ -5,7 +5,7 @@ import { withDsExample } from "@/web/examples/withDsExample";
 
 const Example = () => {
   const opprettRef = useRef<HTMLButtonElement>(null);
-  const statusRef = useRef<HTMLButtonElement>(null);
+  const statusRef = useRef<HTMLSpanElement>(null);
 
   return (
     <VStack gap="space-16">
@@ -91,5 +91,4 @@ export const Demo = {
 export const args: ExampleArgsT = {
   index: 0,
   title: "Omvisning i en oppgaveliste",
-  desc: "En omvisning med dialogsteg, forankrede steg og et egendefinert avslutningssteg. Coach håndterer aktivt steg.",
 };

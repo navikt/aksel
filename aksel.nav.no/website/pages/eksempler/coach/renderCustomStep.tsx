@@ -15,7 +15,7 @@ const Example = () => {
         return (
           <Coach.Step>
             <Coach.Title>{step.title}</Coach.Title>
-            <Coach.Image>{step.image}</Coach.Image>
+            {step.image && <Coach.Image>{step.image}</Coach.Image>}
             <Coach.Progress />
             <Coach.Description>{step.description}</Coach.Description>
             <Coach.Footer>
@@ -30,7 +30,7 @@ const Example = () => {
                 </Coach.CloseTrigger>
               ) : (
                 <Coach.NextTrigger>
-                  <Button data-color="danger">Neste</Button>
+                  <Button>Neste</Button>
                 </Coach.NextTrigger>
               )}
             </Coach.Footer>
@@ -56,14 +56,14 @@ const Example = () => {
             />
           ),
           title: "Ulikt format",
-          description: "Denne anchor-steget har ulikt format fra standard.",
+          description: "Dette anchor-steget har ulikt format fra standard.",
         },
         {
           id: "step-standard-format",
           type: "anchor",
           anchorRef: buttonRef,
           title: "Standard format",
-          description: "Denne anchor-steget har standard format.",
+          description: "Dette anchor-steget har standard format.",
         },
       ]}
     >
