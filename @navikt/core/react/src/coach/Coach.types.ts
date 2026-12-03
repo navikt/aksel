@@ -77,6 +77,12 @@ interface CoachBaseProps {
    */
   onShowTourChange?: (show: boolean) => void;
   /**
+   * Called when the final primary button or Coach.NextTrigger on the last step is activated.
+   * Not called when dismissed with Escape, Coach.CloseTrigger, Coach.Trigger,
+   * or by changing showTour externally.
+   */
+  onFinish?: () => void;
+  /**
    * Active step index when controlled.
    */
   currentStep?: number;

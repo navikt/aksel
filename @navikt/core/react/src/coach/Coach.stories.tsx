@@ -99,9 +99,12 @@ export const MissingAnchor: StoryFn<typeof Coach> = () => {
 };
 
 export const CoachDialog: StoryFn<typeof Coach> = () => {
+  const [finished, setFinished] = useState(false);
+
   return (
     <HStack gap="space-16">
       <Coach
+        onFinish={() => setFinished(true)}
         steps={[
           {
             id: "step-1",
@@ -121,6 +124,9 @@ export const CoachDialog: StoryFn<typeof Coach> = () => {
           <Button>Next step</Button>
         </Coach.Beacon>
       </Coach>
+      <BodyShort>
+        {finished ? "Tour completed" : "Tour not completed"}
+      </BodyShort>
     </HStack>
   );
 };
@@ -265,9 +271,9 @@ export const RenderStep: StoryFn<typeof Coach> = () => {
               <Coach.PreviousTrigger>
                 <Button variant="secondary">Forrige</Button>
               </Coach.PreviousTrigger>
-              <Coach.CloseTrigger>
+              <Coach.NextTrigger>
                 <Button>Lukk</Button>
-              </Coach.CloseTrigger>
+              </Coach.NextTrigger>
             </Coach.Footer>
           </Coach.Step>
         );
@@ -471,11 +477,11 @@ export const SingleStepRenderStep: StoryFn<typeof Coach> = () => {
           <Coach.Description>{description}</Coach.Description>
           <BodyShort>Egendefinert innhold her!</BodyShort>
           <Coach.Footer>
-            <Coach.CloseTrigger>
+            <Coach.NextTrigger>
               <Button size="medium" variant="primary">
                 Forstått
               </Button>
-            </Coach.CloseTrigger>
+            </Coach.NextTrigger>
           </Coach.Footer>
         </Coach.Step>
       )}

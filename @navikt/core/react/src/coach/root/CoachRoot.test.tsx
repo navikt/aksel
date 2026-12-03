@@ -463,7 +463,9 @@ describe("missingTriggersWarning", () => {
     { index: 0, total: 3, next: true },
     { index: 1, total: 3, next: true, previous: true },
     { index: 2, total: 3, previous: true, close: true },
+    { index: 2, total: 3, previous: true, next: true },
     { index: 0, total: 1, close: true },
+    { index: 0, total: 1, next: true },
   ])("accepts valid triggers on step $index of $total", (configuration) => {
     missingTriggersWarning(
       configuration.index,

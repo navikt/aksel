@@ -8,6 +8,8 @@ interface CoachCloseTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonEl
 }
 
 /**
+ * Dismisses the tour without calling onFinish, including on the last step.
+ *
  * @see 🏷️ {@link CoachCloseTriggerProps}
  * @example
  * ```jsx

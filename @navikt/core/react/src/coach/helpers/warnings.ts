@@ -42,9 +42,9 @@ function missingTriggersWarning(
     );
   }
 
-  if (isLastStep && !hasCloseTrigger) {
+  if (isLastStep && !hasNextTrigger && !hasCloseTrigger) {
     consoleWarning(
-      `Step "${currentStep.id}" is missing a <Coach.CloseTrigger>. The last step should have a close trigger to finish the tour.`,
+      `Step "${currentStep.id}" is missing a <Coach.NextTrigger> or <Coach.CloseTrigger>. The last step should have a next trigger to finish or a close trigger to dismiss the tour.`,
     );
   }
 }

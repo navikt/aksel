@@ -63,6 +63,7 @@ const CoachRoot = (props: CoachProps) => {
   const {
     showTour: showTourControlled,
     onShowTourChange,
+    onFinish,
     currentStep: currentStepControlled,
     defaultStep = 0,
     onStepChange,
@@ -267,11 +268,12 @@ const CoachRoot = (props: CoachProps) => {
 
   const goToNextStep = useCallback(() => {
     if (activeStepIndex === steps.length - 1) {
+      onFinish?.();
       endTour();
       return;
     }
     setStep(activeStepIndex + 1);
-  }, [activeStepIndex, endTour, setStep, steps.length]);
+  }, [activeStepIndex, endTour, onFinish, setStep, steps.length]);
 
   const goToPreviousStep = useCallback(() => {
     if (activeStepIndex > 0) {
@@ -396,19 +398,13 @@ const CoachRoot = (props: CoachProps) => {
               </Button>
             </CoachPreviousTrigger>
           )}
-          {activeStepIndex === steps.length - 1 ? (
-            <CoachCloseTrigger>
-              <Button size={getStepSize()} variant="primary">
-                {translate("close")}
-              </Button>
-            </CoachCloseTrigger>
-          ) : (
-            <CoachNextTrigger>
-              <Button size={getStepSize()} variant="primary">
-                {translate("next")}
-              </Button>
-            </CoachNextTrigger>
-          )}
+          <CoachNextTrigger>
+            <Button size={getStepSize()} variant="primary">
+              {translate(
+                activeStepIndex === steps.length - 1 ? "close" : "next",
+              )}
+            </Button>
+          </CoachNextTrigger>
         </CoachFooter>
       </CoachStep>
     );

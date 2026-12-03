@@ -8,6 +8,8 @@ interface CoachNextTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonEle
 }
 
 /**
+ * Advances to the next step, or finishes the tour and calls onFinish on the last step.
+ *
  * @see 🏷️ {@link CoachNextTriggerProps}
  * @example
  * ```jsx
