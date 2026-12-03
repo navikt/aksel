@@ -5,6 +5,10 @@ import { useCoachContext } from "../root/Coach.context";
 
 interface CoachTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   children: React.ReactElement;
+  /**
+   * Disables the trigger and prevents opening or closing the tour.
+   */
+  disabled?: boolean;
 }
 
 /**
@@ -17,13 +21,13 @@ interface CoachTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement
  * ```
  */
 const CoachTrigger = forwardRef<HTMLButtonElement, CoachTriggerProps>(
-  ({ children, onClick, disabled, ...restProps }, forwardedRef) => {
+  ({ children, onClick, ...restProps }, forwardedRef) => {
     const { showTour, onClose, openTour } = useCoachContext();
 
     const handleClick = (
       event: React.MouseEvent<HTMLButtonElement, MouseEvent>,
     ) => {
-      if (disabled) return;
+      if (restProps.disabled) return;
 
       if (showTour) {
         onClose?.(event);
@@ -34,9 +38,10 @@ const CoachTrigger = forwardRef<HTMLButtonElement, CoachTriggerProps>(
 
     return (
       <Slot
+        type="button"
         {...restProps}
         ref={forwardedRef}
-        aria-haspopup={disabled ? undefined : "dialog"}
+        aria-haspopup={restProps.disabled ? undefined : "dialog"}
         onClick={composeEventHandlers(onClick, handleClick)}
       >
         {children}
