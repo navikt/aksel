@@ -1,5 +1,6 @@
 import React, { forwardRef } from "react";
 import type { AkselColor } from "../../types";
+import { omit } from "../../utils-external";
 import { cl, composeEventHandlers } from "../../utils/helpers";
 import { consoleWarning } from "../../utils/helpers/consoleWarning";
 import type { SpacingScale } from "../../utils/hooks/base-primitive/helpers/types";
@@ -95,15 +96,10 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
         }
       : style;
 
-    const buttonProps =
-      "offset" in restProps
-        ? { offset: restProps.offset, ...restProps }
-        : { ...restProps };
-
     const Beacon = (
       <button
         type="button"
-        {...buttonProps}
+        {...omit(restProps, ["offset"])}
         ref={forwardedRef}
         data-color={color}
         aria-hidden={ariaHidden}
