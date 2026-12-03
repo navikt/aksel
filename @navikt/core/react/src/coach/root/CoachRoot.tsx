@@ -362,56 +362,59 @@ const CoachRoot = (props: CoachProps) => {
     return popup.contains(popup.ownerDocument.activeElement) ? undefined : null;
   }, [currentStep?.id]);
 
-  // Default content for a step
-  const defaultStepContent = (
-    <CoachStep>
-      <div className="aksel-coach__top-bar">
-        <CoachProgress />
-        <Spacer />
-        <CoachCloseTrigger data-coach-top-close-trigger>
-          <Button
-            size="small"
-            icon={<XMarkIcon title={translate("close")} />}
-            variant="tertiary"
-            data-color="neutral"
-          />
-        </CoachCloseTrigger>
-      </div>
-      {currentStep?.image && <CoachImage>{currentStep.image}</CoachImage>}
-      {currentStep?.title && <CoachTitle>{currentStep.title}</CoachTitle>}
-      {currentStep?.description && (
-        <CoachDescription>{currentStep.description}</CoachDescription>
-      )}
-      <CoachFooter>
-        {activeStepIndex > 0 && (
-          <CoachPreviousTrigger>
-            <Button size={getStepSize()} variant="secondary">
-              {translate("previous")}
-            </Button>
-          </CoachPreviousTrigger>
-        )}
-        {activeStepIndex === steps.length - 1 ? (
-          <CoachCloseTrigger>
-            <Button size={getStepSize()} variant="primary">
-              {translate("close")}
-            </Button>
-          </CoachCloseTrigger>
-        ) : (
-          <CoachNextTrigger>
-            <Button size={getStepSize()} variant="primary">
-              {translate("next")}
-            </Button>
-          </CoachNextTrigger>
-        )}
-      </CoachFooter>
-    </CoachStep>
-  );
+  // Render the current step based on its type (dialog or anchor). Only called while the tour is shown.
+  const renderCurrentStep = () => {
+    if (!currentStep) {
+      return null;
+    }
 
-  // Render custom step if renderStep is provided
-  const renderedStep =
-    showTour &&
-    currentStep &&
-    renderStep?.(
+    // Default content for a step
+    const defaultStepContent = (
+      <CoachStep>
+        <div className="aksel-coach__top-bar">
+          <CoachProgress />
+          <Spacer />
+          <CoachCloseTrigger data-coach-top-close-trigger>
+            <Button
+              size="small"
+              icon={<XMarkIcon title={translate("close")} />}
+              variant="tertiary"
+              data-color="neutral"
+            />
+          </CoachCloseTrigger>
+        </div>
+        {currentStep?.image && <CoachImage>{currentStep.image}</CoachImage>}
+        {currentStep?.title && <CoachTitle>{currentStep.title}</CoachTitle>}
+        {currentStep?.description && (
+          <CoachDescription>{currentStep.description}</CoachDescription>
+        )}
+        <CoachFooter>
+          {activeStepIndex > 0 && (
+            <CoachPreviousTrigger>
+              <Button size={getStepSize()} variant="secondary">
+                {translate("previous")}
+              </Button>
+            </CoachPreviousTrigger>
+          )}
+          {activeStepIndex === steps.length - 1 ? (
+            <CoachCloseTrigger>
+              <Button size={getStepSize()} variant="primary">
+                {translate("close")}
+              </Button>
+            </CoachCloseTrigger>
+          ) : (
+            <CoachNextTrigger>
+              <Button size={getStepSize()} variant="primary">
+                {translate("next")}
+              </Button>
+            </CoachNextTrigger>
+          )}
+        </CoachFooter>
+      </CoachStep>
+    );
+
+    // Render custom step if renderStep is provided
+    const renderedStep = renderStep?.(
       {
         id: currentStep.id,
         title: currentStep.title,
@@ -428,12 +431,10 @@ const CoachRoot = (props: CoachProps) => {
       },
     );
 
-  // Step content, either custom rendered or default content
-  const stepContent =
-    renderedStep === undefined ? defaultStepContent : renderedStep;
+    // Step content, either custom rendered or default content
+    const stepContent =
+      renderedStep === undefined ? defaultStepContent : renderedStep;
 
-  // Render the current step based on its type (dialog or anchor)
-  const renderCurrentStep = () => {
     if (stepContent === null) {
       return null;
     }
