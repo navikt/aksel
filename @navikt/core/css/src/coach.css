@@ -90,8 +90,8 @@
   --__axc-coach-beacon-size: var(--ax-space-16);
   --__axc-coach-beacon-color: var(--ax-bg-strong);
 
-  position: relative;
   all: unset;
+  position: relative;
   cursor: pointer;
   width: calc(var(--__axc-coach-beacon-size) * 2);
   height: calc(var(--__axc-coach-beacon-size) * 2);
