@@ -102,7 +102,7 @@ interface CoachBaseProps {
   /**
    * Custom render function for each coach step.
    * Return `defaultContent` or `undefined` to keep standard layout for that step.
-   * Return `null` to render no step content.
+   * Return `null` to hide the step popup completely (the consumer must advance or close the tour).
    */
   renderStep?: (
     step: {

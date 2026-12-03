@@ -420,6 +420,10 @@ const CoachRoot = (props: CoachProps) => {
 
   // Render the current step based on its type (dialog or anchor)
   const renderCurrentStep = () => {
+    if (stepContent === null) {
+      return null;
+    }
+
     const labelledBy = currentStep?.["aria-labelledby"] ?? titleId;
 
     if (currentStep?.type === "dialog" || (isAnchorResolved && !anchorEl)) {

@@ -685,10 +685,9 @@ export const NullStepContent: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Start tour" }));
-    const popup = await canvas.findByRole("dialog");
-    expect(popup).toBeVisible();
-    expect(within(popup).queryByText("Welcome")).toBeNull();
-    expect(within(popup).queryByRole("button")).toBeNull();
+    expect(canvas.queryByRole("dialog")).toBeNull();
+    expect(canvas.queryByText("Welcome")).toBeNull();
+    expect(canvas.getByRole("button", { name: "Start tour" })).toBeVisible();
   },
 };
 

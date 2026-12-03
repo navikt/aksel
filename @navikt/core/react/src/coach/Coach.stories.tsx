@@ -253,7 +253,7 @@ export const RenderStep: StoryFn<typeof Coach> = () => {
     <Coach
       renderStep={(step, context) => {
         if (context.isFirst) {
-          return null;
+          return undefined;
         }
         return (
           <Coach.Step>
