@@ -1,4 +1,4 @@
-import React, { forwardRef } from "react";
+import React, { forwardRef, useEffect } from "react";
 import type { AkselColor } from "../../types";
 import { omit } from "../../utils-external";
 import { cl, composeEventHandlers } from "../../utils/helpers";
@@ -72,11 +72,16 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
     const coach = useCoachContext(false);
     const translate = useI18n("Coach", translations, coach?.coachTranslations);
 
-    if (coach === undefined && onClick === undefined) {
-      consoleWarning(
-        "Coach.Beacon used outside of Coach and without onClick handler.",
-      );
-    }
+    const isOutsideCoach = coach === undefined;
+    const hasOnClick = onClick !== undefined;
+
+    useEffect(() => {
+      if (isOutsideCoach && !hasOnClick) {
+        consoleWarning(
+          "Coach.Beacon used outside of Coach and without onClick handler.",
+        );
+      }
+    }, [isOutsideCoach, hasOnClick]);
 
     const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
       event.stopPropagation();
@@ -103,7 +108,10 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
         ref={forwardedRef}
         data-color={color}
         aria-hidden={ariaHidden}
-        aria-label={ariaLabel ?? translate("openCoach")}
+        // Only fall back to the default label when no other labelling is provided.
+        aria-label={
+          ariaLabelledBy ? ariaLabel : (ariaLabel ?? translate("openCoach"))
+        }
         aria-labelledby={ariaLabelledBy}
         aria-haspopup="dialog"
         className={cl("aksel-coach__beacon-container", className)}

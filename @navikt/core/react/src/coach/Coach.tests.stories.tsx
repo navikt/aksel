@@ -886,12 +886,14 @@ export const Beacon: StoryObj = {
       canvas.getByRole("button", { name: "Open help from text" }),
     ).toBeVisible();
     expect(canvas.getByRole("button", { name: "Custom help" })).toBeVisible();
-    expect(
-      canvas.getByRole("button", { name: "Help for target action" }),
-    ).toHaveAttribute(
+    const labelledBeacon = canvas.getByRole("button", {
+      name: "Help for target action",
+    });
+    expect(labelledBeacon).toHaveAttribute(
       "aria-labelledby",
       canvas.getByText("Help for target action").id,
     );
+    expect(labelledBeacon).not.toHaveAttribute("aria-label");
     await userEvent.click(
       canvas.getByRole("button", { name: "Target action" }),
     );
