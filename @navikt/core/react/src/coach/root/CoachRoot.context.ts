@@ -1,6 +1,6 @@
 import { createStrictContext } from "../../utils/helpers";
 import { ComponentTranslation } from "../../utils/i18n/i18n.types";
-import type { CoachStepItem } from "../types";
+import type { CoachStepItem } from "../Coach.types";
 
 interface CoachContextProps {
   /**

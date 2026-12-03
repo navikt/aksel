@@ -6,7 +6,7 @@ import { consoleWarning } from "../../utils/helpers/consoleWarning";
 import type { SpacingScale } from "../../utils/hooks/base-primitive/helpers/types";
 import { useI18n } from "../../utils/i18n/i18n.hooks";
 import { ComponentTranslation } from "../../utils/i18n/i18n.types";
-import { useCoachContext } from "../root/Coach.context";
+import { useCoachContext } from "../root/CoachRoot.context";
 
 type CoachBeaconProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
   ({

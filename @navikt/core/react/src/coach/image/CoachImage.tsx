@@ -1,7 +1,7 @@
 import React, { forwardRef } from "react";
 import { Bleed } from "../../primitives/bleed";
 import { cl } from "../../utils/helpers";
-import { useCoachContext } from "../root/Coach.context";
+import { useCoachContext } from "../root/CoachRoot.context";
 
 type ImageAspectRatio = "1/1" | "16/9" | "16/10" | "4/3" | (string & {});
 

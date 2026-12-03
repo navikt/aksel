@@ -1,7 +1,7 @@
 import React, { forwardRef } from "react";
 import { Slot } from "../../utils/components/slot/Slot";
 import { composeEventHandlers } from "../../utils/helpers";
-import { useCoachContext } from "../root/Coach.context";
+import { useCoachContext } from "../root/CoachRoot.context";
 
 interface CoachTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   children: React.ReactElement;

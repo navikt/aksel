@@ -6,13 +6,13 @@ import { Modal } from "../modal";
 import { Popover } from "../popover";
 import { Portal } from "../portal";
 import { Provider } from "../provider";
-import { Coach } from "./index";
 import type {
   CoachProps,
   CoachSingleStepProps,
   CoachStepItem,
   CoachTourProps,
-} from "./types";
+} from "./Coach.types";
+import { Coach } from "./index";
 
 const meta = {
   title: "ds-react/Coach/Tests",

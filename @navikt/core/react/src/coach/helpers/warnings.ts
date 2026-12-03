@@ -1,5 +1,5 @@
-import { consoleWarning } from "../utils/helpers/consoleWarning";
-import type { CoachStepItem } from "./types";
+import { consoleWarning } from "../../utils/helpers/consoleWarning";
+import type { CoachStepItem } from "../Coach.types";
 
 function missingTriggersWarning(
   activeStep: number,

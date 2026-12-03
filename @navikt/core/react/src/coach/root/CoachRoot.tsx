@@ -20,12 +20,23 @@ import { FocusGuards } from "../../utils/components/focus-guards/FocusGuards";
 import { consoleWarning } from "../../utils/helpers/consoleWarning";
 import { useMergeRefs } from "../../utils/hooks";
 import { useI18n } from "../../utils/i18n/i18n.hooks";
+import type {
+  CoachAnchorStep,
+  CoachDialogStep,
+  CoachProps,
+  CoachSingleStepProps,
+  CoachStepBase,
+  CoachStepItem,
+  CoachStepTarget,
+  CoachTourProps,
+} from "../Coach.types";
 import { CoachBeacon, type CoachBeaconProps } from "../beacon/CoachBeacon";
 import {
   CoachDescription,
   type CoachDescriptionProps,
 } from "../description/CoachDescription";
 import { CoachFooter, type CoachFooterProps } from "../footer/CoachFooter";
+import { missingTriggersWarning } from "../helpers/warnings";
 import { CoachImage, type CoachImageProps } from "../image/CoachImage";
 import {
   CoachProgress,
@@ -46,18 +57,7 @@ import {
   type CoachPreviousTriggerProps,
 } from "../trigger/CoachPreviousTrigger";
 import { CoachTrigger, type CoachTriggerProps } from "../trigger/CoachTrigger";
-import type {
-  CoachAnchorStep,
-  CoachDialogStep,
-  CoachProps,
-  CoachSingleStepProps,
-  CoachStepBase,
-  CoachStepItem,
-  CoachStepTarget,
-  CoachTourProps,
-} from "../types";
-import { missingTriggersWarning } from "../warnings";
-import { CoachContextProvider } from "./Coach.context";
+import { CoachContextProvider } from "./CoachRoot.context";
 
 const CoachRoot = (props: CoachProps) => {
   const {

@@ -2,13 +2,13 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { consoleWarning } from "../utils/helpers/consoleWarning";
-import { Coach } from "./index";
-import { CoachContextProvider } from "./root/Coach.context";
-import type { CoachStepItem } from "./types";
-import { missingTriggersWarning } from "./warnings";
+import { consoleWarning } from "../../utils/helpers/consoleWarning";
+import type { CoachStepItem } from "../Coach.types";
+import { missingTriggersWarning } from "../helpers/warnings";
+import { Coach } from "../index";
+import { CoachContextProvider } from "./CoachRoot.context";
 
-vi.mock("../utils/helpers/consoleWarning", () => ({
+vi.mock("../../utils/helpers/consoleWarning", () => ({
   consoleWarning: vi.fn(),
 }));
 

@@ -2,7 +2,7 @@ import React, { forwardRef } from "react";
 import { Heading } from "../../typography";
 import { useClientLayoutEffect, useId } from "../../utils-external";
 import { cl } from "../../utils/helpers";
-import { useCoachContext } from "../root/Coach.context";
+import { useCoachContext } from "../root/CoachRoot.context";
 
 type CoachTitleProps = React.HTMLAttributes<HTMLHeadingElement>;
 

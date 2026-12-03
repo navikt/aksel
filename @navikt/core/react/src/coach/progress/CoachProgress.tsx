@@ -3,7 +3,7 @@ import { BodyShort } from "../../typography";
 import { cl } from "../../utils/helpers";
 import { useI18n } from "../../utils/i18n/i18n.hooks";
 import type { ComponentTranslation } from "../../utils/i18n/i18n.types";
-import { useCoachContext } from "../root/Coach.context";
+import { useCoachContext } from "../root/CoachRoot.context";
 
 interface CoachProgressProps extends Omit<
   React.HTMLAttributes<HTMLParagraphElement>,
