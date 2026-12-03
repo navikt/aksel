@@ -92,32 +92,57 @@ const CoachRoot = (props: CoachProps) => {
     setUncontrolledStep(defaultStep);
   }
 
-  // TODO: Optimize this useMemo later to avoid recreating steps array on every render if props haven't changed
+  const {
+    steps: tourSteps,
+    id: singleId,
+    type: singleType,
+    title: singleTitle,
+    description: singleDescription,
+    image: singleImage,
+    size: singleSize,
+    width: singleWidth,
+    "aria-labelledby": singleAriaLabelledBy,
+  } = props;
+  const singleAnchorRef = props.type === "anchor" ? props.anchorRef : undefined;
+  const singlePlacement = props.type === "anchor" ? props.placement : undefined;
+  const singleOffset = props.type === "anchor" ? props.offset : undefined;
+
   // Generate the steps for the tour based on props or fallback to single step.
   const steps: readonly CoachStepItem[] = useMemo(
     () =>
-      "steps" in props && props.steps !== undefined
-        ? props.steps
-        : [
-            {
-              id: props.id ?? "step-1",
-              type: props.type,
-              title: props.title,
-              description: props.description,
-              image: props.image,
-              size: props.size,
-              width: props.width,
-              "aria-labelledby": props["aria-labelledby"],
-              ...(props.type === "anchor"
-                ? {
-                    anchorRef: props.anchorRef,
-                    placement: props.placement,
-                    offset: props.offset,
-                  }
-                : {}),
-            } as CoachStepItem,
-          ],
-    [props],
+      tourSteps ?? [
+        {
+          id: singleId ?? "step-1",
+          type: singleType,
+          title: singleTitle,
+          description: singleDescription,
+          image: singleImage,
+          size: singleSize,
+          width: singleWidth,
+          "aria-labelledby": singleAriaLabelledBy,
+          ...(singleType === "anchor"
+            ? {
+                anchorRef: singleAnchorRef,
+                placement: singlePlacement,
+                offset: singleOffset,
+              }
+            : {}),
+        } as CoachStepItem,
+      ],
+    [
+      tourSteps,
+      singleId,
+      singleType,
+      singleTitle,
+      singleDescription,
+      singleImage,
+      singleSize,
+      singleWidth,
+      singleAriaLabelledBy,
+      singleAnchorRef,
+      singlePlacement,
+      singleOffset,
+    ],
   );
 
   const activeStepIndex = useMemo(
@@ -231,6 +256,10 @@ const CoachRoot = (props: CoachProps) => {
     },
     [onShowTourChange, showTourControlled],
   );
+
+  const openTour = useCallback(() => {
+    setShowTour(true);
+  }, [setShowTour]);
 
   const endTour = useCallback(() => {
     setShowTour(false);
@@ -498,7 +527,7 @@ const CoachRoot = (props: CoachProps) => {
   return (
     <CoachContextProvider
       showTour={showTour}
-      openTour={useCallback(() => setShowTour(true), [setShowTour])}
+      openTour={openTour}
       currentStepSize={getStepSize()}
       onClose={endTour}
       currentStep={currentStep ?? null}
