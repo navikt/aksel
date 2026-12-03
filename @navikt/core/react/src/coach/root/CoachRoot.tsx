@@ -11,6 +11,7 @@ import { Dialog } from "../../dialog";
 import { useModalContext } from "../../modal/root/ModalRoot.context";
 import { Portal } from "../../portal";
 import Spacer from "../../primitives/stack/Spacer";
+import { useClientLayoutEffect } from "../../utils-external";
 import { DismissableLayer } from "../../utils/components/dismissablelayer/DismissableLayer";
 import { Floating } from "../../utils/components/floating/Floating";
 import { getSideAndAlignFromPlacement } from "../../utils/components/floating/Floating.utils";
@@ -92,7 +93,11 @@ const CoachRoot = (props: CoachProps) => {
 
   const [uncontrolledShowTour, setUncontrolledShowTour] = useState(false);
   const [uncontrolledStep, setUncontrolledStep] = useState(defaultStep);
-  const [anchorEl, setAnchorEl] = useState<Element | null>(null);
+  const [anchorState, setAnchorState] = useState<{
+    stepIndex: number;
+    stepId: string;
+    element: Element | null;
+  } | null>(null);
   const [titleId, setTitleId] = useState<string>();
   const [stepElement, setStepElement] = useState<HTMLElement | null>(null);
   const stepRef = useRef<HTMLElement | null>(null);
@@ -142,24 +147,53 @@ const CoachRoot = (props: CoachProps) => {
   );
   const anchorRef =
     currentStep?.type === "anchor" ? currentStep.anchorRef : undefined;
+  const isAnchorStep = showTour && currentStep?.type === "anchor";
+  const isAnchorResolved =
+    isAnchorStep &&
+    anchorState !== null &&
+    anchorState.stepIndex === activeStepIndex &&
+    anchorState.stepId === currentStep.id;
+  const anchorEl = isAnchorResolved ? anchorState.element : null;
+
+  // Re-read anchorRef on each commit so late-mounting or unmounted anchors are observed.
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- Ref mutations are only visible after commit; state bails out when unchanged.
+  useClientLayoutEffect(() => {
+    if (!isAnchorStep) {
+      setAnchorState((prev) => (prev === null ? prev : null));
+      return;
+    }
+
+    const candidate = anchorRef?.current ?? null;
+    const nextElement = candidate?.isConnected ? candidate : null;
+    setAnchorState((prev) =>
+      prev &&
+      prev.stepIndex === activeStepIndex &&
+      prev.stepId === currentStep.id &&
+      prev.element === nextElement
+        ? prev
+        : {
+            stepIndex: activeStepIndex,
+            stepId: currentStep.id,
+            element: nextElement,
+          },
+    );
+  });
 
   // Smooth scroll to the anchor element if it's outside the viewport
   useEffect(() => {
-    const nextAnchorEl = showTour ? (anchorRef?.current ?? null) : null;
-    setAnchorEl(nextAnchorEl);
-    if (!nextAnchorEl) {
+    if (!showTour || !anchorEl) {
       return;
     }
 
     const reduceMotion =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    nextAnchorEl.scrollIntoView?.({
+    anchorEl.scrollIntoView?.({
       block: "nearest",
       inline: "center",
       behavior: reduceMotion ? "auto" : "smooth",
     });
-  }, [anchorRef, showTour, activeStepIndex]);
+  }, [anchorEl, showTour, activeStepIndex]);
 
   useEffect(() => {
     if (!currentStep) {
@@ -182,12 +216,12 @@ const CoachRoot = (props: CoachProps) => {
 
   useEffect(() => {
     // Warn if the current step is an anchor type but its anchor element is not found
-    if (showTour && currentStep?.type === "anchor" && !anchorRef?.current) {
+    if (isAnchorResolved && !anchorEl && currentStep) {
       consoleWarning(
         `Coach step "${currentStep.id}" cannot find its anchor. Attach anchorRef to a mounted element before showing this step.`,
       );
     }
-  }, [showTour, currentStep?.type, currentStep?.id, anchorRef]);
+  }, [isAnchorResolved, anchorEl, currentStep]);
 
   // Get the size and width of the current step, with default values if not specified
   const getStepSize = () => currentStep?.size ?? "medium";
@@ -388,7 +422,7 @@ const CoachRoot = (props: CoachProps) => {
   const renderCurrentStep = () => {
     const labelledBy = currentStep?.["aria-labelledby"] ?? titleId;
 
-    if (currentStep?.type === "dialog") {
+    if (currentStep?.type === "dialog" || (isAnchorResolved && !anchorEl)) {
       return (
         <Dialog
           open={true}

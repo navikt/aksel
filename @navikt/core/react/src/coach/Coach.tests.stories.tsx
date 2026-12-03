@@ -1072,3 +1072,120 @@ export const AnchorInsideModal: StoryObj = {
     );
   },
 };
+
+export const MissingAnchorFallback: StoryObj = {
+  render: () => {
+    const anchorRef = useRef<HTMLButtonElement>(null);
+    const missingRef = useRef<HTMLButtonElement>(null);
+
+    return (
+      <Coach
+        translations={translations}
+        steps={[
+          {
+            id: "valid",
+            type: "anchor",
+            anchorRef,
+            title: "Valid anchor",
+          },
+          {
+            id: "missing",
+            type: "anchor",
+            anchorRef: missingRef,
+            title: "Missing anchor",
+          },
+        ]}
+      >
+        <Coach.Beacon aria-label="Start tour">
+          <Button ref={anchorRef}>Target</Button>
+        </Coach.Beacon>
+      </Coach>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const beacon = canvas.getByRole("button", { name: "Start tour" });
+    await userEvent.click(beacon);
+
+    const first = await canvas.findByRole("dialog", { name: "Valid anchor" });
+    expect(first).toHaveAttribute("data-side");
+    await userEvent.click(within(first).getByRole("button", { name: "Next" }));
+
+    const fallback = await canvas.findByRole("dialog", {
+      name: "Missing anchor",
+    });
+    expect(fallback).not.toHaveAttribute("data-side");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+
+    await userEvent.click(beacon);
+    await canvas.findByRole("dialog", { name: "Valid anchor" });
+  },
+};
+
+export const DynamicAnchorMountAndUnmount: StoryObj = {
+  render: () => {
+    const anchorRef = useRef<HTMLButtonElement>(null);
+    const [mounted, setMounted] = useState(false);
+
+    return (
+      <>
+        {mounted && <Button ref={anchorRef}>Dynamic target</Button>}
+        <Coach
+          type="anchor"
+          anchorRef={anchorRef}
+          title="Dynamic step"
+          translations={translations}
+          renderStep={({ title }) => (
+            <Coach.Step>
+              <Coach.Title>{title}</Coach.Title>
+              <Coach.Footer>
+                <Button onClick={() => setMounted((prev) => !prev)}>
+                  Toggle target
+                </Button>
+                <Coach.CloseTrigger>
+                  <Button>Close</Button>
+                </Coach.CloseTrigger>
+              </Coach.Footer>
+            </Coach.Step>
+          )}
+        >
+          <Coach.Trigger>
+            <Button>Start tour</Button>
+          </Coach.Trigger>
+        </Coach>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Start tour" }));
+
+    const fallback = await canvas.findByRole("dialog", {
+      name: "Dynamic step",
+    });
+    expect(fallback).not.toHaveAttribute("data-side");
+
+    await userEvent.click(
+      within(fallback).getByRole("button", { name: "Toggle target" }),
+    );
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("dialog", { name: "Dynamic step" }),
+      ).toHaveAttribute("data-side"),
+    );
+
+    const anchored = canvas.getByRole("dialog", { name: "Dynamic step" });
+    await userEvent.click(
+      within(anchored).getByRole("button", { name: "Toggle target" }),
+    );
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("dialog", { name: "Dynamic step" }),
+      ).not.toHaveAttribute("data-side"),
+    );
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+  },
+};
