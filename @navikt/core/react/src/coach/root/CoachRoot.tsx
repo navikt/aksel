@@ -448,6 +448,7 @@ const CoachRoot = (props: CoachProps) => {
                     role="dialog"
                     aria-labelledby={labelledBy}
                     className="aksel-coach__anchor"
+                    aria-modal={true}
                   >
                     <div
                       className="aksel-coach__anchor-content"
