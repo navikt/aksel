@@ -59,23 +59,6 @@ import type {
 import { missingTriggersWarning } from "../warnings";
 import { CoachContextProvider } from "./Coach.context";
 
-/**
- * Guides the user through a sequence of steps, anchored to elements or shown as dialogs.
- *
- * @example
- * ```tsx
- * <Coach
- *   steps={[
- *     { id: "welcome", type: "dialog", title: "Welcome!" },
- *     { id: "start", type: "anchor", anchorRef: buttonRef, title: "Start here." },
- *   ]}
- * >
- *  <Coach.Beacon>
- *    <Button>Start tour</Button>
- *  </Coach.Beacon>
- * </Coach>
- * ```
- */
 const CoachRoot = (props: CoachProps) => {
   const {
     showTour: showTourControlled,
@@ -533,17 +516,68 @@ const CoachRoot = (props: CoachProps) => {
   );
 };
 
+/**
+ * Guides the user through a sequence of steps, anchored to elements or shown as dialogs.
+ *
+ * @see 🏷️ {@link CoachProps}
+ * @example
+ * ```tsx
+ * <Coach
+ *   steps={[
+ *     { id: "welcome", type: "dialog", title: "Welcome!" },
+ *     { id: "start", type: "anchor", anchorRef: buttonRef, title: "Start here." },
+ *   ]}
+ * >
+ *   <Coach.Beacon>
+ *     <Button>Start tour</Button>
+ *   </Coach.Beacon>
+ * </Coach>
+ * ```
+ */
 const Coach = Object.assign(CoachRoot, {
+  /**
+   * @see 🏷️ {@link CoachStepProps}
+   */
   Step: CoachStep,
+  /**
+   * @see 🏷️ {@link CoachTitleProps}
+   */
   Title: CoachTitle,
+  /**
+   * @see 🏷️ {@link CoachDescriptionProps}
+   */
   Description: CoachDescription,
+  /**
+   * @see 🏷️ {@link CoachCloseTriggerProps}
+   */
   CloseTrigger: CoachCloseTrigger,
+  /**
+   * @see 🏷️ {@link CoachTriggerProps}
+   */
   Trigger: CoachTrigger,
+  /**
+   * @see 🏷️ {@link CoachProgressProps}
+   */
   Progress: CoachProgress,
+  /**
+   * @see 🏷️ {@link CoachNextTriggerProps}
+   */
   NextTrigger: CoachNextTrigger,
+  /**
+   * @see 🏷️ {@link CoachPreviousTriggerProps}
+   */
   PreviousTrigger: CoachPreviousTrigger,
+  /**
+   * @see 🏷️ {@link CoachFooterProps}
+   */
   Footer: CoachFooter,
+  /**
+   * @see 🏷️ {@link CoachImageProps}
+   */
   Image: CoachImage,
+  /**
+   * @see 🏷️ {@link CoachBeaconProps}
+   */
   Beacon: CoachBeacon,
 });
 
