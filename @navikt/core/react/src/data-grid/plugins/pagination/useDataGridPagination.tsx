@@ -1,30 +1,20 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
+import { useAnnounce } from "../../../form/combo-box/list/useAnnounce";
 import { useEventCallback } from "../../../utils/hooks";
+import { useI18n } from "../../../utils/i18n/i18n.hooks";
 import { useDataGridContext } from "../../root/DataGridRoot.context";
 import type { DataGridPlugin } from "../dataGridPlugins";
-import type { UseDataGridPaginationConfig } from "./DataGridPagination.types";
-import {
-  DataGridPaginationContextProvider,
-  type DataGridPaginationContextValue,
-} from "./context/DataGridPagination.context";
+import type {
+  DataGridPaginationPosition,
+  UseDataGridPaginationConfig,
+} from "./DataGridPagination.types";
 import { DEFAULT_PAGE_SIZE, sanitizePageSize } from "./helpers/paginate-data";
 import { getPaginationRange } from "./helpers/pagination-range";
+import { getPaginationSummary } from "./helpers/pagination-summary";
+import { DataGridPaginationPagesInternal } from "./pages/DataGridPaginationPagesInternal";
+import { DataGridPaginationRowsInternal } from "./rows/DataGridPaginationRowsInternal";
 
 const DEFAULT_PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
-
-/**
- * Holds the previous non-loading value (or initial value on first load) so summary text does not flicker while loading.
- * Pass a stable or memoized `value` when `T` is an object so `Object.is` avoids redundant state updates.
- */
-function useSettledValue<T>(value: T, isLoading: boolean): T {
-  const [settled, setSettled] = useState(value);
-
-  if (!isLoading && !Object.is(settled, value)) {
-    setSettled(value);
-  }
-
-  return isLoading ? settled : value;
-}
 
 interface DataGridPaginationWrapperInternalProps {
   page: number;
@@ -33,8 +23,9 @@ interface DataGridPaginationWrapperInternalProps {
   totalRows: number | undefined;
   hasNextPage: boolean | undefined;
   onPageChange: (page: number) => void;
-  setPageSize: ((pageSize: number) => void) | undefined;
+  onPageSizeChange: ((pageSize: number) => void) | undefined;
   children: React.ReactNode;
+  position: Exclude<DataGridPaginationPosition, "none">;
 }
 
 function DataGridPaginationWrapperInternal({
@@ -44,74 +35,76 @@ function DataGridPaginationWrapperInternal({
   totalRows,
   hasNextPage,
   onPageChange,
-  setPageSize,
+  onPageSizeChange,
+  position,
   children,
 }: DataGridPaginationWrapperInternalProps) {
-  const { isLoading = false, data, gridId } = useDataGridContext();
+  const { isLoading = false, data } = useDataGridContext();
+  const translate = useI18n("DataGrid");
 
-  const pageRowCount = data.length;
-
-  const resolveRange = (targetPage: number) =>
-    getPaginationRange({
-      page: targetPage,
-      pageSize,
-      pageRowCount,
-      totalRows,
-      hasNextPage,
-    });
-
-  const range = resolveRange(page);
-
-  const setPage = useEventCallback((requestedPage: number) => {
-    const nextRange = resolveRange(requestedPage);
-    if (nextRange.page !== page) {
-      onPageChange(nextRange.page);
-    }
+  const range = getPaginationRange({
+    page,
+    pageSize,
+    pageRowCount: data.length,
+    totalRows,
+    hasNextPage,
   });
 
-  const currentSummary = useMemo(
-    () => ({ from: range.from, to: range.to, totalRows }),
-    [range.from, range.to, totalRows],
-  );
-  const summary = useSettledValue(currentSummary, isLoading);
+  const summaryText = getPaginationSummary(translate, {
+    from: range.from,
+    to: range.to,
+    totalRows,
+  });
 
-  const contextValue: DataGridPaginationContextValue = useMemo(
-    () => ({
-      ownerGridId: gridId,
-      page: range.page,
-      pageCount: range.pageCount,
-      canPrevious: range.canPrevious,
-      canNext: range.canNext,
-      from: summary.from,
-      to: summary.to,
-      totalRows: summary.totalRows,
-      pageSize,
-      pageSizeOptions,
-      isLoading,
-      setPage,
-      setPageSize,
-    }),
-    [
-      gridId,
-      range.page,
-      range.pageCount,
-      range.canPrevious,
-      range.canNext,
-      summary.from,
-      summary.to,
-      summary.totalRows,
-      pageSize,
-      pageSizeOptions,
-      isLoading,
-      setPage,
-      setPageSize,
-    ],
+  const announce = useAnnounce();
+  const lastAnnouncedPageRef = useRef({ page: range.page, pageSize });
+
+  useEffect(() => {
+    if (isLoading) {
+      return;
+    }
+
+    if (
+      lastAnnouncedPageRef.current.page === range.page &&
+      lastAnnouncedPageRef.current.pageSize === pageSize
+    ) {
+      return;
+    }
+
+    lastAnnouncedPageRef.current = { page: range.page, pageSize };
+    announce(summaryText);
+  }, [announce, isLoading, range.page, pageSize, summaryText]);
+
+  const paginationBar = (
+    <div
+      className="aksel-data-grid__pagination-wrapper"
+      data-position={position}
+    >
+      <div className="aksel-data-grid__pagination">
+        <DataGridPaginationRowsInternal
+          pageSize={pageSize}
+          pageSizeOptions={pageSizeOptions}
+          setPageSize={onPageSizeChange}
+          summary={summaryText}
+        />
+        <DataGridPaginationPagesInternal
+          page={range.page}
+          pageCount={range.pageCount}
+          canPrevious={range.canPrevious}
+          canNext={range.canNext}
+          isLoading={isLoading}
+          setPage={onPageChange}
+        />
+      </div>
+    </div>
   );
 
   return (
-    <DataGridPaginationContextProvider value={contextValue}>
+    <>
+      {position === "above" && paginationBar}
       {children}
-    </DataGridPaginationContextProvider>
+      {position === "below" && paginationBar}
+    </>
   );
 }
 
@@ -151,45 +144,43 @@ function useDataGridPagination(
     page,
     onPageChange,
     pageSize: pageSizeProp = DEFAULT_PAGE_SIZE,
+    position = "below",
     onPageSizeChange,
-    pageSizeOptions: pageSizeOptionsProp = DEFAULT_PAGE_SIZE_OPTIONS,
+    pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
     totalRows,
     hasNextPage,
   } = config;
 
   const pageSize = sanitizePageSize(pageSizeProp);
 
-  /* Keeps the reference stable when consumers pass a new array literal with identical values */
-  const pageSizeOptionsKey = pageSizeOptionsProp.join(",");
-  const pageSizeOptions = useMemo(
-    () => pageSizeOptionsProp,
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [pageSizeOptionsKey],
-  );
-
   const stableOnPageChange = useEventCallback(onPageChange);
-  const stableOnPageSizeChange = useEventCallback((nextSize: number) => {
-    if (nextSize !== pageSize) {
-      onPageSizeChange?.(nextSize);
-    }
-  });
-  const setPageSize = onPageSizeChange ? stableOnPageSizeChange : undefined;
+  const stableOnPageSizeChange = useEventCallback(onPageSizeChange);
+  const resolvedOnPageSizeChange = onPageSizeChange
+    ? stableOnPageSizeChange
+    : undefined;
 
   return useMemo(
     (): DataGridPlugin => ({
-      transformTableContext: (children) => (
-        <DataGridPaginationWrapperInternal
-          page={page}
-          pageSize={pageSize}
-          pageSizeOptions={pageSizeOptions}
-          totalRows={totalRows}
-          hasNextPage={hasNextPage}
-          onPageChange={stableOnPageChange}
-          setPageSize={setPageSize}
-        >
-          {children}
-        </DataGridPaginationWrapperInternal>
-      ),
+      transformTableContext: (children) => {
+        if (position === "none") {
+          return children;
+        }
+
+        return (
+          <DataGridPaginationWrapperInternal
+            page={page}
+            pageSize={pageSize}
+            pageSizeOptions={pageSizeOptions}
+            totalRows={totalRows}
+            hasNextPage={hasNextPage}
+            onPageChange={stableOnPageChange}
+            onPageSizeChange={resolvedOnPageSizeChange}
+            position={position}
+          >
+            {children}
+          </DataGridPaginationWrapperInternal>
+        );
+      },
     }),
     [
       page,
@@ -198,7 +189,8 @@ function useDataGridPagination(
       totalRows,
       hasNextPage,
       stableOnPageChange,
-      setPageSize,
+      resolvedOnPageSizeChange,
+      position,
     ],
   );
 }
