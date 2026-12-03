@@ -361,7 +361,12 @@ describe("Coach.Title", () => {
 
       unmount();
 
-      expect(context.setTitleId).toHaveBeenLastCalledWith(undefined);
+      const clearTitleId = vi.mocked(context.setTitleId).mock.lastCall?.[0];
+      expect(clearTitleId).toBeTypeOf("function");
+      if (typeof clearTitleId !== "function") return;
+      expect(clearTitleId(title.id)).toBeUndefined();
+      // Keeps an id registered by another title after this one.
+      expect(clearTitleId("other-title")).toBe("other-title");
     },
   );
 });

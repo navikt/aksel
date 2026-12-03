@@ -23,7 +23,8 @@ const CoachTitle = forwardRef<HTMLHeadingElement, CoachTitleProps>(
     useClientLayoutEffect(() => {
       setTitleId(titleId);
       return () => {
-        setTitleId(undefined);
+        // Only clear the id if no other title has registered since.
+        setTitleId((prev) => (prev === titleId ? undefined : prev));
       };
     }, [titleId, setTitleId]);
 
