@@ -23,7 +23,7 @@ interface CollapsibleProps extends React.HTMLAttributes<HTMLDivElement> {
    */
   onOpenChange?: (open: boolean) => void;
   /**
-   * Render the collapsible content lazily. This means that the content will not be rendered until the collapsible is open.
+   * If true, will only render children when open.
    * @default false
    */
   lazy?: boolean;
