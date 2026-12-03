@@ -1,7 +1,7 @@
 import fastGlob from "fast-glob";
 import { readFileSync, renameSync } from "node:fs";
 import { dirname } from "node:path";
-import { extract } from "tar";
+import { extractSync } from "tar";
 
 /**
  * Unpacks tarball matching the provided glob
@@ -14,10 +14,9 @@ function unpackTar(tarballGlob: string): string {
     throw new Error(`Tarball not found for glob: ${tarballGlob}`);
   }
 
-  extract({
+  extractSync({
     file: tarballPath,
     cwd: dirname(tarballPath),
-    sync: true,
   });
 
   /**

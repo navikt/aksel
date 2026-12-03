@@ -13,6 +13,18 @@ interface ComboboxOverlayProps {
   mobileHeader?: React.ReactNode;
 }
 
+function isTriggerOrLabel(
+  target: EventTarget | null,
+  trigger: HTMLElement | null,
+): boolean {
+  if (!trigger || !(target instanceof Element)) {
+    return false;
+  }
+  return (
+    trigger.contains(target) || target.closest("label")?.control === trigger
+  );
+}
+
 function ComboboxOverlay({ children, mobileHeader }: ComboboxOverlayProps) {
   const rootContext = useComboboxRootContext();
   const isMobile = useMedia("(max-width: 479px)");
@@ -37,21 +49,16 @@ function ComboboxOverlay({ children, mobileHeader }: ComboboxOverlayProps) {
   return (
     <DismissableLayer
       asChild
-      onDismiss={(event) => {
+      onPointerDownOutside={(event) => {
         // We don't have trigger as `safeZone` because we want to close when trigger is focused.
-        // To avoid immediately re-opening the popup when trigger is clicked (blur closes, click opens),
-        // we avoid closing here if the click is on the trigger. The trigger will handle closing in that case.
-        // (A connected <label> also acts like a trigger.)
-        const trigger = rootContext.triggerRef.current;
-        if (
-          event.type === "AKSEL_POINTER_DOWN_OUTSIDE" &&
-          event.target instanceof HTMLElement &&
-          (trigger?.contains(event.target) ||
-            (event.target instanceof HTMLLabelElement &&
-              document.getElementById(event.target.htmlFor) === trigger))
-        ) {
-          return;
+        // To avoid immediately re-opening the popup when trigger is clicked (pointerdown closes, click opens),
+        // we prevent dismissal here if the click is on the trigger or its connected <label>.
+        // The trigger will handle closing on click in that case.
+        if (isTriggerOrLabel(event.target, rootContext.triggerRef.current)) {
+          event.preventDefault();
         }
+      }}
+      onDismiss={() => {
         rootContext.setOpen(false);
       }}
       onEscapeKeyDown={(event) => {
