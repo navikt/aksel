@@ -8,8 +8,8 @@ interface CoachContextProps {
    */
   showTour: boolean;
   /**
-   * Opens the tour from a mark.
-   *  */
+   * Opens the tour from Coach.Beacon or Coach.Trigger.
+   */
   openTour?: () => void;
   /**
    * Called when the tour is dismissed or finished.

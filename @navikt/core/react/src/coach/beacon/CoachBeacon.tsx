@@ -11,7 +11,7 @@ import { useCoachContext } from "../root/CoachRoot.context";
 type CoachBeaconProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
   ({
     /**
-     * Badge color.
+     * Beacon color.
      * @default "danger"
      * @see 🏷️ {@link AkselColor}
      * @see [📝 Documentation](https://aksel.nav.no/grunnleggende/styling/farger-tokens)
@@ -74,7 +74,7 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
 
     if (coach === undefined && onClick === undefined) {
       consoleWarning(
-        "Coach.Mark used outside of Coach and without onClick handler.",
+        "Coach.Beacon used outside of Coach and without onClick handler.",
       );
     }
 

@@ -69,12 +69,11 @@ type CoachStepItem = CoachStepBase & CoachStepTarget;
 interface CoachBaseProps {
   /**
    * Controls whether the tour is visible.
-   * When omitted, Coach.Mark opens the tour using internal state.
+   * When omitted, Coach.Beacon and Coach.Trigger open the tour using internal state.
    */
   showTour?: boolean;
   /**
-   * Called when a mark opens the tour or the tour closes.
-   * TODO: Change `show` to be more descriptive, e.g. "finished", "cancelled", or "skipped".
+   * Called when Coach.Beacon or Coach.Trigger opens the tour, or when the tour closes.
    */
   onShowTourChange?: (show: boolean) => void;
   /**
@@ -95,7 +94,7 @@ interface CoachBaseProps {
    */
   translations?: ComponentTranslation<"Coach">;
   /**
-   * Coach.Mark triggers rendered outside the popup.
+   * Content rendered outside the popup, such as Coach.Beacon and Coach.Trigger.
    * Provide step content through props or renderStep instead.
    */
   children?: React.ReactNode;
