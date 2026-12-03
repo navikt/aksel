@@ -31,9 +31,8 @@ const DatePickerDayButton = ({
     <button
       {...rest}
       ref={ref}
-      aria-hidden={day.outside}
       aria-pressed={!!modifiers.selected}
-      aria-label={format(day.date, "cccc d", {
+      aria-label={format(day.date, day.outside ? "PPPP" : "cccc d", {
         locale,
       })}
       data-pressed={modifiers.selected}

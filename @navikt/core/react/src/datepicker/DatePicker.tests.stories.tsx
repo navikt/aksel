@@ -190,13 +190,20 @@ export const FixedWeeks: Story = {
 
     expect(within(fixedGrid).getAllByRole("row")).toHaveLength(6);
     expect(fixedGrid.querySelectorAll("button")).toHaveLength(42);
-    expect(within(fixedGrid).getAllByRole("button")).toHaveLength(28);
+    expect(within(fixedGrid).getAllByRole("button")).toHaveLength(42);
 
-    const firstOutsideDay = fixedGrid.querySelectorAll("button")[28];
-    expect(firstOutsideDay).toHaveAttribute("aria-hidden", "true");
-    expect(firstOutsideDay).toHaveTextContent("1");
-    await userEvent.click(firstOutsideDay);
-    expect(firstOutsideDay).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(
+      within(fixedGrid).getByRole("button", {
+        name: "mandag 1. mars 2021",
+        pressed: false,
+      }),
+    );
+    expect(
+      within(fixedGrid).getByRole("button", {
+        name: "mandag 1. mars 2021",
+        pressed: true,
+      }),
+    ).toBeVisible();
     expect(canvas.getByText("februar 2021")).toBeVisible();
 
     expect(within(variableGrid).getAllByRole("row")).toHaveLength(5);
@@ -324,7 +331,7 @@ export const DomStructure: Story = {
 
     /**
      * Since default selected date is 3 Jan 2025:
-     * - node 0 and 1 is "invisible"
+     * - node 0 and 1 is from December, with full date labels
      * - node 2 and 3 is unselected
      * - node 4 is selected
      * - node 5 and 6 is unselected
@@ -348,7 +355,10 @@ export const DomStructure: Story = {
           expect(typedButton.ariaLabel).toBeTruthy();
 
           if (index <= 1) {
-            expect(typedButton.ariaHidden).toBe("true");
+            expect(typedButton).not.toHaveAttribute("aria-hidden");
+            expect(typedButton.ariaLabel).toBe(
+              `${index === 0 ? "mandag 30" : "tirsdag 31"}. desember 2024`,
+            );
           }
 
           if (index !== 4) {
