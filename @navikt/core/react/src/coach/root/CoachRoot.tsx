@@ -18,7 +18,7 @@ import { getSideAndAlignFromPlacement } from "../../utils/components/floating/Fl
 import { FocusBoundary } from "../../utils/components/focus-boundary/FocusBoundary";
 import { FocusGuards } from "../../utils/components/focus-guards/FocusGuards";
 import { consoleWarning } from "../../utils/helpers/consoleWarning";
-import { useMergeRefs } from "../../utils/hooks";
+import { useControllableState, useMergeRefs } from "../../utils/hooks";
 import { useI18n } from "../../utils/i18n/i18n.hooks";
 import type {
   CoachAnchorStep,
@@ -61,12 +61,14 @@ import { CoachContextProvider } from "./CoachRoot.context";
 
 const CoachRoot = (props: CoachProps) => {
   const {
-    showTour: showTourControlled,
-    onShowTourChange,
+    open: openProp,
+    defaultOpen = false,
+    onOpenChange,
     onFinish,
-    currentStep: currentStepControlled,
+    step: stepProp,
     defaultStep = 0,
     onStepChange,
+    resetOnClose = true,
     translations,
     children,
     renderStep,
@@ -75,7 +77,11 @@ const CoachRoot = (props: CoachProps) => {
   const translate = useI18n("Coach", translations);
   const modalContext = useModalContext(false);
 
-  const [uncontrolledShowTour, setUncontrolledShowTour] = useState(false);
+  const [open, setOpen] = useControllableState({
+    value: openProp,
+    defaultValue: defaultOpen,
+    onChange: onOpenChange,
+  });
   const [uncontrolledStep, setUncontrolledStep] = useState(defaultStep);
   const [anchorState, setAnchorState] = useState<{
     stepIndex: number;
@@ -87,10 +93,13 @@ const CoachRoot = (props: CoachProps) => {
   const stepRef = useRef<HTMLElement | null>(null);
   const mergedStepRef = useMergeRefs(stepRef, setStepElement);
 
-  const showTour = showTourControlled ?? uncontrolledShowTour;
-
-  if (!showTour && !Object.is(uncontrolledStep, defaultStep)) {
-    setUncontrolledStep(defaultStep);
+  // Reset only when the tour actually closes, so resetOnClose={false} can resume from the last step.
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (prevOpen !== open) {
+    setPrevOpen(open);
+    if (!open && resetOnClose) {
+      setUncontrolledStep(defaultStep);
+    }
   }
 
   const {
@@ -147,8 +156,8 @@ const CoachRoot = (props: CoachProps) => {
   );
 
   const activeStepIndex = useMemo(
-    () => currentStepControlled ?? uncontrolledStep,
-    [currentStepControlled, uncontrolledStep],
+    () => stepProp ?? uncontrolledStep,
+    [stepProp, uncontrolledStep],
   );
   const currentStep = useMemo(
     () => steps[activeStepIndex],
@@ -156,7 +165,7 @@ const CoachRoot = (props: CoachProps) => {
   );
   const anchorRef =
     currentStep?.type === "anchor" ? currentStep.anchorRef : undefined;
-  const isAnchorStep = showTour && currentStep?.type === "anchor";
+  const isAnchorStep = open && currentStep?.type === "anchor";
   const isAnchorResolved =
     isAnchorStep &&
     anchorState !== null &&
@@ -190,7 +199,7 @@ const CoachRoot = (props: CoachProps) => {
 
   // Smooth scroll to the anchor element if it's outside the viewport
   useEffect(() => {
-    if (!showTour || !anchorEl) {
+    if (!open || !anchorEl) {
       return;
     }
 
@@ -202,26 +211,26 @@ const CoachRoot = (props: CoachProps) => {
       inline: "center",
       behavior: reduceMotion ? "auto" : "smooth",
     });
-  }, [anchorEl, showTour, activeStepIndex]);
+  }, [anchorEl, open, activeStepIndex]);
 
   useEffect(() => {
     if (!currentStep) {
       consoleWarning(
-        `Coach cannot find a step at index ${activeStepIndex} in ${steps.length} steps. Provide a non-empty steps array and a valid currentStep or defaultStep index.`,
+        `Coach cannot find a step at index ${activeStepIndex} in ${steps.length} steps. Provide a non-empty steps array and a valid step or defaultStep index.`,
       );
     }
   }, [activeStepIndex, currentStep, steps.length]);
 
   useEffect(() => {
     // Show warning for missing triggers if the tour is active
-    if (!showTour || !currentStep) return;
+    if (!open || !currentStep) return;
     missingTriggersWarning(
       activeStepIndex,
       steps.length,
       currentStep,
       stepElement,
     );
-  }, [showTour, activeStepIndex, steps.length, currentStep, stepElement]);
+  }, [open, activeStepIndex, steps.length, currentStep, stepElement]);
 
   useEffect(() => {
     // Warn if the current step is an anchor type but its anchor element is not found
@@ -240,31 +249,21 @@ const CoachRoot = (props: CoachProps) => {
 
   const setStep = useCallback(
     (nextStep: number) => {
-      if (currentStepControlled === undefined) {
+      if (stepProp === undefined) {
         setUncontrolledStep(nextStep);
       }
       onStepChange?.(nextStep);
     },
-    [currentStepControlled, onStepChange],
-  );
-
-  const setShowTour = useCallback(
-    (open: boolean) => {
-      if (showTourControlled === undefined) {
-        setUncontrolledShowTour(open);
-      }
-      onShowTourChange?.(open);
-    },
-    [onShowTourChange, showTourControlled],
+    [stepProp, onStepChange],
   );
 
   const openTour = useCallback(() => {
-    setShowTour(true);
-  }, [setShowTour]);
+    setOpen(true);
+  }, [setOpen]);
 
   const endTour = useCallback(() => {
-    setShowTour(false);
-  }, [setShowTour]);
+    setOpen(false);
+  }, [setOpen]);
 
   const goToNextStep = useCallback(() => {
     if (activeStepIndex === steps.length - 1) {
@@ -523,7 +522,7 @@ const CoachRoot = (props: CoachProps) => {
 
   return (
     <CoachContextProvider
-      showTour={showTour}
+      showTour={open}
       openTour={openTour}
       currentStepSize={getStepSize()}
       onClose={endTour}
@@ -537,7 +536,7 @@ const CoachRoot = (props: CoachProps) => {
       coachTranslations={translations}
     >
       {children}
-      {showTour && renderCurrentStep()}
+      {open && renderCurrentStep()}
     </CoachContextProvider>
   );
 };

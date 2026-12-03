@@ -40,7 +40,7 @@ describe("Coach anchor warnings", () => {
         type="anchor"
         id="missing-anchor"
         anchorRef={React.createRef<HTMLButtonElement>()}
-        showTour
+        open
       />,
     );
 
@@ -54,7 +54,7 @@ describe("Coach anchor warnings", () => {
       <Coach
         type="anchor"
         anchorRef={React.createRef<HTMLButtonElement>()}
-        showTour={false}
+        open={false}
       />,
     );
 
@@ -66,7 +66,7 @@ describe("Coach anchor warnings", () => {
     async (position) => {
       const anchorRef = React.createRef<HTMLButtonElement>();
       const coach = (
-        <Coach type="anchor" anchorRef={anchorRef} title="Anchored" showTour />
+        <Coach type="anchor" anchorRef={anchorRef} title="Anchored" open />
       );
       const anchor = (
         <button ref={anchorRef} type="button">
@@ -90,10 +90,10 @@ describe("Coach anchor warnings", () => {
 
 describe("Coach invalid steps", () => {
   test.each([false, true])(
-    "does not render empty steps when showTour is %s",
-    (showTour) => {
+    "does not render empty steps when open is %s",
+    (open) => {
       const renderStep = vi.fn(({ id }: { id: string }) => id.toUpperCase());
-      render(<Coach steps={[]} showTour={showTour} renderStep={renderStep} />);
+      render(<Coach steps={[]} open={open} renderStep={renderStep} />);
       expect(renderStep).not.toHaveBeenCalled();
       expect(screen.queryByRole("dialog")).toBeNull();
       expect(consoleWarning).toHaveBeenCalledWith(
@@ -104,18 +104,18 @@ describe("Coach invalid steps", () => {
 
   test.each([-1, 2, 0.5, NaN])(
     "warns for invalid controlled index %s",
-    (currentStep) => {
+    (step) => {
       const renderStep = vi.fn();
       render(
         <Coach
           steps={[{ id: "first", type: "dialog" }]}
-          currentStep={currentStep}
+          step={step}
           renderStep={renderStep}
         />,
       );
       expect(renderStep).not.toHaveBeenCalled();
       expect(consoleWarning).toHaveBeenCalledWith(
-        expect.stringContaining(`index ${currentStep}`),
+        expect.stringContaining(`index ${step}`),
       );
     },
   );
@@ -127,7 +127,7 @@ describe("Coach invalid steps", () => {
     ];
     const renderStep = vi.fn(({ id }: { id: string }) => id.toUpperCase());
     const { rerender } = render(
-      <Coach steps={steps} defaultStep={1} renderStep={renderStep} showTour />,
+      <Coach steps={steps} defaultStep={1} renderStep={renderStep} open />,
     );
     expect(renderStep).toHaveBeenCalledWith(
       expect.objectContaining({ id: "second" }),
@@ -140,7 +140,7 @@ describe("Coach invalid steps", () => {
         steps={steps.slice(0, 1)}
         defaultStep={1}
         renderStep={renderStep}
-        showTour
+        open
       />,
     );
     expect(renderStep).not.toHaveBeenCalled();
@@ -149,7 +149,7 @@ describe("Coach invalid steps", () => {
     );
 
     rerender(
-      <Coach steps={steps} defaultStep={1} renderStep={renderStep} showTour />,
+      <Coach steps={steps} defaultStep={1} renderStep={renderStep} open />,
     );
     expect(renderStep).toHaveBeenCalledWith(
       expect.objectContaining({ id: "second" }),

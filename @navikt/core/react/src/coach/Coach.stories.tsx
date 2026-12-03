@@ -448,8 +448,8 @@ export const SingleStepAnchor: StoryFn<typeof Coach> = () => {
 
   return (
     <Coach
-      showTour={open}
-      onShowTourChange={setOpen}
+      open={open}
+      onOpenChange={setOpen}
       type="anchor"
       anchorRef={buttonRef}
       title="Enkeltsteg"
@@ -503,8 +503,8 @@ export const CoachControlled: StoryFn<typeof Coach> = () => {
         Toggle tour
       </Button>
       <Coach
-        showTour={open}
-        onShowTourChange={setOpen}
+        open={open}
+        onOpenChange={setOpen}
         type="anchor"
         anchorRef={buttonRef}
         title="Kontrollert coach"

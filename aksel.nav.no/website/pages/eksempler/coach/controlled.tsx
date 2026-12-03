@@ -5,16 +5,16 @@ import { withDsExample } from "@/web/examples/withDsExample";
 
 const Example = () => {
   const opprettRef = useRef<HTMLButtonElement>(null);
-  const [showTour, setShowTour] = useState(false);
+  const [open, setOpen] = useState(false);
 
   return (
     <>
-      <Button onClick={() => setShowTour(true)} ref={opprettRef}>
+      <Button onClick={() => setOpen(true)} ref={opprettRef}>
         Opprett oppgave
       </Button>
       <Coach
-        showTour={showTour}
-        onShowTourChange={setShowTour}
+        open={open}
+        onOpenChange={setOpen}
         steps={[
           {
             id: "velkommen",
@@ -48,5 +48,5 @@ export const Demo = {
 
 export const args: ExampleArgsT = {
   index: 7,
-  desc: "Du kan kontrollere åpen-tilstanden ved å bruke `showTour`- og `onShowTourChange`-props på Coach-komponenten. Dette er nyttig når du må åpne coachen programmatisk, eller triggeren for å starte omvisningen er utenfor Coach-komponenten.",
+  desc: "Du kan kontrollere åpen-tilstanden ved å bruke `open`- og `onOpenChange`-props på Coach-komponenten. Dette er nyttig når du må åpne coachen programmatisk, eller triggeren for å starte omvisningen er utenfor Coach-komponenten.",
 };
