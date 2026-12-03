@@ -166,7 +166,7 @@ export const ControlledMonthPreservesFocus: Story = {
 
 /**
  * Validate that six weeks are shown by default,
- * and only the weeks of the month when fixedWeeks is false
+ * and only the weeks of the month, without adjacent dates, when fixedWeeks is false
  */
 export const FixedWeeks: Story = {
   tags: ["!skip-test"],
@@ -175,7 +175,7 @@ export const FixedWeeks: Story = {
       <DatePicker.Standalone defaultMonth={new Date("01 Feb 2021")} />
       <DatePicker.Standalone
         fixedWeeks={false}
-        defaultMonth={new Date("01 Feb 2021")}
+        defaultMonth={new Date("01 Mar 2021")}
       />
       <DatePicker.Standalone
         defaultMonth={new Date(2022, 1, 1)}
@@ -192,7 +192,15 @@ export const FixedWeeks: Story = {
     expect(fixedGrid.querySelectorAll("button")).toHaveLength(42);
     expect(within(fixedGrid).getAllByRole("button")).toHaveLength(28);
 
-    expect(within(variableGrid).getAllByRole("row")).toHaveLength(4);
+    const firstOutsideDay = fixedGrid.querySelectorAll("button")[28];
+    expect(firstOutsideDay).toHaveAttribute("aria-hidden", "true");
+    expect(firstOutsideDay).toHaveTextContent("1");
+    await userEvent.click(firstOutsideDay);
+    expect(firstOutsideDay).toHaveAttribute("aria-pressed", "true");
+    expect(canvas.getByText("februar 2021")).toBeVisible();
+
+    expect(within(variableGrid).getAllByRole("row")).toHaveLength(5);
+    expect(variableGrid.querySelectorAll("button")).toHaveLength(31);
 
     const boundedButtons = boundedGrid.querySelectorAll("button");
     expect(boundedButtons).toHaveLength(42);
@@ -202,7 +210,9 @@ export const FixedWeeks: Story = {
       expect(button).toBeVisible();
     }
 
-    const adjacentButtons = boundedGrid.querySelectorAll("button.rdp-day_outside");
+    const adjacentButtons = boundedGrid.querySelectorAll(
+      "button.rdp-day_outside",
+    );
     expect(adjacentButtons).toHaveLength(14);
     for (const button of adjacentButtons) {
       expect(button).toBeDisabled();
@@ -322,7 +332,7 @@ export const DomStructure: Story = {
 
     /**
      * Since default selected date is 3 Jan 2025:
-     * - node 0 and 1 is disabled and hidden from screen readers
+     * - node 0 and 1 is "invisible"
      * - node 2 and 3 is unselected
      * - node 4 is selected
      * - node 5 and 6 is unselected
@@ -347,7 +357,6 @@ export const DomStructure: Story = {
 
           if (index <= 1) {
             expect(typedButton.ariaHidden).toBe("true");
-            expect(typedButton).toBeDisabled();
           }
 
           if (index !== 4) {

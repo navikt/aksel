@@ -11,28 +11,19 @@ const DatePickerDayCell = ({
   children,
   ...rest
 }: DayProps & { locale: Locale }) => {
-  const { classNames } = useDayPicker();
-  const outside = day.outside;
-  const selected = !outside && modifiers.selected;
-  const hidden = !outside && modifiers.hidden;
-  const disabled = outside || modifiers.disabled;
+  const { classNames, dayPickerProps } = useDayPicker();
 
   return (
-    <td
-      {...omit(rest, ["role"])}
-      className="rdp-cell"
-      aria-selected={selected}
-      data-selected={selected}
-      data-hidden={hidden}
-      data-disabled={disabled}
-    >
+    <td {...omit(rest, ["role"])} className="rdp-cell">
       {/* RDP renders no button for adjacent days beyond fromDate/toDate, so we render them ourselves to fill the grid. */}
-      {outside ? (
+      {day.outside && modifiers.hidden && dayPickerProps.showOutsideDays ? (
         <DatePickerDayButton
           day={day}
           modifiers={{ ...modifiers, hidden: false }}
           locale={locale}
           className={classNames.day_button}
+          disabled
+          tabIndex={-1}
         >
           {day.date.getDate()}
         </DatePickerDayButton>
