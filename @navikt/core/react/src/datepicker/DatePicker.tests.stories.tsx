@@ -202,22 +202,14 @@ export const FixedWeeks: Story = {
     expect(within(variableGrid).getAllByRole("row")).toHaveLength(5);
     expect(variableGrid.querySelectorAll("button")).toHaveLength(31);
 
-    const boundedButtons = boundedGrid.querySelectorAll("button");
-    expect(boundedButtons).toHaveLength(42);
     expect(within(boundedGrid).getAllByRole("row")).toHaveLength(6);
-    expect(within(boundedGrid).getAllByRole("button")).toHaveLength(28);
-    for (const button of boundedButtons) {
-      expect(button).toBeVisible();
-    }
-
-    const adjacentButtons = boundedGrid.querySelectorAll(
-      "button.rdp-day_outside",
+    expect(boundedGrid.querySelectorAll("button")).toHaveLength(28);
+    const adjacentCells = boundedGrid.querySelectorAll(
+      'td[data-outside="true"]',
     );
-    expect(adjacentButtons).toHaveLength(14);
-    for (const button of adjacentButtons) {
-      expect(button).toBeDisabled();
-      expect(button).toHaveAttribute("tabindex", "-1");
-      expect(button).toHaveAttribute("aria-hidden", "true");
+    expect(adjacentCells).toHaveLength(14);
+    for (const cell of adjacentCells) {
+      expect(cell).toBeEmptyDOMElement();
     }
   },
 };

@@ -19,7 +19,6 @@ import type {
   DatePickerDefaultProps,
 } from "../DatePicker.types";
 import { DatePickerDayButton } from "../day-button/DatePickerDayButtonInternal";
-import { DatePickerDayCell } from "../day-cell/DatePickerDayCellInternal";
 import { DatePickerMonths } from "../months/DatePickerMonthsInternal";
 import { DatePickerWeekNumber } from "../week-number/DatePickerWeekNumberInternal";
 
@@ -124,8 +123,13 @@ const ReactDayPicker = ({
           [locale, mode, onWeekNumberClick, popupLabelId],
         ),
         Day: useCallback(
-          (props) => <DatePickerDayCell {...props} locale={locale} />,
-          [locale],
+          (props) => (
+            <td
+              {...omit(props, ["day", "modifiers", "role"])}
+              className="rdp-cell"
+            />
+          ),
+          [],
         ),
         WeekNumber: useCallback(
           (props) => (
