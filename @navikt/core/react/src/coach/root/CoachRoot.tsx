@@ -279,7 +279,7 @@ const CoachRoot = (props: CoachProps) => {
     }
   }, [activeStepIndex, setStep]);
 
-  const handleEscapeKeyDown = (event: KeyboardEvent) => {
+  const handleEscapeKeyDown = (event: Event) => {
     if (event.defaultPrevented) {
       return;
     }
@@ -445,7 +445,7 @@ const CoachRoot = (props: CoachProps) => {
           open={true}
           size={getStepSize()}
           onOpenChange={(_open, event) => {
-            if (event instanceof KeyboardEvent) {
+            if (event.type === "keydown") {
               handleEscapeKeyDown(event);
             }
           }}
