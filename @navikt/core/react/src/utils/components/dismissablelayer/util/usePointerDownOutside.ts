@@ -26,7 +26,7 @@ export function usePointerDownOutside(
   const timeout = useTimeout();
 
   useEffect(() => {
-    if (!enabled) {
+    if (!enabled || !node) {
       return;
     }
 

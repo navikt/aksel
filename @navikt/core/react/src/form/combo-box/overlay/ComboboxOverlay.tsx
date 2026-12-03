@@ -20,23 +20,8 @@ function isTriggerOrLabel(
   if (!trigger || !(target instanceof Element)) {
     return false;
   }
-  if (trigger.contains(target)) {
-    return true;
-  }
-  const label = target.closest("label");
-  if (!label) {
-    return false;
-  }
-  if (label.control === trigger) {
-    return true;
-  }
-  const root = trigger.getRootNode();
   return (
-    label.getRootNode() === root &&
-    Boolean(label.htmlFor) &&
-    "getElementById" in root &&
-    typeof root.getElementById === "function" &&
-    root.getElementById(label.htmlFor) === trigger
+    trigger.contains(target) || target.closest("label")?.control === trigger
   );
 }
 

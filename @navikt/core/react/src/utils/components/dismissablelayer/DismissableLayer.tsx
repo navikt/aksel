@@ -240,7 +240,7 @@ const DismissableLayer = forwardRef<HTMLDivElement, DismissableLayerProps>(
         }
       },
       ownerDoc,
-      enabled,
+      enabled && enablePointerUpOutside,
       node,
       safeZone?.anchor,
     );

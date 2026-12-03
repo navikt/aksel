@@ -25,7 +25,7 @@ export function usePointerUpOutside(
   const isPointerInsideReactTreeRef = useRef(false);
 
   useEffect(() => {
-    if (!enabled) {
+    if (!enabled || !node) {
       return;
     }
 
