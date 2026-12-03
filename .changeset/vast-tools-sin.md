@@ -3,4 +3,4 @@
 "@navikt/ds-css": minor
 ---
 
-New component: Coach, a tutorial component to guide the user to functionality on a page
+Coach: New component in PREVIEW for taking the user on a tour of something
