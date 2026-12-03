@@ -223,6 +223,8 @@ const CoachRoot = (props: CoachProps) => {
     }
   }, [isAnchorResolved, anchorEl, currentStep]);
 
+  const labelledBy = currentStep?.["aria-labelledby"] ?? titleId;
+
   // Get the size and width of the current step, with default values if not specified
   const getStepSize = () => currentStep?.size ?? "medium";
   const getStepWidth = () => currentStep?.width ?? "medium";
@@ -423,8 +425,6 @@ const CoachRoot = (props: CoachProps) => {
     if (stepContent === null) {
       return null;
     }
-
-    const labelledBy = currentStep?.["aria-labelledby"] ?? titleId;
 
     if (currentStep?.type === "dialog" || (isAnchorResolved && !anchorEl)) {
       return (
