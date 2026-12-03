@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import { DataGrid } from "..";
+import { paginateData } from "./pagination/helpers/paginate-data";
 import { useDataGridPagination } from "./pagination/useDataGridPagination";
 
 type InvoiceRow = {
@@ -111,15 +112,10 @@ export const PaginationPlugin: Story = {
       onPageChange: setPage,
     });
 
-    const pageRows = useMemo(
-      () => DEMO_ROWS.slice((page - 1) * pageSize, page * pageSize),
-      [page],
-    );
-
     return (
       <DataGrid
         columns={DEMO_COLUMNS}
-        data={pageRows}
+        data={paginateData(DEMO_ROWS, page, pageSize)}
         getRowId={(row) => row.id}
         plugins={{ pagination: paginationPlugin }}
       >
