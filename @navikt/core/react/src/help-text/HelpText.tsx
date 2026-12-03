@@ -12,7 +12,7 @@ export interface HelpTextProps
     Pick<PopoverProps, "strategy" | "placement"> {
   children: React.ReactNode;
   /**
-   * Adds a title-tooltip with the given text
+   * Overrides the aria-label
    * @default "Mer informasjon"
    */
   title?: string;
