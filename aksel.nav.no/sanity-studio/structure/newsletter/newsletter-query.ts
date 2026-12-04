@@ -1,4 +1,4 @@
-import { SchemaConfig } from "../../schema/schema.config";
+import { NEWSLETTER_AREAS } from "./newsletter-sections";
 
 /**
  * Content published between $from and $to (both inclusive):
@@ -21,7 +21,7 @@ export const NEWSLETTER_ENTRIES_QUERY = `{
 }`;
 
 export const newsletterQueryParams = (from: Date, to: Date) => ({
-  articleTypes: [...SchemaConfig.allArticleDocuments],
+  articleTypes: NEWSLETTER_AREAS.flatMap((area) => area.articleTypes),
   from: from.toISOString(),
   to: to.toISOString(),
 });

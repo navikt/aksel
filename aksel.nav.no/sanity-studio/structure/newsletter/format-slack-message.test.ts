@@ -16,13 +16,6 @@ describe("formatSlackMessage", () => {
             summary: "Dialog er et vindu som legger seg over siden.",
             date: "2026-11-17T10:00:00Z",
           },
-          {
-            _id: "2",
-            _type: "aksel_prinsipp",
-            heading: "Prinsipp",
-            slug: { current: "prinsipper/prinsipp" },
-            date: "2026-11-17T10:00:00Z",
-          },
         ],
         changelog: [
           {
@@ -70,8 +63,6 @@ describe("formatSlackMessage", () => {
         "## 🧩 Designsystemet",
         "**[Dialog](https://aksel.nav.no/komponenter/core/dialog)**\nDialog er et vindu som legger seg over siden.",
         "✏️ Endret: **[HelpText](https://aksel.nav.no/grunnleggende/endringslogg/helptext)**",
-        "## 🗂️ Annet",
-        "**[Prinsipp](https://aksel.nav.no/prinsipper/prinsipp)**",
         "## 📝 Endringslogg fra designsystemet – kode",
         "[Oppdatert fra versjon 8.0.0 til 8.1.0](https://aksel.nav.no/grunnleggende/endringslogg?semver=true&fritekst=%3E%3D8.0.1+%3C%3D8.1.0)",
       ].join("\n\n"),
