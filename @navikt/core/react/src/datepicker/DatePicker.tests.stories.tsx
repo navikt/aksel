@@ -221,6 +221,39 @@ export const FixedWeeks: Story = {
   },
 };
 
+/**
+ * Validate that a week with only adjacent-month dates can be selected
+ */
+export const WeekNumberAdjacentWeek: Story = {
+  tags: ["!skip-test"],
+  render: () => {
+    const [days, setDays] = React.useState<Date[]>([]);
+
+    return (
+      <DatePicker.Standalone
+        showWeekNumber
+        mode="multiple"
+        defaultMonth={new Date("01 Feb 2021")}
+        selected={days}
+        onSelect={(dates) => setDays(dates ?? [])}
+        onWeekNumberClick={(_, dates) => setDays(dates)}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Velg uke 9" }));
+    for (let day = 1; day <= 7; day++) {
+      expect(
+        canvas.getByRole("button", {
+          name: format(new Date(2021, 2, day), "PPPP", { locale: nb }),
+        }),
+      ).toHaveAttribute("aria-pressed", "true");
+    }
+  },
+};
+
 export const Required: Story = {
   render: () => {
     const { datepickerProps } = useDatepicker({
