@@ -4,9 +4,10 @@ import { SchemaConfig } from "../../schema/schema.config";
  * Content published between $from and $to (both inclusive):
  * - articles: first published in the period (`publishedAt`, set by the first-publish function)
  * - changelog: design system and god praksis changelog entries dated in the period (`endringsdato`, set manually)
+ * - previousCodeVersion: heading of the newest code changelog entry before the period, to show which version we updated from
  *
  * `summary` is the ingress for articles (not all article types have one) and the first paragraph for changelog entries.
- * Code changelog entries have no summary, since their content is in English and the newsletter is in Norwegian.
+ * Code changelog entries have no summary, since they are shown as one "from version x to y" line.
  */
 export const NEWSLETTER_ENTRIES_QUERY = `{
   "articles": *[_type in $articleTypes && publishedAt >= $from && publishedAt <= $to] | order(publishedAt asc) {
@@ -15,7 +16,8 @@ export const NEWSLETTER_ENTRIES_QUERY = `{
   "changelog": *[_type in ["ds_endringslogg_artikkel", "gp_endringslogg_artikkel"] && endringsdato >= $from && endringsdato <= $to] | order(endringsdato asc) {
     _id, _type, heading, slug, endringstype, "date": endringsdato,
     endringstype != "kode" => { "summary": pt::text(content[_type == "block"][0]) }
-  }
+  },
+  "previousCodeVersion": *[_type == "ds_endringslogg_artikkel" && endringstype == "kode" && endringsdato < $from] | order(endringsdato desc)[0].heading
 }`;
 
 export const newsletterQueryParams = (from: Date, to: Date) => ({
@@ -40,4 +42,5 @@ export type NewsletterChangelogT = NewsletterArticleT & {
 export type NewsletterEntriesT = {
   articles: NewsletterArticleT[];
   changelog: NewsletterChangelogT[];
+  previousCodeVersion: string | null;
 };

@@ -4,7 +4,7 @@ import { formatSlackMessage, toSlackHtml } from "./format-slack-message";
 const period = { from: new Date(2026, 10, 16), to: new Date(2026, 10, 20) };
 
 describe("formatSlackMessage", () => {
-  test("groups articles and changelog entries into sections with links", () => {
+  test("groups articles and changelog entries into sections with links, and code releases into one line", () => {
     const message = formatSlackMessage(
       {
         articles: [
@@ -20,8 +20,16 @@ describe("formatSlackMessage", () => {
           {
             _id: "2",
             _type: "ds_endringslogg_artikkel",
-            heading: "ds-react 8.1.0",
-            slug: { current: "ds-react-8-1-0" },
+            heading: "Versjon 8.0.1",
+            slug: { current: "8-0-1" },
+            endringstype: "kode",
+            date: "2026-11-17T10:00:00Z",
+          },
+          {
+            _id: "4",
+            _type: "ds_endringslogg_artikkel",
+            heading: "Versjon 8.1.0",
+            slug: { current: "8-1-0" },
             endringstype: "kode",
             date: "2026-11-18T10:00:00Z",
           },
@@ -33,21 +41,22 @@ describe("formatSlackMessage", () => {
             date: "2026-11-19T10:00:00Z",
           },
         ],
+        previousCodeVersion: "Versjon 8.0.0",
       },
       period,
     );
 
     expect(message).toContain("Nytt fra Aksel (uke 47)");
     expect(message).toContain(
-      "## Designsystemkomponenter\n- [Dialog](https://aksel.nav.no/komponenter/core/dialog)",
+      "## Nytt i designsystemet\n- [Dialog](https://aksel.nav.no/komponenter/core/dialog)",
     );
     expect(message).toContain(
-      "### Kode\n- [ds-react 8.1.0](https://aksel.nav.no/grunnleggende/endringslogg/ds-react-8-1-0)",
+      "### Designsystemet – kode\n- [Oppdatert fra versjon 8.0.0 til 8.1.0](https://aksel.nav.no/grunnleggende/endringslogg?semver=true&fritekst=%3E%3D8.0.1+%3C%3D8.1.0)\n\n",
     );
     expect(message).toContain(
-      "### Endringer i dokumentasjonen\n- [Oppdatert skjemaveiledning](https://aksel.nav.no/god-praksis/endring/skjema)",
+      "### God praksis\n- [Oppdatert skjemaveiledning](https://aksel.nav.no/god-praksis/endring/skjema)",
     );
-    expect(message).not.toContain("### Design\n");
+    expect(message).not.toContain("### Designsystemet – design\n");
   });
 
   test("puts the summary before the link, dropping sentences that go past the limit", () => {
@@ -74,22 +83,23 @@ describe("formatSlackMessage", () => {
             date: "2026-11-18T10:00:00Z",
           },
         ],
+        previousCodeVersion: null,
       },
       period,
     );
 
     expect(message).toContain(
-      "- **Skjema**: Slik lager du skjema som er enkle å fylle ut. [Les mer](https://aksel.nav.no/god-praksis/artikler/skjema)",
+      "- [Skjema](https://aksel.nav.no/god-praksis/artikler/skjema): Slik lager du skjema som er enkle å fylle ut.",
     );
-    expect(message).toContain(
-      `- **Dialog**: Første setning. ${"Andre setning er lang. ".repeat(8).trim()} [Les mer](https://aksel.nav.no/grunnleggende/endringslogg/dialog)`,
+    expect(message.split("\n")).toContain(
+      `- [Dialog](https://aksel.nav.no/grunnleggende/endringslogg/dialog): Første setning. ${"Andre setning er lang. ".repeat(8).trim()}`,
     );
   });
 
   test("uses full dates when the period spans more than one week", () => {
     expect(
       formatSlackMessage(
-        { articles: [], changelog: [] },
+        { articles: [], changelog: [], previousCodeVersion: null },
         { from: new Date(2026, 5, 1), to: new Date(2026, 10, 25) },
       ),
     ).toContain("Nytt fra Aksel (01.06.2026–25.11.2026)");
@@ -97,7 +107,10 @@ describe("formatSlackMessage", () => {
 
   test("says so when nothing was published", () => {
     expect(
-      formatSlackMessage({ articles: [], changelog: [] }, period),
+      formatSlackMessage(
+        { articles: [], changelog: [], previousCodeVersion: null },
+        period,
+      ),
     ).toContain("Ingen nye publiseringer");
   });
 });

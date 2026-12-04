@@ -7,17 +7,7 @@ import type {
   NewsletterChangelogT,
   NewsletterEntriesT,
 } from "./newsletter-query";
-
-// sequence matters
-const ARTICLE_SECTIONS: { title: string; types: string[] }[] = [
-  { title: "God praksis", types: ["aksel_artikkel"] },
-  { title: "Produktbloggen", types: ["aksel_blogg"] },
-  { title: "Designsystemkomponenter", types: ["komponent_artikkel"] },
-  { title: "Grunnleggende i designsystemet", types: ["ds_artikkel"] },
-  { title: "Mønster og maler", types: ["templates_artikkel"] },
-  { title: "Prinsipper", types: ["aksel_prinsipp"] },
-  { title: "Annet", types: ["aksel_standalone"] },
-];
+import { ARTICLE_SECTIONS, CHANGELOG_SECTIONS } from "./newsletter-sections";
 
 const SUMMARY_MAX_LENGTH = 200;
 
@@ -44,23 +34,48 @@ const formatLine = (entry: NewsletterArticleT) => {
   const title = entry.heading?.trim() || "";
   const url = resolveUrl(entry, "https://aksel.nav.no");
 
+  const link = url ? `[${title}](${url})` : title;
+
   const summary = entry.summary?.trim();
-  if (summary) {
-    const readMore = url ? ` [Les mer](${url})` : "";
-    return `- **${title}**: ${shorten(summary)}${readMore}`;
+  return summary ? `- ${link}: ${shorten(summary)}` : `- ${link}`;
+};
+
+// headings are formed like "Versjon 8.22.0"
+const toVersion = (heading: string | null | undefined) =>
+  heading?.match(/\d+\.\d+\.\d+/)?.[0];
+
+// releases are sorted by date, so the first one is the oldest
+const formatCodeLines = (
+  releases: NewsletterChangelogT[],
+  previousCodeVersion: string | null,
+) => {
+  const firstVersion = toVersion(releases.at(0)?.heading);
+  const latestVersion = toVersion(releases.at(-1)?.heading);
+  if (!firstVersion || !latestVersion) {
+    return releases.map(formatLine);
   }
-  return url ? `- [${title}](${url})` : `- ${title}`;
+  const previousVersion = toVersion(previousCodeVersion);
+  const text = previousVersion
+    ? `Oppdatert fra versjon ${previousVersion} til ${latestVersion}`
+    : `Ny versjon: ${latestVersion}`;
+
+  // use the semver search on the changelog page, which shows only code releases in the range
+  const url = new URL("https://aksel.nav.no/grunnleggende/endringslogg");
+  url.searchParams.set("semver", "true");
+  url.searchParams.set("fritekst", `>=${firstVersion} <=${latestVersion}`);
+
+  return [`- [${text}](${url})`];
 };
 
 const formatSection = (heading: string, lines: string[]) =>
   lines.length > 0 ? [heading, ...lines].join("\n") : null;
 
 /**
- * Formats the entries as editable markdown, with `#` headings, `- ` lists, `**bold**` titles and `[title](url)` links.
+ * Formats the entries as editable markdown, with `#` headings, `- ` lists and `[title](url)` links.
  * Posted as is through the Slack API (`markdown_text`), and converted with `toSlackHtml` when copying.
  */
 export const formatSlackMessage = (
-  { articles, changelog }: NewsletterEntriesT,
+  { articles, changelog, previousCodeVersion }: NewsletterEntriesT,
   { from, to }: { from: Date; to: Date },
 ) => {
   const articleSections = ARTICLE_SECTIONS.map(({ title, types }) =>
@@ -72,29 +87,17 @@ export const formatSlackMessage = (
     ),
   ).filter((section): section is string => section !== null);
 
-  const changelogLines = (
-    typeOfChange: (entry: NewsletterChangelogT) => boolean,
-  ) => changelog.filter(typeOfChange).map(formatLine);
-
-  // sequence matters
-  const changelogSections = [
-    formatSection(
-      "### Design",
-      changelogLines((entry) => entry.endringstype === "design"),
-    ),
-    formatSection(
-      "### Endringer i dokumentasjonen",
-      changelogLines(
-        (entry) =>
-          entry._type === "gp_endringslogg_artikkel" ||
-          entry.endringstype === "dokumentasjon",
-      ),
-    ),
-    formatSection(
-      "### Kode",
-      changelogLines((entry) => entry.endringstype === "kode"),
-    ),
-  ].filter((section): section is string => section !== null);
+  const changelogSections = CHANGELOG_SECTIONS.map(
+    ({ title, matches, asVersionRange }) => {
+      const entries = changelog.filter(matches);
+      return formatSection(
+        `### ${title}`,
+        asVersionRange
+          ? formatCodeLines(entries, previousCodeVersion)
+          : entries.map(formatLine),
+      );
+    },
+  ).filter((section): section is string => section !== null);
 
   const sections = [
     ...articleSections,
