@@ -117,4 +117,44 @@ describe("useRangeDatepicker", () => {
       to: new Date(2024, 4, 5),
     });
   });
+
+  test("preserves a rejected end date while the start year is typed incrementally", () => {
+    const onRangeChange = vi.fn<(range?: DateRange) => void>();
+    const onValidate = vi.fn<(validation: RangeValidationT) => void>();
+
+    render(
+      <RangeDatepickerHookHarness
+        onRangeChange={onRangeChange}
+        onValidate={onValidate}
+      />,
+    );
+
+    const from = screen.getByLabelText("from");
+    const to = screen.getByLabelText("to");
+    fireEvent.change(from, { target: { value: "10.05.2024" } });
+    fireEvent.change(to, { target: { value: "05.05.2024" } });
+
+    fireEvent.change(from, { target: { value: "08.05.20" } });
+    expect(onRangeChange).toHaveBeenLastCalledWith({
+      from: new Date(2020, 4, 8),
+      to: new Date(2024, 4, 5),
+    });
+
+    fireEvent.change(from, { target: { value: "08.05.202" } });
+    fireEvent.change(from, { target: { value: "08.05.2024" } });
+
+    expect(to).toHaveValue("05.05.2024");
+    expect(onRangeChange).toHaveBeenLastCalledWith({
+      from: new Date(2024, 4, 8),
+      to: undefined,
+    });
+    expect(onValidate).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        to: expect.objectContaining({
+          isValidDate: false,
+          isBeforeFrom: true,
+        }),
+      }),
+    );
+  });
 });

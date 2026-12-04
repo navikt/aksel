@@ -257,6 +257,7 @@ export const useRangeDatepicker = (
       : "",
   );
   const toCandidateRef = useRef<Date | undefined>(defaultSelected?.to);
+  const toPromotedRef = useRef(false);
 
   const [validation, setValidation] = useState<RangeValidationT>(
     initialValidation(selectedRange, opt),
@@ -300,6 +301,7 @@ export const useRangeDatepicker = (
         : "",
     );
     toCandidateRef.current = defaultSelected?.to;
+    toPromotedRef.current = false;
     setDefaultSelected(_defaultSelected);
   };
 
@@ -316,6 +318,7 @@ export const useRangeDatepicker = (
         : "",
     );
     toCandidateRef.current = range?.to;
+    toPromotedRef.current = false;
     setValidation(initialValidation(range, opt));
   };
 
@@ -382,6 +385,7 @@ export const useRangeDatepicker = (
     }
 
     toCandidateRef.current = range?.to;
+    toPromotedRef.current = false;
     setFromInputValue(
       range?.from
         ? formatDateForInput(range.from, locale, "date", inputFormat)
@@ -466,8 +470,11 @@ export const useRangeDatepicker = (
 
     if (
       selectedRange?.to &&
+      !toPromotedRef.current &&
       differenceInCalendarDays(day, selectedRange?.to) > 0
     ) {
+      toCandidateRef.current = day;
+      toPromotedRef.current = false;
       updateRange({ to: day, from: day });
       setToInputValue(formatDateForInput(day, locale, "date", inputFormat));
       setMonth(day);
@@ -478,6 +485,9 @@ export const useRangeDatepicker = (
     const toDateCandidate = selectedRange?.to ?? toCandidateRef.current;
     if (toDateCandidate) {
       const toValidationResult = toValidation(toDateCandidate, day, opt);
+      toPromotedRef.current =
+        toValidationResult.isValidDate &&
+        (!selectedRange?.to || toPromotedRef.current);
       if (toValidationResult.isValidDate) {
         updateRange({ from: day, to: toDateCandidate });
         setMonth(day);
@@ -502,6 +512,7 @@ export const useRangeDatepicker = (
   ) => {
     setToInputValue(val);
     toCandidateRef.current = isValidDate(day) ? day : undefined;
+    toPromotedRef.current = false;
     if (!validateDay(day)) {
       updateRange({ from: selectedRange?.from, to: undefined });
       updateValidation(validation.from, {
