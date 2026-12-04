@@ -1,5 +1,20 @@
 # @navikt/ds-react
 
+## 8.24.1
+
+### Patch Changes
+
+- DatePicker: Show six weeks by default to keep the calendar height stable when changing months. Dates from adjacent months are now visible and can be selected. With `onWeekNumberClick`, weeks that only contain dates from adjacent months can now also be selected. ([#5621](https://github.com/navikt/aksel/pull/5621))
+  Set `fixedWeeks={false}` to retain the previous behaviour: a variable number of weeks and hidden dates from adjacent months.
+
+- ComboboxSingle: Fixed clicking the trigger or label closing and immediately re-opening the popup inside Shadow DOM. ([#5622](https://github.com/navikt/aksel/pull/5622))
+
+- Dialog: Removed unused `"small" | "medium" | "large"` presets from `Dialog.Popup` `height` prop type. ([#5625](https://github.com/navikt/aksel/pull/5625))
+
+- Updated dependencies []:
+  - @navikt/ds-tokens@8.24.1
+  - @navikt/aksel-icons@8.24.1
+
 ## 8.24.0
 
 ### Minor Changes
