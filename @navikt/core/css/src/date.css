@@ -134,7 +134,7 @@
   }
 
   .rdp-day_outside:not(.rdp-day_selected, .rdp-day_disabled) .rdp-day__inner {
-    color: var(--ax-text-subtle);
+    color: var(--ax-text-neutral-subtle);
   }
 
   .aksel-date__modal & {
