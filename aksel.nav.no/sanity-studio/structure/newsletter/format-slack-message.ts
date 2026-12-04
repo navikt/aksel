@@ -29,18 +29,22 @@ const shorten = (text: string) => {
   );
 };
 
-const formatItem = (entry: NewsletterArticleT, label?: string) => {
+const formatItem = (entry: NewsletterArticleT) => {
   const title = entry.heading?.trim() || "";
   const url = resolveUrl(entry, "https://aksel.nav.no");
-  const link = url ? `**[${title}](${url})**` : `**${title}**`;
-  const titleLine = label ? `${label} ${link}` : link;
+  const titleLine = url ? `**[${title}](${url})**` : `**${title}**`;
 
   const summary = entry.summary?.trim();
   return summary ? `${titleLine}\n${shorten(summary)}` : titleLine;
 };
 
-const formatItems = (entries: NewsletterArticleT[], label?: string) =>
-  entries.map((entry) => formatItem(entry, label)).join("\n\n");
+const formatItems = (entries: NewsletterArticleT[]) =>
+  entries.map(formatItem).join("\n\n");
+
+const formatChanges = (changes: NewsletterChangelogT[]) =>
+  changes.length === 1
+    ? `✏️ Oppdatert: ${formatItem(changes[0])}`
+    : `**✏️ Oppdatert**\n\n${formatItems(changes)}`;
 
 // headings are formed like "Versjon 8.22.0"
 const toVersion = (heading: string | null | undefined) =>
@@ -91,7 +95,7 @@ export const formatSlackMessage = (
       return [
         `## ${title}`,
         ...(newArticles.length > 0 ? [formatItems(newArticles)] : []),
-        ...(changes.length > 0 ? [formatItems(changes, "✏️ Endret:")] : []),
+        ...(changes.length > 0 ? [formatChanges(changes)] : []),
       ].join("\n\n");
     },
   ).filter((section): section is string => section !== null);
@@ -113,7 +117,9 @@ export const formatSlackMessage = (
     return `${header}\n\nIngen nye publiseringer denne perioden.`;
   }
 
-  return [header, ...sections].join("\n\n");
+  return [header, ...sections.map((section) => `---\n\n${section}`)].join(
+    "\n\n",
+  );
 };
 
 /**
@@ -136,6 +142,7 @@ export const toSlackHtml = (text: string) =>
     .replaceAll('"', "&quot;")
     .replace(MARKDOWN_LINK, '<a href="$2">$1</a>')
     .replace(/^#{1,6} (.+)$/gm, "<b>$1</b>")
+    .replace(/^---$/gm, "──────────")
     .replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>")
     .replace(/^- /gm, "• ")
     .replaceAll("\n", "<br>");

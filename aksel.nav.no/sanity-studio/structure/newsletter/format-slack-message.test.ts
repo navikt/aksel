@@ -4,7 +4,7 @@ import { formatSlackMessage, toSlackHtml } from "./format-slack-message";
 const period = { from: new Date(2026, 10, 16), to: new Date(2026, 10, 20) };
 
 describe("formatSlackMessage", () => {
-  test("groups new articles and changed content by area, with code releases as one line at the end", () => {
+  test("groups new articles and changes by area, with code releases as one line at the end", () => {
     const message = formatSlackMessage(
       {
         articles: [
@@ -49,6 +49,13 @@ describe("formatSlackMessage", () => {
             slug: { current: "skjema" },
             date: "2026-11-19T10:00:00Z",
           },
+          {
+            _id: "7",
+            _type: "gp_endringslogg_artikkel",
+            heading: "Oppdatert lenkeveiledning",
+            slug: { current: "lenker" },
+            date: "2026-11-20T10:00:00Z",
+          },
         ],
         previousCodeVersion: "Versjon 8.0.0",
       },
@@ -58,11 +65,16 @@ describe("formatSlackMessage", () => {
     expect(message).toBe(
       [
         "# 📰 Nytt fra Aksel\n📅 16. november 2026–20. november 2026",
+        "---",
         "## 💡 God praksis",
-        "✏️ Endret: **[Oppdatert skjemaveiledning](https://aksel.nav.no/god-praksis/endring/skjema)**",
+        "**✏️ Oppdatert**",
+        "**[Oppdatert skjemaveiledning](https://aksel.nav.no/god-praksis/endring/skjema)**",
+        "**[Oppdatert lenkeveiledning](https://aksel.nav.no/god-praksis/endring/lenker)**",
+        "---",
         "## 🧩 Designsystemet",
         "**[Dialog](https://aksel.nav.no/komponenter/core/dialog)**\nDialog er et vindu som legger seg over siden.",
-        "✏️ Endret: **[HelpText](https://aksel.nav.no/grunnleggende/endringslogg/helptext)**",
+        "✏️ Oppdatert: **[HelpText](https://aksel.nav.no/grunnleggende/endringslogg/helptext)**",
+        "---",
         "## 📝 Endringslogg fra designsystemet – kode",
         "[Oppdatert fra versjon 8.0.0 til 8.1.0](https://aksel.nav.no/grunnleggende/endringslogg?semver=true&fritekst=%3E%3D8.0.1+%3C%3D8.1.0)",
       ].join("\n\n"),
@@ -107,10 +119,10 @@ describe("toSlackHtml", () => {
   test("converts headings, bold text, lists, links and line breaks, and escapes HTML", () => {
     expect(
       toSlackHtml(
-        "## Komponenter\n- [Dialog <ny>](https://aksel.nav.no/a?b=1&c=2) er **ny**",
+        "---\n## Komponenter\n- [Dialog <ny>](https://aksel.nav.no/a?b=1&c=2) er **ny**",
       ),
     ).toBe(
-      '<b>Komponenter</b><br>• <a href="https://aksel.nav.no/a?b=1&amp;c=2">Dialog &lt;ny&gt;</a> er <b>ny</b>',
+      '──────────<br><b>Komponenter</b><br>• <a href="https://aksel.nav.no/a?b=1&amp;c=2">Dialog &lt;ny&gt;</a> er <b>ny</b>',
     );
   });
 });
