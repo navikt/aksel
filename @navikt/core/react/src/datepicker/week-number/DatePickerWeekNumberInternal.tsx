@@ -26,7 +26,7 @@ const DatePickerWeekNumber = ({
     if (
       days.filter((day) => {
         const mods = getModifiers(day);
-        return !(mods.hidden || mods.outside || mods.disabled);
+        return !(mods.hidden || mods.disabled);
       }).length === 0
     ) {
       return true;

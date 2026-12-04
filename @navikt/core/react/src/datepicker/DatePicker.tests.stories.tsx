@@ -164,6 +164,96 @@ export const ControlledMonthPreservesFocus: Story = {
   },
 };
 
+/**
+ * Validate that six weeks are shown by default,
+ * and only the weeks of the month, without adjacent dates, when fixedWeeks is false
+ */
+export const FixedWeeks: Story = {
+  tags: ["!skip-test"],
+  render: () => (
+    <HStack gap="space-16">
+      <DatePicker.Standalone defaultMonth={new Date("01 Feb 2021")} />
+      <DatePicker.Standalone
+        fixedWeeks={false}
+        defaultMonth={new Date("01 Mar 2021")}
+      />
+      <DatePicker.Standalone
+        defaultMonth={new Date(2022, 1, 1)}
+        fromDate={new Date(2022, 1, 1)}
+        toDate={new Date(2022, 1, 28)}
+      />
+    </HStack>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const [fixedGrid, variableGrid, boundedGrid] = canvas.getAllByRole("grid");
+
+    expect(within(fixedGrid).getAllByRole("row")).toHaveLength(6);
+    expect(fixedGrid.querySelectorAll("button")).toHaveLength(42);
+    expect(within(fixedGrid).getAllByRole("button")).toHaveLength(42);
+
+    await userEvent.click(
+      within(fixedGrid).getByRole("button", {
+        name: "mandag 1. mars 2021",
+        pressed: false,
+      }),
+    );
+    expect(
+      within(fixedGrid).getByRole("button", {
+        name: "mandag 1. mars 2021",
+        pressed: true,
+      }),
+    ).toBeVisible();
+    expect(canvas.getByText("februar 2021")).toBeVisible();
+
+    expect(within(variableGrid).getAllByRole("row")).toHaveLength(5);
+    expect(variableGrid.querySelectorAll("button")).toHaveLength(31);
+
+    expect(within(boundedGrid).getAllByRole("row")).toHaveLength(6);
+    expect(boundedGrid.querySelectorAll("button")).toHaveLength(28);
+    const adjacentCells = boundedGrid.querySelectorAll(
+      'td[data-outside="true"]',
+    );
+    expect(adjacentCells).toHaveLength(14);
+    for (const cell of adjacentCells) {
+      expect(cell).toBeEmptyDOMElement();
+    }
+  },
+};
+
+/**
+ * Validate that a week with only adjacent-month dates can be selected
+ */
+export const WeekNumberAdjacentWeek: Story = {
+  tags: ["!skip-test"],
+  render: () => {
+    const [days, setDays] = React.useState<Date[]>([]);
+
+    return (
+      <DatePicker.Standalone
+        showWeekNumber
+        mode="multiple"
+        defaultMonth={new Date("01 Feb 2021")}
+        selected={days}
+        onSelect={(dates) => setDays(dates ?? [])}
+        onWeekNumberClick={(_, dates) => setDays(dates)}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Velg uke 9" }));
+    for (let day = 1; day <= 7; day++) {
+      expect(
+        canvas.getByRole("button", {
+          name: format(new Date(2021, 2, day), "PPPP", { locale: nb }),
+        }),
+      ).toHaveAttribute("aria-pressed", "true");
+    }
+  },
+};
+
 export const Required: Story = {
   render: () => {
     const { datepickerProps } = useDatepicker({
@@ -274,7 +364,7 @@ export const DomStructure: Story = {
 
     /**
      * Since default selected date is 3 Jan 2025:
-     * - node 0 and 1 is "invisible"
+     * - node 0 and 1 is from December, with full date labels
      * - node 2 and 3 is unselected
      * - node 4 is selected
      * - node 5 and 6 is unselected
@@ -298,7 +388,10 @@ export const DomStructure: Story = {
           expect(typedButton.ariaLabel).toBeTruthy();
 
           if (index <= 1) {
-            expect(typedButton.ariaHidden).toBe("true");
+            expect(typedButton).not.toHaveAttribute("aria-hidden");
+            expect(typedButton.ariaLabel).toBe(
+              `${index === 0 ? "mandag 30" : "tirsdag 31"}. desember 2024`,
+            );
           }
 
           if (index !== 4) {
