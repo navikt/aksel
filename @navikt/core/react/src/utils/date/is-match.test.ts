@@ -35,6 +35,22 @@ describe("Returns if date is disabled", () => {
       isMatch(new Date("Aug 1 2018"), [{ before: new Date("Aug 2 2018") }]),
     ).toBeTruthy();
   });
+  test("Interval with before > after only matches months between bounds", () => {
+    const interval = [
+      { after: new Date("Jan 1 2024"), before: new Date("Jun 1 2024") },
+    ];
+    expect(isMatch(new Date("Mar 1 2024"), interval)).toBe(true);
+    expect(isMatch(new Date("Dec 1 2024"), interval)).toBe(false);
+    expect(isMatch(new Date("Dec 1 2023"), interval)).toBe(false);
+  });
+  test("Interval with before < after matches months outside bounds", () => {
+    const interval = [
+      { after: new Date("Jun 1 2024"), before: new Date("Jan 1 2024") },
+    ];
+    expect(isMatch(new Date("Mar 1 2024"), interval)).toBe(false);
+    expect(isMatch(new Date("Dec 1 2024"), interval)).toBe(true);
+    expect(isMatch(new Date("Dec 1 2023"), interval)).toBe(true);
+  });
   test("Date should be disabled type Before (false)", () => {
     expect(
       isMatch(new Date("Jul 1 2018"), [{ before: new Date("Aug 2 2018") }]),

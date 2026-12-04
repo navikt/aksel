@@ -185,6 +185,49 @@ describe("useRangeDatepicker", () => {
     );
   });
 
+  test("keeps rejected to date when retyping from passes through a two-digit year", () => {
+    const onRangeChange = vi.fn<(val?: DateRange) => void>();
+    const onValidate = vi.fn<(val: RangeValidationT) => void>();
+
+    render(
+      <RangeDatepickerHookHarness
+        onRangeChange={onRangeChange}
+        onValidate={onValidate}
+      />,
+    );
+
+    const fromInput = screen.getByLabelText("from");
+    const toInput = screen.getByLabelText("to");
+
+    fireEvent.change(fromInput, { target: { value: "10.05.2024" } });
+    fireEvent.change(toInput, { target: { value: "05.05.2024" } });
+
+    // "08.05.20" parses as 2020, so the rejected `to` becomes a valid range for a moment
+    fireEvent.change(fromInput, { target: { value: "08.05.20" } });
+    expect(onRangeChange).toHaveBeenLastCalledWith({
+      from: new Date(2020, 4, 8),
+      to: new Date(2024, 4, 5),
+    });
+
+    fireEvent.change(fromInput, { target: { value: "08.05.202" } });
+    fireEvent.change(fromInput, { target: { value: "08.05.2024" } });
+
+    expect(toInput).toHaveValue("05.05.2024");
+    expect(onRangeChange).toHaveBeenLastCalledWith({
+      from: new Date(2024, 4, 8),
+      to: undefined,
+    });
+    expect(onValidate).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        from: expect.objectContaining({ isValidDate: true }),
+        to: expect.objectContaining({
+          isValidDate: false,
+          isBeforeFrom: true,
+        }),
+      }),
+    );
+  });
+
   test("seeds accurate initial validation from defaultSelected, setSelected, and reset", () => {
     const onValidate = vi.fn<(val: RangeValidationT) => void>();
     let hookApi: {

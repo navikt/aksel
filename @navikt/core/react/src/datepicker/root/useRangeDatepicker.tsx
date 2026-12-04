@@ -190,6 +190,8 @@ export const useRangeDatepicker = (
       : "",
   );
   const toCandidateRef = useRef<Date | undefined>(defaultSelected?.to);
+  // True when `to` was committed from a rejected candidate by a `from` edit, not confirmed by the user
+  const toPromotedRef = useRef(false);
 
   const [validation, setValidation] = useState<RangeValidationT>(
     initialValidation(selectedRange, opt),
@@ -233,6 +235,7 @@ export const useRangeDatepicker = (
         : "",
     );
     toCandidateRef.current = defaultSelected?.to;
+    toPromotedRef.current = false;
     setDefaultSelected(_defaultSelected);
   };
 
@@ -249,6 +252,7 @@ export const useRangeDatepicker = (
         : "",
     );
     toCandidateRef.current = range?.to;
+    toPromotedRef.current = false;
     setValidation(initialValidation(range, opt));
   };
 
@@ -307,6 +311,7 @@ export const useRangeDatepicker = (
     }
 
     toCandidateRef.current = range?.to;
+    toPromotedRef.current = false;
 
     setFromInputValue(
       range?.from
@@ -364,11 +369,15 @@ export const useRangeDatepicker = (
       return;
     }
 
+    // A promoted `to` is revalidated below instead of being overwritten, so
+    // intermediate input (e.g. two-digit year "08.05.20") can't discard it
     if (
       selectedRange?.to &&
+      !toPromotedRef.current &&
       differenceInCalendarDays(day, selectedRange?.to) > 0
     ) {
       toCandidateRef.current = day;
+      toPromotedRef.current = false;
       updateRange({ to: day, from: day });
       setToInputValue(formatDateForInput(day, locale, "date", inputFormat));
       setMonth(day);
@@ -383,6 +392,9 @@ export const useRangeDatepicker = (
         day,
         validationOpt,
       );
+      toPromotedRef.current =
+        toValidationResult.isValidDate &&
+        (!selectedRange?.to || toPromotedRef.current);
       updateRange({
         from: day,
         to: toValidationResult.isValidDate ? toDateCandidate : undefined,
@@ -400,6 +412,7 @@ export const useRangeDatepicker = (
   const toChange = (val: string = "", day: Date) => {
     setToInputValue(val);
     toCandidateRef.current = isValidDate(day) ? day : undefined;
+    toPromotedRef.current = false;
 
     const validationOpt = {
       fromDate,
