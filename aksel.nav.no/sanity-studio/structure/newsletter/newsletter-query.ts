@@ -17,7 +17,7 @@ export const NEWSLETTER_ENTRIES_QUERY = `{
   },
   "changelog": *[
     _type in ["ds_endringslogg_artikkel", "gp_endringslogg_artikkel"] && endringsdato >= $from && endringsdato <= $to
-    && (endringstype == "kode" || !references(*[_type in $articleTypes && publishedAt >= $from && publishedAt <= $to]._id))
+    && (endringstype == "kode" || !defined(artikler[_ref in *[_type in $articleTypes && publishedAt >= $from && publishedAt <= $to]._id][0]))
   ] | order(endringsdato asc) {
     _id, _type, heading, slug, endringstype, "date": endringsdato,
     endringstype != "kode" => { "summary": pt::text(content[_type == "block"][0]) }
