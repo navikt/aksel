@@ -419,12 +419,21 @@ export const useRangeDatepicker = (
           undefined,
           opt,
         );
+        const selectCandidateWithoutFrom =
+          !val && toValidationResult.isValidDate;
+        if (selectCandidateWithoutFrom) {
+          toPromotedRef.current = true;
+        } else if (!selectedRange?.to) {
+          toPromotedRef.current = false;
+        }
         updateRange({
           from: undefined,
           to:
             selectedRange?.to && toValidationResult.isValidDate
               ? selectedRange.to
-              : undefined,
+              : selectCandidateWithoutFrom
+                ? toDateCandidate
+                : undefined,
         });
         updateValidation(
           {

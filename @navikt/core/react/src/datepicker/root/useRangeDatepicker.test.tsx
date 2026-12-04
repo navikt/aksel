@@ -89,7 +89,7 @@ describe("useRangeDatepicker", () => {
 
     expect(onRangeChange).toHaveBeenLastCalledWith({
       from: undefined,
-      to: undefined,
+      to: new Date(2024, 4, 5),
     });
     expect(to).toHaveValue("05.05.2024");
     expect(onValidate).toHaveBeenLastCalledWith(
