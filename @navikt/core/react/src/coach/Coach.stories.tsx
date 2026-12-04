@@ -59,9 +59,8 @@ export const CoachAnchor: StoryFn<typeof Coach> = () => {
           },
         ]}
       >
-        <Coach.Beacon>
-          <Button ref={createRef}>Create</Button>
-        </Coach.Beacon>
+        <Button ref={createRef}>Create</Button>
+        <Coach.Beacon anchorRef={createRef} />
       </Coach>
     </HStack>
   );
@@ -91,14 +90,14 @@ export const MissingAnchor: StoryFn<typeof Coach> = () => {
         },
       ]}
     >
-      <Coach.Beacon>
-        <Button ref={anchorRef}>Create</Button>
-      </Coach.Beacon>
+      <Button ref={anchorRef}>Create</Button>
+      <Coach.Beacon anchorRef={anchorRef} />
     </Coach>
   );
 };
 
 export const CoachDialog: StoryFn<typeof Coach> = () => {
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const [finished, setFinished] = useState(false);
 
   return (
@@ -120,9 +119,8 @@ export const CoachDialog: StoryFn<typeof Coach> = () => {
           },
         ]}
       >
-        <Coach.Beacon>
-          <Button>Next step</Button>
-        </Coach.Beacon>
+        <Button ref={buttonRef}>Next step</Button>
+        <Coach.Beacon anchorRef={buttonRef} />
       </Coach>
       <BodyShort>
         {finished ? "Tour completed" : "Tour not completed"}
@@ -190,9 +188,8 @@ export const CoachMixed: StoryFn<typeof Coach> = () => {
           },
         ]}
       >
-        <Coach.Beacon>
-          <Button ref={dashboardRef}>Dashboard</Button>
-        </Coach.Beacon>
+        <Button ref={dashboardRef}>Dashboard</Button>
+        <Coach.Beacon anchorRef={dashboardRef} />
       </Coach>
       <HStack justify="end" width="100%">
         <Button ref={settingsRef}>Settings</Button>
@@ -232,9 +229,8 @@ export const SizeAndWidth: StoryObj<typeof Coach> = {
           },
         ]}
       >
-        <Coach.Beacon>
-          <Button ref={buttonRef}>Button</Button>
-        </Coach.Beacon>
+        <Button ref={buttonRef}>Button</Button>
+        <Coach.Beacon anchorRef={buttonRef} />
       </Coach>
     );
   },
@@ -255,6 +251,8 @@ export const SizeAndWidth: StoryObj<typeof Coach> = {
 };
 
 export const RenderStep: StoryFn<typeof Coach> = () => {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
   return (
     <Coach
       renderStep={(step, context) => {
@@ -299,9 +297,8 @@ export const RenderStep: StoryFn<typeof Coach> = () => {
         },
       ]}
     >
-      <Coach.Beacon>
-        <Button>Feature</Button>
-      </Coach.Beacon>
+      <Button ref={buttonRef}>Feature</Button>
+      <Coach.Beacon anchorRef={buttonRef} />
     </Coach>
   );
 };
@@ -309,6 +306,12 @@ export const RenderStep: StoryFn<typeof Coach> = () => {
 export const Beacon: StoryObj<typeof CoachBeacon> = {
   render: (props) => {
     const [selected, setSelected] = useState(["Nittedal", "Arendal"]);
+    const toggleGroupRef = useRef<HTMLDivElement>(null);
+    const buttonRef = useRef<HTMLButtonElement>(null);
+    const chipsRef = useRef<HTMLUListElement>(null);
+    const guidePanelRef = useRef<HTMLDivElement>(null);
+    const expansionCardRef = useRef<HTMLDivElement>(null);
+    const infoCardRef = useRef<HTMLDivElement>(null);
     const options = [
       "Lillehammer",
       "Nittedal",
@@ -318,96 +321,103 @@ export const Beacon: StoryObj<typeof CoachBeacon> = {
       "Gjøvik",
     ];
 
+    const beaconProps = { offset: props.offset };
+
     return (
-      <VStack padding="space-40" gap="space-64">
+      <VStack padding="space-40" gap="space-64" align="start">
         <Coach type="dialog" title="Explore the page">
-          <Coach.Beacon offset={props.offset}>
-            <ToggleGroup defaultValue="lest" onChange={console.info}>
-              <ToggleGroup.Item
-                value="ulest"
-                icon={<EnvelopeClosedIcon aria-hidden />}
-                label="Ulest"
-              />
-              <ToggleGroup.Item
-                value="lest"
-                icon={<EnvelopeOpenIcon aria-hidden />}
-                label="Lest"
-              />
-              <ToggleGroup.Item
-                value="sendt"
-                icon={<PaperplaneIcon aria-hidden />}
-                label="Sendt"
-              />
-            </ToggleGroup>
-          </Coach.Beacon>
-          <Coach.Beacon offset={props.offset}>
-            <Button onClick={() => console.log("Button clicked")}>
-              Click me
-            </Button>
-          </Coach.Beacon>
-          <Coach.Beacon offset={props.offset}>
-            <Chips>
-              {options.map((option) => (
-                <Chips.Toggle
-                  key={option}
-                  selected={selected.includes(option)}
-                  onClick={() =>
-                    setSelected(
-                      selected.includes(option)
-                        ? selected.filter((x) => x !== option)
-                        : [...selected, option],
-                    )
-                  }
-                >
-                  {option}
-                </Chips.Toggle>
-              ))}
-            </Chips>
-          </Coach.Beacon>
-          <Coach.Beacon offset={props.offset}>
-            <GuidePanel>
-              Saksbehandlingstiden varierer fra kommune til kommune. Hvis det
-              går mer enn X måneder siden du søkte, skal du få brev om at
-              saksbehandlingstiden er forlenget.
-            </GuidePanel>
-          </Coach.Beacon>
-          <Coach.Beacon
-            onClick={() => console.log("Coach dot clicked")}
-            offset={props.offset}
+          <ToggleGroup
+            ref={toggleGroupRef}
+            defaultValue="lest"
+            onChange={console.info}
           >
-            <ExpansionCard aria-label="Demo med bare tittel">
-              <ExpansionCard.Header>
-                <ExpansionCard.Title>
-                  Utbetaling av sykepenger
-                </ExpansionCard.Title>
-              </ExpansionCard.Header>
-              <ExpansionCard.Content>
-                <p>Her er innholdet i ekspansjonskortet.</p>
-              </ExpansionCard.Content>
-            </ExpansionCard>
-          </Coach.Beacon>
-          <Coach.Beacon offset={props.offset}>
-            <InfoCard data-color="info">
-              <InfoCard.Header>
-                <InfoCard.Title>Fremhevet informasjon</InfoCard.Title>
-              </InfoCard.Header>
-              <InfoCard.Content>
-                InfoCard brukes for å fremheve informasjon på en side, uten at
-                det er like kritisk som en alert.
-              </InfoCard.Content>
-            </InfoCard>
-          </Coach.Beacon>
-          <Coach.Beacon data-color="success" />
+            <ToggleGroup.Item
+              value="ulest"
+              icon={<EnvelopeClosedIcon aria-hidden />}
+              label="Ulest"
+            />
+            <ToggleGroup.Item
+              value="lest"
+              icon={<EnvelopeOpenIcon aria-hidden />}
+              label="Lest"
+            />
+            <ToggleGroup.Item
+              value="sendt"
+              icon={<PaperplaneIcon aria-hidden />}
+              label="Sendt"
+            />
+          </ToggleGroup>
+          <Coach.Beacon anchorRef={toggleGroupRef} {...beaconProps} />
+          <Button ref={buttonRef} onClick={() => console.log("Button clicked")}>
+            Click me
+          </Button>
+          <Coach.Beacon anchorRef={buttonRef} {...beaconProps} />
+          <Chips ref={chipsRef}>
+            {options.map((option) => (
+              <Chips.Toggle
+                key={option}
+                selected={selected.includes(option)}
+                onClick={() =>
+                  setSelected(
+                    selected.includes(option)
+                      ? selected.filter((x) => x !== option)
+                      : [...selected, option],
+                  )
+                }
+              >
+                {option}
+              </Chips.Toggle>
+            ))}
+          </Chips>
+          <Coach.Beacon anchorRef={chipsRef} {...beaconProps} />
+          <GuidePanel ref={guidePanelRef}>
+            Saksbehandlingstiden varierer fra kommune til kommune. Hvis det går
+            mer enn X måneder siden du søkte, skal du få brev om at
+            saksbehandlingstiden er forlenget.
+          </GuidePanel>
+          <Coach.Beacon anchorRef={guidePanelRef} {...beaconProps} />
+          <ExpansionCard
+            ref={expansionCardRef}
+            aria-label="Demo med bare tittel"
+          >
+            <ExpansionCard.Header>
+              <ExpansionCard.Title>
+                Utbetaling av sykepenger
+              </ExpansionCard.Title>
+            </ExpansionCard.Header>
+            <ExpansionCard.Content>
+              <p>Her er innholdet i ekspansjonskortet.</p>
+            </ExpansionCard.Content>
+          </ExpansionCard>
+          <Coach.Beacon
+            anchorRef={expansionCardRef}
+            onClick={() => console.log("Coach dot clicked")}
+            {...beaconProps}
+          />
+          <InfoCard ref={infoCardRef} data-color="info">
+            <InfoCard.Header>
+              <InfoCard.Title>Fremhevet informasjon</InfoCard.Title>
+            </InfoCard.Header>
+            <InfoCard.Content>
+              InfoCard brukes for å fremheve informasjon på en side, uten at det
+              er like kritisk som en alert.
+            </InfoCard.Content>
+          </InfoCard>
+          <Coach.Beacon anchorRef={infoCardRef} {...beaconProps} />
         </Coach>
       </VStack>
     );
   },
   args: {
-    offset: "space-16",
+    offset: 0,
+  },
+  argTypes: {
+    offset: { control: { type: "number" } },
   },
 };
 
 export const Translations: StoryFn<typeof Coach> = () => {
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const translations = {
     Coach: {
       currentStep: "{current}/{total}",
@@ -434,9 +444,8 @@ export const Translations: StoryFn<typeof Coach> = () => {
           },
         ]}
       >
-        <Coach.Beacon>
-          <Button>Feature</Button>
-        </Coach.Beacon>
+        <Button ref={buttonRef}>Feature</Button>
+        <Coach.Beacon anchorRef={buttonRef} />
       </Coach>
     </Provider>
   );
@@ -455,9 +464,8 @@ export const SingleStepAnchor: StoryFn<typeof Coach> = () => {
       title="Enkeltsteg"
       description="Dette er en enkeltstående coachmark uten steps-prop."
     >
-      <Coach.Beacon>
-        <Button ref={buttonRef}>Feature</Button>
-      </Coach.Beacon>
+      <Button ref={buttonRef}>Feature</Button>
+      <Coach.Beacon anchorRef={buttonRef} />
     </Coach>
   );
 };
@@ -486,9 +494,8 @@ export const SingleStepRenderStep: StoryFn<typeof Coach> = () => {
         </Coach.Step>
       )}
     >
-      <Coach.Beacon>
-        <Button ref={buttonRef}>Feature</Button>
-      </Coach.Beacon>
+      <Button ref={buttonRef}>Feature</Button>
+      <Coach.Beacon anchorRef={buttonRef} />
     </Coach>
   );
 };
@@ -544,17 +551,18 @@ export const KeyboardNavigation: StoryFn<typeof Coach> = () => {
         },
       ]}
     >
-      <Coach.Beacon>
-        <Button ref={dashboardRef}>Dashboard</Button>
-      </Coach.Beacon>
+      <Button ref={dashboardRef}>Dashboard</Button>
+      <Coach.Beacon anchorRef={dashboardRef} />
     </Coach>
   );
 };
 
 export const DisabledBeacon: StoryObj<typeof CoachBeacon> = {
   render: (props) => {
+    const buttonRef = useRef<HTMLButtonElement>(null);
+
     return (
-      <VStack padding="space-40" gap="space-64">
+      <VStack padding="space-40" gap="space-64" align="start">
         <Coach
           steps={[
             {
@@ -575,37 +583,10 @@ export const DisabledBeacon: StoryObj<typeof CoachBeacon> = {
             },
           ]}
         >
-          <Coach.Beacon disabled={props.disabled}>
-            <Button onClick={() => console.log("Button clicked")}>
-              Click me (beacon)
-            </Button>
-          </Coach.Beacon>
-        </Coach>
-        <Coach
-          steps={[
-            {
-              id: "step-1",
-              type: "dialog",
-              size: "small",
-              width: "small",
-              title: "Step 1",
-              description: "This is the first step",
-            },
-            {
-              id: "step-2",
-              type: "dialog",
-              size: "small",
-              width: "small",
-              title: "Step 2",
-              description: "This is the second step",
-            },
-          ]}
-        >
-          <Coach.Trigger disabled={props.disabled}>
-            <Button onClick={() => console.log("Button clicked")}>
-              Click me (trigger)
-            </Button>
-          </Coach.Trigger>
+          <Button ref={buttonRef} onClick={() => console.log("Button clicked")}>
+            Click me (beacon)
+          </Button>
+          <Coach.Beacon anchorRef={buttonRef} disabled={props.disabled} />
         </Coach>
       </VStack>
     );
@@ -616,21 +597,4 @@ export const DisabledBeacon: StoryObj<typeof CoachBeacon> = {
   argTypes: {
     disabled: { control: "boolean" },
   },
-};
-
-export const CoachTrigger: StoryFn<typeof Coach> = () => {
-  const buttonRef = useRef<HTMLButtonElement>(null);
-
-  return (
-    <Coach
-      type="anchor"
-      anchorRef={buttonRef}
-      title="Åpne coach med trigger"
-      description="Denne coachen åpnes med trigger."
-    >
-      <Coach.Trigger>
-        <Button ref={buttonRef}>Open Coach</Button>
-      </Coach.Trigger>
-    </Coach>
-  );
 };

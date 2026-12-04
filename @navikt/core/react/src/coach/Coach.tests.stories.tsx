@@ -909,35 +909,54 @@ export const SingleAnchorWithRenderStep: StoryObj<typeof Coach> = {
   },
 };
 
+async function expectBeaconOnTopEndCorner(
+  beacon: HTMLElement,
+  anchor: HTMLElement,
+) {
+  await waitFor(() => {
+    const anchorRect = anchor.getBoundingClientRect();
+    const beaconRect = beacon.getBoundingClientRect();
+    expect(
+      Math.abs(beaconRect.left + beaconRect.width / 2 - anchorRect.right),
+    ).toBeLessThan(1);
+    expect(
+      Math.abs(beaconRect.top + beaconRect.height / 2 - anchorRect.top),
+    ).toBeLessThan(1);
+  });
+}
+
 export const Beacon: StoryObj = {
   render: () => {
+    const anchorRef = useRef<HTMLButtonElement>(null);
+    const customRef = useRef<HTMLButtonElement>(null);
+    const labelRef = useRef<HTMLSpanElement>(null);
     return (
       <Coach
         type="dialog"
         title="Help"
         translations={{ ...translations, openCoach: "Show help" }}
       >
-        <Coach.Beacon>
-          <Button>Target action</Button>
-        </Coach.Beacon>
-        <Coach.Trigger>
-          <Button>Open help from text</Button>
-        </Coach.Trigger>
-        <Coach.Beacon aria-label="Custom help" />
-        <span id="beacon-label">Help for target action</span>
-        <Coach.Beacon aria-labelledby="beacon-label" />
+        <Button ref={anchorRef}>Target action</Button>
+        <Coach.Beacon anchorRef={anchorRef} />
+        <Button ref={customRef}>Other action</Button>
+        <Coach.Beacon anchorRef={customRef} aria-label="Custom help" />
+        <span id="beacon-label" ref={labelRef}>
+          Help for target action
+        </span>
+        <Coach.Beacon anchorRef={labelRef} aria-labelledby="beacon-label" />
       </Coach>
     );
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const beacon = canvas.getByRole("button", { name: "Show help" });
+    const target = canvas.getByRole("button", { name: "Target action" });
+    const beacon = await canvas.findByRole("button", { name: "Show help" });
     expect(beacon).toHaveAttribute("aria-haspopup", "dialog");
+    await expectBeaconOnTopEndCorner(beacon, target);
     expect(
-      canvas.getByRole("button", { name: "Open help from text" }),
+      await canvas.findByRole("button", { name: "Custom help" }),
     ).toBeVisible();
-    expect(canvas.getByRole("button", { name: "Custom help" })).toBeVisible();
-    const labelledBeacon = canvas.getByRole("button", {
+    const labelledBeacon = await canvas.findByRole("button", {
       name: "Help for target action",
     });
     expect(labelledBeacon).toHaveAttribute(
@@ -945,20 +964,21 @@ export const Beacon: StoryObj = {
       canvas.getByText("Help for target action").id,
     );
     expect(labelledBeacon).not.toHaveAttribute("aria-label");
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Target action" }),
-    );
+
+    await userEvent.click(target);
     expect(canvas.queryByRole("dialog")).toBeNull();
-    await userEvent.click(beacon);
-    const popup = await canvas.findByRole("dialog", { name: "Help" });
-    const closeButtons = within(popup).getAllByRole("button", {
-      name: "Close",
-    });
-    await userEvent.click(closeButtons[closeButtons.length - 1]);
-    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
-    beacon.focus();
+
+    // The beacon follows its anchor in tab order.
+    await userEvent.tab();
+    expect(beacon).toHaveFocus();
     await userEvent.keyboard("{Enter}");
     await canvas.findByRole("dialog", { name: "Help" });
+    expect(beacon).not.toBeVisible();
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(beacon).toHaveFocus());
+    expect(beacon).toBeVisible();
   },
 };
 
@@ -970,6 +990,7 @@ export const ControlledBeacon: Story = {
   },
   render: (args) => {
     const [open, setOpen] = useState(false);
+    const anchorRef = useRef<HTMLButtonElement>(null);
     return (
       <Coach
         {...args}
@@ -980,15 +1001,16 @@ export const ControlledBeacon: Story = {
         }}
         translations={translations}
       >
-        <Coach.Beacon aria-label="Start tour">
-          <Button>Target action</Button>
-        </Coach.Beacon>
+        <Button ref={anchorRef}>Target action</Button>
+        <Coach.Beacon anchorRef={anchorRef} aria-label="Start tour" />
       </Coach>
     );
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Start tour" }));
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Start tour" }),
+    );
     expect(args.onOpenChange).toHaveBeenCalledTimes(1);
     expect(args.onOpenChange).toHaveBeenLastCalledWith(true);
     await canvas.findByRole("dialog", { name: "Welcome" });
@@ -1012,13 +1034,15 @@ export const DefaultOpenResumesStep: Story = {
     resetOnClose: false,
     onOpenChange: fn(),
   },
-  render: (args) => (
-    <Coach {...args} translations={translations}>
-      <Coach.Trigger>
-        <Button>Resume tour</Button>
-      </Coach.Trigger>
-    </Coach>
-  ),
+  render: (args) => {
+    const anchorRef = useRef<HTMLButtonElement>(null);
+    return (
+      <Coach {...args} translations={translations}>
+        <Button ref={anchorRef}>Target action</Button>
+        <Coach.Beacon anchorRef={anchorRef} aria-label="Resume tour" />
+      </Coach>
+    );
+  },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const first = await canvas.findByRole("dialog", { name: "Welcome" });
@@ -1039,33 +1063,62 @@ export const DefaultOpenResumesStep: Story = {
 };
 
 export const DisabledBeacon: StoryObj = {
-  render: () => (
-    <Coach type="dialog" title="Help" translations={translations}>
-      <Coach.Beacon disabled aria-label="Show help">
-        <Button>Target action</Button>
-      </Coach.Beacon>
-      <Coach.Beacon disabled aria-label="Start tour" />
-      <Coach.Trigger>
-        <Button>Open help</Button>
-      </Coach.Trigger>
-    </Coach>
-  ),
+  render: () => {
+    const anchorRef = useRef<HTMLButtonElement>(null);
+    return (
+      <Coach type="dialog" title="Help" translations={translations}>
+        <Button ref={anchorRef}>Target action</Button>
+        <Coach.Beacon anchorRef={anchorRef} disabled aria-label="Show help" />
+      </Coach>
+    );
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    expect(canvas.queryByRole("button", { name: "Show help" })).toBeNull();
-    expect(canvas.queryByRole("button", { name: "Start tour" })).toBeNull();
-    expect(canvas.getByRole("button", { name: "Target action" })).toBeVisible();
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Target action" }),
-    );
+    const target = canvas.getByRole("button", { name: "Target action" });
+    expect(
+      await canvas.findByRole("button", { name: "Show help" }),
+    ).toBeDisabled();
+    await userEvent.click(target);
     expect(canvas.queryByRole("dialog")).toBeNull();
-    await userEvent.click(canvas.getByRole("button", { name: "Open help" }));
+  },
+};
+
+export const BeaconFocusFallback: StoryObj = {
+  render: () => {
+    const anchorRef = useRef<HTMLButtonElement>(null);
+    const [finished, setFinished] = useState(false);
+    return (
+      <Coach
+        type="dialog"
+        title="Help"
+        translations={translations}
+        onFinish={() => setFinished(true)}
+      >
+        <Button ref={anchorRef}>Target action</Button>
+        {!finished && (
+          <Coach.Beacon anchorRef={anchorRef} aria-label="Show help" />
+        )}
+      </Coach>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Show help" }),
+    );
     const popup = await canvas.findByRole("dialog", { name: "Help" });
     const closeButtons = within(popup).getAllByRole("button", {
       name: "Close",
     });
     await userEvent.click(closeButtons[closeButtons.length - 1]);
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+    expect(canvas.queryByRole("button", { name: "Show help" })).toBeNull();
+    // Focus falls back to the anchor when the beacon is removed on finish.
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("button", { name: "Target action" }),
+      ).toHaveFocus(),
+    );
   },
 };
 
@@ -1090,23 +1143,24 @@ export const BeaconWithCustomStep: StoryObj = {
           </Coach.Step>
         )}
       >
-        <Coach.Beacon aria-label="Show help">
-          <Button ref={anchorRef}>Target</Button>
-        </Coach.Beacon>
+        <Button ref={anchorRef}>Target</Button>
+        <Coach.Beacon anchorRef={anchorRef} aria-label="Show help" />
       </Coach>
     );
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const target = canvas.getByRole("button", { name: "Target" });
+    const beacon = await canvas.findByRole("button", { name: "Show help" });
     expect(canvas.queryByText("Default description")).toBeNull();
-    await userEvent.click(canvas.getByRole("button", { name: "Show help" }));
+    await userEvent.click(beacon);
     const popup = await canvas.findByRole("dialog", { name: "Default title" });
     expect(within(popup).getByText("Default description")).toBeVisible();
     await userEvent.click(within(popup).getByRole("button", { name: "Done" }));
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
     expect(canvas.getByRole("button", { name: "Target" })).toBe(target);
-    await userEvent.click(canvas.getByRole("button", { name: "Show help" }));
+    await waitFor(() => expect(beacon).toHaveFocus());
+    await userEvent.click(beacon);
     await canvas.findByRole("dialog", { name: "Default title" });
   },
 };
@@ -1124,10 +1178,8 @@ export const AnchorInsideModal: StoryObj = {
             description="Anchored inside a modal"
             translations={translations}
           >
-            <Coach.Trigger>
-              <Button>Start tour</Button>
-            </Coach.Trigger>
             <Button ref={anchorRef}>Modal target</Button>
+            <Coach.Beacon anchorRef={anchorRef} aria-label="Start tour" />
           </Coach>
         </Modal.Body>
       </Modal>
@@ -1136,9 +1188,14 @@ export const AnchorInsideModal: StoryObj = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const modal = await canvas.findByRole("dialog", { name: "Outer modal" });
-    await userEvent.click(
-      within(modal).getByRole("button", { name: "Start tour" }),
+    const beacon = await within(modal).findByRole("button", {
+      name: "Start tour",
+    });
+    await expectBeaconOnTopEndCorner(
+      beacon,
+      within(modal).getByRole("button", { name: "Modal target" }),
     );
+    await userEvent.click(beacon);
     const popup = await within(modal).findByRole("dialog", {
       name: "Modal anchor",
     });
@@ -1155,6 +1212,7 @@ export const AnchorInsideModal: StoryObj = {
         within(modal).queryByRole("dialog", { name: "Modal anchor" }),
       ).toBeNull(),
     );
+    await waitFor(() => expect(beacon).toHaveFocus());
   },
 };
 
@@ -1181,15 +1239,14 @@ export const MissingAnchorFallback: StoryObj = {
           },
         ]}
       >
-        <Coach.Beacon aria-label="Start tour">
-          <Button ref={anchorRef}>Target</Button>
-        </Coach.Beacon>
+        <Button ref={anchorRef}>Target</Button>
+        <Coach.Beacon anchorRef={anchorRef} aria-label="Start tour" />
       </Coach>
     );
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const beacon = canvas.getByRole("button", { name: "Start tour" });
+    const beacon = await canvas.findByRole("button", { name: "Start tour" });
     await userEvent.click(beacon);
 
     const first = await canvas.findByRole("dialog", { name: "Valid anchor" });
@@ -1211,10 +1268,12 @@ export const MissingAnchorFallback: StoryObj = {
 export const DynamicAnchorMountAndUnmount: StoryObj = {
   render: () => {
     const anchorRef = useRef<HTMLButtonElement>(null);
+    const beaconAnchorRef = useRef<HTMLButtonElement>(null);
     const [mounted, setMounted] = useState(false);
 
     return (
       <>
+        <Button ref={beaconAnchorRef}>Help</Button>
         {mounted && <Button ref={anchorRef}>Dynamic target</Button>}
         <Coach
           type="anchor"
@@ -1235,16 +1294,16 @@ export const DynamicAnchorMountAndUnmount: StoryObj = {
             </Coach.Step>
           )}
         >
-          <Coach.Trigger>
-            <Button>Start tour</Button>
-          </Coach.Trigger>
+          <Coach.Beacon anchorRef={beaconAnchorRef} aria-label="Start tour" />
         </Coach>
       </>
     );
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Start tour" }));
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Start tour" }),
+    );
 
     const fallback = await canvas.findByRole("dialog", {
       name: "Dynamic step",

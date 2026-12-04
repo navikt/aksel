@@ -2,15 +2,26 @@ import { createStrictContext } from "../../utils/helpers";
 import { ComponentTranslation } from "../../utils/i18n/i18n.types";
 import type { CoachStepItem } from "../Coach.types";
 
+interface CoachTourTrigger {
+  /**
+   * Element that opened the tour. Receives focus when the tour closes.
+   */
+  element: HTMLElement | null;
+  /**
+   * Fallback focus target when the opening element is no longer focusable.
+   */
+  anchorRef?: React.RefObject<HTMLElement | null>;
+}
+
 interface CoachContextProps {
   /**
    * Whether the tour is currently open.
    */
   showTour: boolean;
   /**
-   * Opens the tour from Coach.Beacon or Coach.Trigger.
+   * Opens the tour from Coach.Beacon.
    */
-  openTour?: () => void;
+  openTour?: (trigger?: CoachTourTrigger) => void;
   /**
    * Called when the tour is dismissed or finished.
    */
@@ -60,3 +71,4 @@ const { Provider: CoachContextProvider, useContext: useCoachContext } =
   });
 
 export { CoachContextProvider, useCoachContext };
+export type { CoachTourTrigger };

@@ -74,24 +74,12 @@
   }
 }
 
-.aksel-coach__beacon-anchor {
-  position: relative;
-  display: inline-flex;
-  flex-shrink: 0;
-  width: fit-content;
-  align-items: flex-start;
-}
-
-.aksel-coach__beacon-anchor > .aksel-coach__beacon-container {
-  position: absolute;
-}
-
 .aksel-coach__beacon-container {
   --__axc-coach-beacon-size: var(--ax-space-16);
   --__axc-coach-beacon-color: var(--ax-bg-strong);
 
   all: unset;
-  position: relative;
+  z-index: 1;
   cursor: pointer;
   width: calc(var(--__axc-coach-beacon-size) * 2);
   height: calc(var(--__axc-coach-beacon-size) * 2);
@@ -99,8 +87,15 @@
   justify-content: center;
   align-items: center;
   border-radius: var(--ax-radius-full);
-  inset-block-start: 0;
-  inset-inline-end: 0;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: var(--ax-opacity-disabled);
+  }
 
   &:focus-visible {
     outline: 3px solid var(--ax-border-focus);

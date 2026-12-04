@@ -158,107 +158,70 @@ describe("Coach invalid steps", () => {
   });
 });
 
-describe("Coach.Trigger", () => {
-  test("opens the tour while preserving its anchor click handler", async () => {
-    const user = userEvent.setup();
-    const openTour = vi.fn();
-    const onClick = vi.fn();
-    const onAnchorClick = vi.fn();
-    const ref = React.createRef<HTMLButtonElement>();
-
-    render(
-      <CoachContextProvider {...createContext({ openTour, showTour: false })}>
-        <Coach.Trigger ref={ref} onClick={onClick} aria-label="Show help">
-          <button type="button" onClick={onAnchorClick}>
-            Target
-          </button>
-        </Coach.Trigger>
-      </CoachContextProvider>,
-    );
-
-    const target = screen.getByRole("button", { name: "Show help" });
-    expect(ref.current).toBe(target);
-    expect(ref.current).toHaveAttribute("aria-haspopup", "dialog");
-    await user.click(target);
-    expect(onClick).toHaveBeenCalledTimes(1);
-    expect(openTour).toHaveBeenCalledTimes(1);
-    expect(onAnchorClick).toHaveBeenCalledTimes(1);
-  });
-
-  test("allows the consumer to cancel opening", async () => {
-    const user = userEvent.setup();
-    const openTour = vi.fn();
-    render(
-      <CoachContextProvider {...createContext({ openTour, showTour: false })}>
-        <Coach.Trigger
-          aria-label="Show help"
-          onClick={(event) => event.preventDefault()}
-        >
-          <button type="button">Target</button>
-        </Coach.Trigger>
-      </CoachContextProvider>,
-    );
-    await user.click(screen.getByRole("button", { name: "Show help" }));
-    expect(openTour).not.toHaveBeenCalled();
-  });
-});
-
 describe("Coach.Beacon", () => {
-  test("opens the tour independently of its anchor", async () => {
+  test("opens the tour with itself and its anchor as focus targets", async () => {
     const user = userEvent.setup();
     const openTour = vi.fn();
     const onClick = vi.fn();
     const onAnchorClick = vi.fn();
     const ref = React.createRef<HTMLButtonElement>();
+    const anchorRef = React.createRef<HTMLButtonElement>();
 
     render(
       <CoachContextProvider {...createContext({ openTour, showTour: false })}>
-        <Coach.Beacon ref={ref} onClick={onClick} aria-label="Show help">
-          <button type="button" onClick={onAnchorClick}>
-            Target
-          </button>
-        </Coach.Beacon>
+        <button ref={anchorRef} type="button" onClick={onAnchorClick}>
+          Target
+        </button>
+        <Coach.Beacon
+          ref={ref}
+          anchorRef={anchorRef}
+          onClick={onClick}
+          aria-label="Show help"
+        />
       </CoachContextProvider>,
     );
 
     await user.click(screen.getByRole("button", { name: "Target" }));
     expect(onAnchorClick).toHaveBeenCalledTimes(1);
-    expect(onClick).not.toHaveBeenCalled();
     expect(openTour).not.toHaveBeenCalled();
 
-    const beacon = screen.getByRole("button", { name: "Show help" });
+    // jsdom cannot position floating elements, so anchored beacons stay visibility: hidden.
+    const beacon = screen.getByLabelText("Show help");
     expect(ref.current).toBe(beacon);
     expect(beacon).toHaveAttribute("aria-haspopup", "dialog");
     await user.click(beacon);
     expect(onClick).toHaveBeenCalledTimes(1);
-    expect(openTour).toHaveBeenCalledTimes(1);
+    expect(openTour).toHaveBeenCalledWith({ element: beacon, anchorRef });
     expect(onAnchorClick).toHaveBeenCalledTimes(1);
   });
 
-  test("hides disabled beacons without hiding their anchor", () => {
+  test("hides while the tour is open or its anchor is missing", () => {
+    const anchorRef = React.createRef<HTMLButtonElement>();
+    const missingRef = React.createRef<HTMLButtonElement>();
+    const beacons = (
+      <>
+        <button ref={anchorRef} type="button">
+          Target
+        </button>
+        <Coach.Beacon anchorRef={anchorRef} aria-label="Show help" />
+        <Coach.Beacon anchorRef={missingRef} aria-label="Missing" />
+      </>
+    );
     const { rerender } = render(
-      <CoachContextProvider {...createContext()}>
-        <Coach.Beacon aria-label="Show help">
-          <button type="button">Target</button>
-        </Coach.Beacon>
-        <Coach.Beacon aria-label="Start tour" />
+      <CoachContextProvider {...createContext({ showTour: false })}>
+        {beacons}
       </CoachContextProvider>,
     );
-    const target = screen.getByRole("button", { name: "Target" });
-    expect(target).toBeVisible();
-    expect(screen.getByRole("button", { name: "Show help" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Start tour" })).toBeVisible();
+    const getBeacon = (label: string) => screen.getByLabelText(label);
+    expect(getBeacon("Show help")).not.toHaveAttribute("hidden");
+    expect(getBeacon("Missing")).toHaveAttribute("hidden");
 
     rerender(
-      <CoachContextProvider {...createContext()}>
-        <Coach.Beacon disabled aria-label="Show help">
-          <button type="button">Target</button>
-        </Coach.Beacon>
-        <Coach.Beacon disabled aria-label="Start tour" />
+      <CoachContextProvider {...createContext({ showTour: true })}>
+        {beacons}
       </CoachContextProvider>,
     );
-    expect(screen.queryByRole("button", { name: "Show help" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Start tour" })).toBeNull();
+    expect(getBeacon("Show help")).toHaveAttribute("hidden");
     expect(screen.getByRole("button", { name: "Target" })).toBeVisible();
   });
 });

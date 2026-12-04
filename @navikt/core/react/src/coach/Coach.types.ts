@@ -69,7 +69,7 @@ type CoachStepItem = CoachStepBase & CoachStepTarget;
 interface CoachBaseProps {
   /**
    * Controls whether the tour is open.
-   * When omitted, Coach.Beacon and Coach.Trigger open the tour using internal state.
+   * When omitted, Coach.Beacon opens the tour using internal state.
    */
   open?: boolean;
   /**
@@ -78,13 +78,12 @@ interface CoachBaseProps {
    */
   defaultOpen?: boolean;
   /**
-   * Called when Coach.Beacon or Coach.Trigger opens the tour, or when the tour closes.
+   * Called when Coach.Beacon opens the tour, or when the tour closes.
    */
   onOpenChange?: (open: boolean) => void;
   /**
    * Called when the final primary button or Coach.NextTrigger on the last step is activated.
-   * Not called when dismissed with Escape, Coach.CloseTrigger, Coach.Trigger,
-   * or by changing open externally.
+   * Not called when dismissed with Escape, Coach.CloseTrigger or by changing open externally.
    */
   onFinish?: () => void;
   /**
@@ -112,7 +111,7 @@ interface CoachBaseProps {
    */
   translations?: ComponentTranslation<"Coach">;
   /**
-   * Content rendered outside the popup, such as Coach.Beacon and Coach.Trigger.
+   * Content rendered outside the popup, such as Coach.Beacon.
    * Provide step content through props or renderStep instead.
    */
   children?: React.ReactNode;

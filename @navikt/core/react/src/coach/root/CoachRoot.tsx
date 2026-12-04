@@ -36,6 +36,7 @@ import {
   type CoachDescriptionProps,
 } from "../description/CoachDescription";
 import { CoachFooter, type CoachFooterProps } from "../footer/CoachFooter";
+import { canReceiveFocus } from "../helpers/focus";
 import { missingTriggersWarning } from "../helpers/warnings";
 import { CoachImage, type CoachImageProps } from "../image/CoachImage";
 import {
@@ -56,8 +57,13 @@ import {
   CoachPreviousTrigger,
   type CoachPreviousTriggerProps,
 } from "../trigger/CoachPreviousTrigger";
-import { CoachTrigger, type CoachTriggerProps } from "../trigger/CoachTrigger";
-import { CoachContextProvider } from "./CoachRoot.context";
+import {
+  CoachContextProvider,
+  type CoachTourTrigger,
+} from "./CoachRoot.context";
+
+// Coach restores focus itself when the tour closes, so step changes don't move focus.
+const disableReturnFocus = () => undefined;
 
 const CoachRoot = (props: CoachProps) => {
   const {
@@ -257,9 +263,44 @@ const CoachRoot = (props: CoachProps) => {
     [stepProp, onStepChange],
   );
 
-  const openTour = useCallback(() => {
-    setOpen(true);
-  }, [setOpen]);
+  const pendingTriggerRef = useRef<CoachTourTrigger | null>(null);
+
+  const openTour = useCallback(
+    (trigger?: CoachTourTrigger) => {
+      pendingTriggerRef.current = trigger ?? null;
+      setOpen(true);
+    },
+    [setOpen],
+  );
+
+  // Restore focus when the tour closes (or unmounts while open): beacon first, then its anchor, then the element focused before opening.
+  useClientLayoutEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    const trigger = pendingTriggerRef.current;
+    const previous = document.activeElement;
+    pendingTriggerRef.current = null;
+
+    return () => {
+      queueMicrotask(() => {
+        const active = document.activeElement;
+        // Don't steal focus if it already moved somewhere meaningful.
+        if (active && active !== document.body) {
+          return;
+        }
+
+        const target = [
+          trigger?.element,
+          // oxlint-disable-next-line react-hooks/exhaustive-deps -- Read the anchor at close time, since it may have remounted while the tour was open.
+          trigger?.anchorRef?.current,
+          previous,
+        ].find(canReceiveFocus);
+        (target as HTMLElement | undefined)?.focus({ preventScroll: true });
+      });
+    };
+  }, [open]);
 
   const endTour = useCallback(() => {
     setOpen(false);
@@ -453,6 +494,7 @@ const CoachRoot = (props: CoachProps) => {
             ref={mergedStepRef}
             data-coach-step-id={currentStep.id}
             initialFocusTo={getInitialFocus}
+            returnFocusTo={disableReturnFocus}
             onKeyDown={handleArrowKeyDown}
             width={getStepWidth()}
             aria-labelledby={labelledBy}
@@ -482,7 +524,13 @@ const CoachRoot = (props: CoachProps) => {
           <Floating>
             <Floating.Anchor virtualRef={anchorEl} />
             <FocusGuards>
-              <FocusBoundary loop trapped modal initialFocus={getInitialFocus}>
+              <FocusBoundary
+                loop
+                trapped
+                modal
+                initialFocus={getInitialFocus}
+                returnFocus={false}
+              >
                 <DismissableLayer
                   asChild
                   onEscapeKeyDown={handleEscapeKeyDown}
@@ -553,9 +601,8 @@ const CoachRoot = (props: CoachProps) => {
  *     { id: "start", type: "anchor", anchorRef: buttonRef, title: "Start here." },
  *   ]}
  * >
- *   <Coach.Beacon>
- *     <Button>Start tour</Button>
- *   </Coach.Beacon>
+ *   <Button ref={buttonRef}>Start</Button>
+ *   <Coach.Beacon anchorRef={buttonRef} />
  * </Coach>
  * ```
  */
@@ -576,10 +623,6 @@ const Coach = Object.assign(CoachRoot, {
    * @see 🏷️ {@link CoachCloseTriggerProps}
    */
   CloseTrigger: CoachCloseTrigger,
-  /**
-   * @see 🏷️ {@link CoachTriggerProps}
-   */
-  Trigger: CoachTrigger,
   /**
    * @see 🏷️ {@link CoachProgressProps}
    */
@@ -618,7 +661,6 @@ export {
   CoachProgress,
   CoachStep,
   CoachTitle,
-  CoachTrigger,
 };
 
 export type {
@@ -640,5 +682,4 @@ export type {
   CoachStepTarget,
   CoachTitleProps,
   CoachTourProps,
-  CoachTriggerProps,
 };

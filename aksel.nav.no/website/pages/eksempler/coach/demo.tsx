@@ -44,9 +44,10 @@ const Example = () => {
           },
         ]}
       >
-        <Coach.Beacon>
+        <div>
           <Button ref={opprettRef}>Opprett oppgave</Button>
-        </Coach.Beacon>
+          <Coach.Beacon anchorRef={opprettRef} />
+        </div>
       </Coach>
       <Table>
         <Table.Header>

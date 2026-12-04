@@ -11,7 +11,6 @@ import {
   CoachProgress,
   CoachStep,
   CoachTitle,
-  CoachTrigger,
 } from "./index";
 
 const metadata: ComponentMetadata = {
@@ -27,7 +26,6 @@ const metadata: ComponentMetadata = {
     "Coach.NextTrigger": CoachNextTrigger,
     "Coach.PreviousTrigger": CoachPreviousTrigger,
     "Coach.CloseTrigger": CoachCloseTrigger,
-    "Coach.Trigger": CoachTrigger,
     "Coach.Image": CoachImage,
   },
   keywords: [
