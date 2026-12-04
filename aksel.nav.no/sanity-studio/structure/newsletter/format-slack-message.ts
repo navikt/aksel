@@ -1,15 +1,14 @@
 import { format } from "date-fns/format";
-import { getISOWeek } from "date-fns/getISOWeek";
-import { isSameISOWeek } from "date-fns/isSameISOWeek";
+import { nb } from "date-fns/locale/nb";
 import { resolveUrl } from "../resolve-production-url";
 import type {
   NewsletterArticleT,
   NewsletterChangelogT,
   NewsletterEntriesT,
 } from "./newsletter-query";
-import { ARTICLE_SECTIONS, CHANGELOG_SECTIONS } from "./newsletter-sections";
+import { CODE_CHANGES_TITLE, NEWSLETTER_AREAS } from "./newsletter-sections";
 
-const SUMMARY_MAX_LENGTH = 200;
+const SUMMARY_MAX_LENGTH = 150;
 
 // Assume that a sentence ends with . ! or ? followed by a space or the end of the text
 const SENTENCES_WITHIN_LIMIT = new RegExp(
@@ -30,29 +29,32 @@ const shorten = (text: string) => {
   );
 };
 
-const formatLine = (entry: NewsletterArticleT) => {
+const formatItem = (entry: NewsletterArticleT, label?: string) => {
   const title = entry.heading?.trim() || "";
   const url = resolveUrl(entry, "https://aksel.nav.no");
-
-  const link = url ? `[${title}](${url})` : title;
+  const link = url ? `**[${title}](${url})**` : `**${title}**`;
+  const titleLine = label ? `${label} ${link}` : link;
 
   const summary = entry.summary?.trim();
-  return summary ? `- ${link}: ${shorten(summary)}` : `- ${link}`;
+  return summary ? `${titleLine}\n${shorten(summary)}` : titleLine;
 };
+
+const formatItems = (entries: NewsletterArticleT[], label?: string) =>
+  entries.map((entry) => formatItem(entry, label)).join("\n\n");
 
 // headings are formed like "Versjon 8.22.0"
 const toVersion = (heading: string | null | undefined) =>
   heading?.match(/\d+\.\d+\.\d+/)?.[0];
 
 // releases are sorted by date, so the first one is the oldest
-const formatCodeLines = (
+const formatCodeChanges = (
   releases: NewsletterChangelogT[],
   previousCodeVersion: string | null,
 ) => {
   const firstVersion = toVersion(releases.at(0)?.heading);
   const latestVersion = toVersion(releases.at(-1)?.heading);
   if (!firstVersion || !latestVersion) {
-    return releases.map(formatLine);
+    return formatItems(releases);
   }
   const previousVersion = toVersion(previousCodeVersion);
   const text = previousVersion
@@ -64,57 +66,54 @@ const formatCodeLines = (
   url.searchParams.set("semver", "true");
   url.searchParams.set("fritekst", `>=${firstVersion} <=${latestVersion}`);
 
-  return [`- [${text}](${url})`];
+  return `[${text}](${url})`;
 };
 
-const formatSection = (heading: string, lines: string[]) =>
-  lines.length > 0 ? [heading, ...lines].join("\n") : null;
+const formatDate = (date: Date) => format(date, "d. MMMM yyyy", { locale: nb });
 
 /**
- * Formats the entries as editable markdown, with `#` headings, `- ` lists and `[title](url)` links.
+ * Formats the entries as editable markdown, with `#` headings and `**[title](url)**` links followed by a summary.
  * Posted as is through the Slack API (`markdown_text`), and converted with `toSlackHtml` when copying.
  */
 export const formatSlackMessage = (
   { articles, changelog, previousCodeVersion }: NewsletterEntriesT,
   { from, to }: { from: Date; to: Date },
 ) => {
-  const articleSections = ARTICLE_SECTIONS.map(({ title, types }) =>
-    formatSection(
-      `## ${title}`,
-      articles
-        .filter((article) => types.includes(article._type))
-        .map(formatLine),
-    ),
-  ).filter((section): section is string => section !== null);
-
-  const changelogSections = CHANGELOG_SECTIONS.map(
-    ({ title, matches, asVersionRange }) => {
-      const entries = changelog.filter(matches);
-      return formatSection(
-        `### ${title}`,
-        asVersionRange
-          ? formatCodeLines(entries, previousCodeVersion)
-          : entries.map(formatLine),
+  const areaSections = NEWSLETTER_AREAS.map(
+    ({ title, articleTypes, isChange }) => {
+      const newArticles = articles.filter((article) =>
+        articleTypes.includes(article._type),
       );
+      const changes = isChange ? changelog.filter(isChange) : [];
+      if (newArticles.length === 0 && changes.length === 0) {
+        return null;
+      }
+      return [
+        `## ${title}`,
+        ...(newArticles.length > 0 ? [formatItems(newArticles)] : []),
+        ...(changes.length > 0 ? [formatItems(changes, "✏️ Endret:")] : []),
+      ].join("\n\n");
     },
   ).filter((section): section is string => section !== null);
 
-  const sections = [
-    ...articleSections,
-    ...(changelogSections.length > 0
-      ? ["## 📝 Endringslogg", ...changelogSections] // heading for the changelog section
-      : []),
-  ];
+  const codeReleases = changelog.filter(
+    (entry) => entry.endringstype === "kode",
+  );
+  const sections =
+    codeReleases.length > 0
+      ? [
+          ...areaSections,
+          `## ${CODE_CHANGES_TITLE}\n\n${formatCodeChanges(codeReleases, previousCodeVersion)}`,
+        ]
+      : areaSections;
 
-  const period = isSameISOWeek(from, to)
-    ? `uke ${getISOWeek(from)}` // uketall
-    : `${format(from, "dd.MM.yyyy")}–${format(to, "dd.MM.yyyy")}`;
+  const header = `# 📰 Nytt fra Aksel\n📅 ${formatDate(from)}–${formatDate(to)}`;
 
   if (sections.length === 0) {
-    return `# 📰 Nytt fra Aksel (${period})\n\nIngen nye publiseringer denne perioden.`;
+    return `${header}\n\nIngen nye publiseringer denne perioden.`;
   }
 
-  return [`# 📰 Nytt fra Aksel (${period})`, ...sections].join("\n\n");
+  return [header, ...sections].join("\n\n");
 };
 
 /**

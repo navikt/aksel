@@ -1,47 +1,28 @@
 import type { NewsletterChangelogT } from "./newsletter-query";
 
-type ArticleSectionT = {
+type NewsletterAreaT = {
   title: string;
-  types: string[];
-};
-
-type ChangelogSectionT = {
-  title: string;
-  matches: (entry: NewsletterChangelogT) => boolean;
-  asVersionRange?: boolean;
+  articleTypes: string[];
+  isChange?: (entry: NewsletterChangelogT) => boolean;
 };
 
 // sequence matters
-const ARTICLE_SECTIONS: ArticleSectionT[] = [
-  { title: "Nytt i God praksis", types: ["aksel_artikkel"] },
-  { title: "Nytt i produktbloggen", types: ["aksel_blogg"] },
-  { title: "Nytt i designsystemet", types: ["komponent_artikkel"] },
-  { title: "Nytt i grunnleggende", types: ["ds_artikkel"] },
-  { title: "Nye mønstre og maler", types: ["templates_artikkel"] },
-  { title: "Nytt i prinsipper", types: ["aksel_prinsipp"] },
-  { title: "Annet nytt", types: ["aksel_standalone"] },
-];
-
-// sequence matters
-const CHANGELOG_SECTIONS: ChangelogSectionT[] = [
+const NEWSLETTER_AREAS: NewsletterAreaT[] = [
+  { title: "📣 Produktbloggen", articleTypes: ["aksel_blogg"] },
   {
-    title: "Designsystemet – design",
-    matches: (entry) => entry.endringstype === "design",
+    title: "💡 God praksis",
+    articleTypes: ["aksel_artikkel"],
+    isChange: (entry) => entry._type === "gp_endringslogg_artikkel",
   },
   {
-    title: "Designsystemet – dokumentasjon",
-    matches: (entry) => entry.endringstype === "dokumentasjon",
-  },
-  {
-    title: "Designsystemet – kode",
-    matches: (entry) => entry.endringstype === "kode",
-    asVersionRange: true,
-  },
-  {
-    title: "God praksis",
-    matches: (entry) => entry._type === "gp_endringslogg_artikkel",
+    title: "🧩 Designsystemet",
+    articleTypes: ["komponent_artikkel", "ds_artikkel", "templates_artikkel"],
+    isChange: (entry) =>
+      entry.endringstype === "design" || entry.endringstype === "dokumentasjon",
   },
 ];
 
-export { ARTICLE_SECTIONS, CHANGELOG_SECTIONS };
-export type { ArticleSectionT, ChangelogSectionT };
+const CODE_CHANGES_TITLE = "📝 Endringslogg fra designsystemet – kode";
+
+export { CODE_CHANGES_TITLE, NEWSLETTER_AREAS };
+export type { NewsletterAreaT };

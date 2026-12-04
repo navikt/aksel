@@ -6,12 +6,12 @@ import { SchemaConfig } from "../../schema/schema.config";
  * - changelog: design system and god praksis changelog entries dated in the period (`endringsdato`, set manually)
  * - previousCodeVersion: heading of the newest code changelog entry before the period, to show which version we updated from
  *
- * `summary` is the ingress for articles (not all article types have one) and the first paragraph for changelog entries.
+ * `summary` is the ingress for articles, or the intro for component articles (not all article types have one), and the first paragraph for changelog entries.
  * Code changelog entries have no summary, since they are shown as one "from version x to y" line.
  */
 export const NEWSLETTER_ENTRIES_QUERY = `{
   "articles": *[_type in $articleTypes && publishedAt >= $from && publishedAt <= $to] | order(publishedAt asc) {
-    _id, _type, heading, slug, "summary": ingress, "date": publishedAt
+    _id, _type, heading, slug, "summary": coalesce(ingress, pt::text(intro.body)), "date": publishedAt
   },
   "changelog": *[_type in ["ds_endringslogg_artikkel", "gp_endringslogg_artikkel"] && endringsdato >= $from && endringsdato <= $to] | order(endringsdato asc) {
     _id, _type, heading, slug, endringstype, "date": endringsdato,
