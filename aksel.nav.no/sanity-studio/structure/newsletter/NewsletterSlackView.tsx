@@ -77,7 +77,10 @@ export const NewsletterSlackView = () => {
       <VStack gap="space-24">
         <BodyLong>
           Samler nye artikler og endringslogg-innlegg for valgt periode. Rediger
-          teksten og kopier den inn i Slack, eller legg den ut direkte.
+          teksten og kopier den inn i Slack, eller legg den ut direkte. Du kan
+          også tagge noen ved å bruke deres @slackId, for eksempel  
+          {"<@U0BQRGZENSY>"}. Du finner IDen i profilen til den du skal tagge
+          under ⋮ og Copy member ID.
         </BodyLong>
         <DatePicker {...datepickerProps}>
           <HStack wrap gap="space-16">
