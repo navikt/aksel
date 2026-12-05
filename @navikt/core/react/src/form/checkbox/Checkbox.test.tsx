@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import React from "react";
 import { describe, expect, test, vi } from "vitest";
 import { Checkbox, CheckboxGroup } from ".";
+import { Fieldset } from "../fieldset/Fieldset";
 
 const firstArgumentOfFirstCall = (fn: ReturnType<typeof vi.fn>) =>
   fn.mock.calls[0][0];
@@ -105,5 +106,77 @@ describe("Checkbox outside CheckboxCard", () => {
       screen.getByRole<HTMLInputElement>("checkbox", { name: "label1" })
         .checked,
     ).toBe(false);
+  });
+});
+
+describe("CheckboxGroup error announcement", () => {
+  test("announces group error once on the fieldset, not per option", () => {
+    render(
+      <CheckboxGroup legend="Checkbox group" error="Group error">
+        <Checkbox value="1">Checkbox 1</Checkbox>
+        <Checkbox value="2" description="Option description">
+          Checkbox 2
+        </Checkbox>
+      </CheckboxGroup>,
+    );
+    const group = screen.getByRole("group");
+    const labelledByIds = (group.getAttribute("aria-labelledby") ?? "").split(" ");
+    const errorId = labelledByIds.find(
+      (id) => document.getElementById(id)?.textContent === "Group error",
+    );
+    expect(errorId).toBeDefined();
+    expect(group).toHaveAttribute("aria-invalid", "true");
+    for (const checkbox of screen.getAllByRole("checkbox")) {
+      expect(checkbox.getAttribute("aria-describedby") ?? "").not.toContain(errorId);
+    }
+  });
+
+  test("announces legend, description and error on the fieldset, and each option's own description", () => {
+    render(
+      <CheckboxGroup
+        legend="Checkbox group"
+        description="Group description"
+        error="Group error"
+      >
+        <Checkbox value="1" description="Option description">
+          Checkbox 1
+        </Checkbox>
+      </CheckboxGroup>,
+    );
+    const group = screen.getByRole("group");
+    const labelledByIds = (group.getAttribute("aria-labelledby") ?? "").split(" ");
+    const labelledByText = labelledByIds
+      .map((id) => document.getElementById(id)?.textContent)
+      .join(" ");
+    expect(labelledByText).toContain("Checkbox group");
+    expect(labelledByText).toContain("Group description");
+    expect(labelledByText).toContain("Group error");
+    const checkbox = screen.getByRole("checkbox");
+    const describedByIds = (checkbox.getAttribute("aria-describedby") ?? "").split(" ");
+    const describedByText = describedByIds
+      .map((id) => document.getElementById(id)?.textContent)
+      .join(" ");
+    expect(describedByText).toContain("Option description");
+    expect(describedByText).not.toContain("Group error");
+  });
+
+  test("plain Fieldset still announces the error on each input", () => {
+    render(
+      <Fieldset legend="Plain fieldset" error="Plain error">
+        <Checkbox value="1">Checkbox 1</Checkbox>
+      </Fieldset>,
+    );
+    const checkbox = screen.getByRole("checkbox");
+    const describedByIds = (checkbox.getAttribute("aria-describedby") ?? "").split(" ");
+    const describedByText = describedByIds
+      .map((id) => document.getElementById(id)?.textContent)
+      .join(" ");
+    expect(describedByText).toContain("Plain error");
+    const group = screen.getByRole("group");
+    const labelledByIds = (group.getAttribute("aria-labelledby") ?? "").split(" ");
+    const labelledByText = labelledByIds
+      .map((id) => document.getElementById(id)?.textContent)
+      .join(" ");
+    expect(labelledByText).not.toContain("Plain error");
   });
 });
