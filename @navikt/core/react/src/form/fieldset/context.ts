@@ -21,6 +21,13 @@ export type FieldsetContextProps = {
    * Read only-state
    */
   readOnly?: boolean;
+  /**
+   * When true, the fieldset's error is announced once on the fieldset
+   * itself (via aria-labelledby), so inputs inside must not repeat it in
+   * their aria-describedby. Used by CheckboxGroup/RadioGroup. A plain
+   * Fieldset leaves this unset, and the error is announced on each input.
+   */
+  announceErrorOnFieldset?: boolean;
 };
 
 export const FieldsetContext = createContext<FieldsetContextProps | null>(null);
