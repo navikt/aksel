@@ -61,7 +61,7 @@ export const Fieldset = forwardRef<HTMLFieldSetElement, FieldsetProps>(
       readOnly,
       inputDescriptionId,
       readOnlyIconNeedsTitle,
-      announceErrorOnFieldset,
+      announcedErrorId,
       disabled,
     } = useFieldset(props, legendId);
 
@@ -90,7 +90,7 @@ export const Fieldset = forwardRef<HTMLFieldSetElement, FieldsetProps>(
           size,
           disabled,
           readOnly,
-          announceErrorOnFieldset,
+          announcedErrorId,
         }}
       >
         <fieldset
