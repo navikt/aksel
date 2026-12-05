@@ -68,13 +68,6 @@ const ListboxComponent = forwardRef<HTMLDivElement, ListboxProps>(
             '[data-virtual-focus="true"]',
           );
 
-          // Doesn't make sense to have real focus on one option and virtual focus on another at the same time.
-          // Not sure if it matters, though 🤔
-          const optionElmWithRealFocus = getFirstOption(":focus");
-          if (optionElmWithRealFocus) {
-            listbox.focus();
-          }
-
           const handleArrowUpOrDown = (
             getNextOption: (currentOption: HTMLElement) => HTMLElement | null,
             getFallback: () => HTMLElement | null,

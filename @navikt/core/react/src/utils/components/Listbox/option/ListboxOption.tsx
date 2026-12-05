@@ -46,7 +46,6 @@ function ListboxOption({
       className={cl("aksel-listbox__option", className)}
       role="option"
       aria-selected={ariaSelected} // Added explicitly to satisfy eslint rule
-      tabIndex={-1}
       data-virtual-focus={hasVirtualFocus}
       data-id={id}
       id={getOptionId(optionIdPrefix, id)}
