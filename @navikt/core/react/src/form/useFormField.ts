@@ -103,7 +103,7 @@ export const useFormField = (
           [inputDescriptionId]:
             props.description && !containsReadMore(props.description),
           [errorId]: showErrorMsg,
-          [fieldset?.errorId ?? ""]: hasError && fieldset?.error,
+          [fieldset?.errorId ?? ""]: hasError && fieldset?.error && !fieldset?.announceErrorOnFieldset,
         }) || undefined,
 
       disabled,
