@@ -88,3 +88,24 @@ describe("Radio outside RadioCard", () => {
     ).toBe(false);
   });
 });
+
+describe("RadioGroup error announcement", () => {
+  test("announces group error once on the fieldset, not per option", () => {
+    render(
+      <RadioGroup legend="Radio group" error="Group error">
+        <Radio value={value1}>{label1}</Radio>
+        <Radio value={value2}>{label2}</Radio>
+      </RadioGroup>,
+    );
+    const group = screen.getByRole("group");
+    const labelledByIds = (group.getAttribute("aria-labelledby") ?? "").split(" ");
+    const errorId = labelledByIds.find(
+      (id) => document.getElementById(id)?.textContent === "Group error",
+    );
+    expect(errorId).toBeDefined();
+    expect(group).toHaveAttribute("aria-invalid", "true");
+    for (const radio of screen.getAllByRole("radio")) {
+      expect(radio.getAttribute("aria-describedby") ?? "").not.toContain(errorId);
+    }
+  });
+});
