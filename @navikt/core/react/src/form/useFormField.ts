@@ -64,6 +64,15 @@ export const useFormField = (
   const { size, error, errorId: propErrorId } = props;
 
   const fieldset = useContext(FieldsetContext);
+  // The fieldset's error ids, minus the one the fieldset itself announces
+  // (a Checkbox/Radio group announces its own error once on the group, so
+  // the options don't repeat it). Inherited errors are never announced by
+  // the group, so they stay on the inputs. See #5540.
+  const fieldsetErrorIds = (fieldset?.errorId ?? "")
+    .split(" ")
+  .filter(Boolean)
+  .filter((id) => id !== fieldset?.announcedErrorId)
+  .join(" ");
 
   const genId = useId();
 
@@ -103,7 +112,8 @@ export const useFormField = (
           [inputDescriptionId]:
             props.description && !containsReadMore(props.description),
           [errorId]: showErrorMsg,
-          [fieldset?.errorId ?? ""]: hasError && fieldset?.error,
+          [fieldsetErrorIds]:
+            hasError && fieldset?.error && fieldsetErrorIds !== "",
         }) || undefined,
 
       disabled,

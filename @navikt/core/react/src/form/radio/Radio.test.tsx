@@ -88,3 +88,27 @@ describe("Radio outside RadioCard", () => {
     ).toBe(false);
   });
 });
+
+describe("RadioGroup error announcement", () => {
+  test("announces group error once on the fieldset, not per option", () => {
+    render(
+      <RadioGroup legend="Radio group" error="Group error">
+        <Radio value={value1}>{label1}</Radio>
+        <Radio value={value2}>{label2}</Radio>
+      </RadioGroup>,
+    );
+    // RadioGroup renders an explicit role="radiogroup", which overrides the
+    // fieldset's implicit "group" role, so the group must be queried as
+    // "radiogroup" or this query throws before any assertion runs.
+    const group = screen.getByRole("radiogroup");
+    const labelledByIds = (group.getAttribute("aria-labelledby") ?? "").split(" ");
+    const errorId = labelledByIds.find(
+      (id) => document.getElementById(id)?.textContent === "Group error",
+    );
+    expect(errorId).toBeDefined();
+    expect(group).toHaveAttribute("aria-invalid", "true");
+    for (const radio of screen.getAllByRole("radio")) {
+      expect(radio.getAttribute("aria-describedby") ?? "").not.toContain(errorId);
+    }
+  });
+});
