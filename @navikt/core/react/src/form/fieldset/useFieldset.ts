@@ -17,6 +17,9 @@ export const useFieldset = (props: FieldsetProps, legendId: string) => {
     ...formField,
     disabled: formField.inputProps.disabled ?? false,
     readOnlyIconNeedsTitle: checkboxGroupContext || radioGroupContext,
+    // In a CheckboxGroup/RadioGroup the group error is announced once, on
+    // the fieldset itself. Outside a group it is announced on each input.
+    announceErrorOnFieldset: Boolean(checkboxGroupContext || radioGroupContext),
     inputProps: {
       ...(checkboxGroupContext || radioGroupContext
         ? { "aria-invalid": formField.inputProps["aria-invalid"] }
@@ -28,8 +31,12 @@ export const useFieldset = (props: FieldsetProps, legendId: string) => {
         cl(legendId, {
           [formField.inputDescriptionId]:
             props.description && !containsReadMore(props.description),
+          [formField.errorId]:
+            Boolean(checkboxGroupContext || radioGroupContext) &&
+            formField.showErrorMsg,
         }),
-      // We don't include errorId in labelledby/describedby on the fieldset, because it will be included on each input inside.
+      // We don't include errorId in labelledby/describedby on a plain
+      // fieldset, because it will be included on each input inside.
     },
   };
 };
