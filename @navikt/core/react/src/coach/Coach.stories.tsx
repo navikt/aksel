@@ -416,6 +416,33 @@ export const Beacon: StoryObj<typeof CoachBeacon> = {
   },
 };
 
+export const A11yDemo: StoryObj<typeof CoachBeacon> = {
+  render: () => {
+    const infoCardRef = useRef<HTMLDivElement>(null);
+
+    return (
+      <VStack padding="space-40" gap="space-64" align="start">
+        <Coach
+          type="anchor"
+          title="Viktig Coachmark-informasjon"
+          anchorRef={infoCardRef}
+          defaultOpen
+        >
+          {/* <Coach.Beacon anchorRef={infoCardRef} {...beaconProps} /> */}
+          <InfoCard ref={infoCardRef} data-color="info">
+            <InfoCard.Header>
+              <InfoCard.Title>Fremhevet informasjon</InfoCard.Title>
+            </InfoCard.Header>
+            <InfoCard.Content>
+              Arbitrært infocard uten noe spesifikk informasjon
+            </InfoCard.Content>
+          </InfoCard>
+        </Coach>
+      </VStack>
+    );
+  },
+};
+
 export const Translations: StoryFn<typeof Coach> = () => {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const translations = {
