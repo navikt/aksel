@@ -22,7 +22,8 @@ const copyPlainText = (text: string) =>
 function promptCopy(text: string): boolean {
   const copyKey = /mac os x/i.test(navigator.userAgent) ? "⌘" : "Ctrl";
   const message = `Kopier til utklippstavle: ${copyKey}+C, Enter`;
-  return window.prompt(message, text) !== null;
+  window.prompt(message, text);
+  return false;
 }
 
 async function tryCopy(copy: () => Promise<void>): Promise<boolean> {
