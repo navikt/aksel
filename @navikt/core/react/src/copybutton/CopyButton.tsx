@@ -110,9 +110,10 @@ const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
     const translate = useI18n("CopyButton");
     const timeout = useTimeout();
 
-    const handleClick = async () => {
+    const handleClick = async (event: React.MouseEvent<HTMLButtonElement>) => {
+      const button = event.currentTarget;
       const copied = await clipboardCopy(copyText, copyHtml);
-      if (!copied) {
+      if (!copied || !button.isConnected) {
         return;
       }
 
