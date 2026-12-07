@@ -60,7 +60,7 @@ export const CoachAnchor: StoryFn<typeof Coach> = () => {
         ]}
       >
         <Button ref={createRef}>Create</Button>
-        <Coach.Beacon anchorRef={createRef} />
+        <Coach.Beacon anchorRef={createRef} placement="bottom" />
       </Coach>
     </HStack>
   );

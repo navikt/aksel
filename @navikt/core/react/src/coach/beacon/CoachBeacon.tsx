@@ -1,7 +1,7 @@
 import {
   autoUpdate,
+  offset as flOffset,
   hide,
-  offset as offsetMiddleware,
   useFloating,
 } from "@floating-ui/react-dom";
 import React, { forwardRef, useState } from "react";
@@ -38,6 +38,11 @@ interface CoachBeaconProps extends Omit<
    * @default 0
    */
   offset?: number;
+  /**
+   * Placement of the beacon relative to the anchor element.
+   * @default "bottom"
+   */
+  placement?: "top" | "bottom" | "left" | "right";
 }
 
 /**
@@ -66,6 +71,7 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
       hidden,
       anchorRef,
       offset = 0,
+      placement = "bottom",
       ...restProps
     },
     forwardedRef,
@@ -90,20 +96,12 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
     const { refs, floatingStyles, isPositioned, middlewareData } = useFloating({
       open: shouldPosition,
       strategy: "fixed",
-      placement: "top-end",
+      placement,
       // Pause auto-updates while hidden, since a display: none beacon would be measured as 0×0.
       elements: { reference: isHidden ? null : anchorElement },
       whileElementsMounted: autoUpdate,
       middleware: [
-        // Center the beacon on the anchor's edge, and on the corner when aligned to start or end.
-        offsetMiddleware(
-          ({ rects }) => {
-            return {
-              mainAxis: offset - rects.floating.height / 2,
-            };
-          },
-          [offset],
-        ),
+        flOffset(offset),
         // Only hide when the anchor is clipped by a scroll container, not when it is scrolled out of the viewport,
         // so the beacon stays focusable and available to screen readers.
         hide({ strategy: "referenceHidden", rootBoundary: "document" }),
