@@ -2,6 +2,8 @@ import type { Placement } from "@floating-ui/react-dom";
 import type React from "react";
 import type { ComponentTranslation } from "../utils/i18n/i18n.types";
 
+type CoachBeaconPlacement = "top" | "bottom" | "left" | "right";
+
 interface CoachStepBase {
   /**
    * Unique identifier for the coach step.
@@ -53,11 +55,25 @@ interface CoachAnchorStep {
    */
   anchorRef: React.RefObject<HTMLElement | null>;
   /**
-   * Placement of the anchor type coach step relative to the anchor element.
+   * Side of the anchor element where the beacon is shown while the step is open.
+   * The popup is placed next to the beacon, with an arrow pointing to it.
+   * Defaults to the side of `placement`, or `"top"`.
+   */
+  beaconPlacement?: CoachBeaconPlacement;
+  /**
+   * Distance in pixels to move the beacon outwards from the anchor's edge.
+   * @default 0
+   */
+  beaconOffset?: number;
+  /**
+   * Placement of the popup relative to the beacon.
+   * Flips to another side of the beacon when there is not enough space.
+   * Defaults to `beaconPlacement`.
    */
   placement?: Placement;
   /**
-   * Offset of the anchor type coach step relative to the anchor element.
+   * Distance in pixels between the beacon and the tip of the popup arrow.
+   * @default 4
    */
   offset?: number;
 }
@@ -151,6 +167,8 @@ interface CoachTourProps extends CoachBaseProps {
   size?: never;
   width?: never;
   anchorRef?: never;
+  beaconPlacement?: never;
+  beaconOffset?: never;
   placement?: never;
   offset?: never;
   "aria-labelledby"?: never;
@@ -173,6 +191,7 @@ type CoachProps = CoachTourProps | CoachSingleStepProps;
 export type {
   CoachAnchorStep,
   CoachBaseProps,
+  CoachBeaconPlacement,
   CoachDialogStep,
   CoachProps,
   CoachSingleStepProps,

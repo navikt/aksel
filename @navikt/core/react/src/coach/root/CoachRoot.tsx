@@ -13,8 +13,6 @@ import { Portal } from "../../portal";
 import Spacer from "../../primitives/stack/Spacer";
 import { useClientLayoutEffect } from "../../utils-external";
 import { DismissableLayer } from "../../utils/components/dismissablelayer/DismissableLayer";
-import { Floating } from "../../utils/components/floating/Floating";
-import { getSideAndAlignFromPlacement } from "../../utils/components/floating/Floating.utils";
 import { FocusBoundary } from "../../utils/components/focus-boundary/FocusBoundary";
 import { FocusGuards } from "../../utils/components/focus-guards/FocusGuards";
 import { consoleWarning } from "../../utils/helpers/consoleWarning";
@@ -30,6 +28,7 @@ import type {
   CoachStepTarget,
   CoachTourProps,
 } from "../Coach.types";
+import { CoachAnchor } from "../anchor/CoachAnchor";
 import { CoachBeacon, type CoachBeaconProps } from "../beacon/CoachBeacon";
 import {
   CoachDescription,
@@ -37,6 +36,7 @@ import {
 } from "../description/CoachDescription";
 import { CoachFooter, type CoachFooterProps } from "../footer/CoachFooter";
 import { canReceiveFocus } from "../helpers/focus";
+import { resolveAnchorPlacements } from "../helpers/positioning";
 import { missingTriggersWarning } from "../helpers/warnings";
 import { CoachImage, type CoachImageProps } from "../image/CoachImage";
 import {
@@ -122,6 +122,10 @@ const CoachRoot = (props: CoachProps) => {
   const singleAnchorRef = props.type === "anchor" ? props.anchorRef : undefined;
   const singlePlacement = props.type === "anchor" ? props.placement : undefined;
   const singleOffset = props.type === "anchor" ? props.offset : undefined;
+  const singleBeaconPlacement =
+    props.type === "anchor" ? props.beaconPlacement : undefined;
+  const singleBeaconOffset =
+    props.type === "anchor" ? props.beaconOffset : undefined;
 
   // Generate the steps for the tour based on props or fallback to single step.
   const steps: readonly CoachStepItem[] = useMemo(
@@ -141,6 +145,8 @@ const CoachRoot = (props: CoachProps) => {
                 anchorRef: singleAnchorRef,
                 placement: singlePlacement,
                 offset: singleOffset,
+                beaconPlacement: singleBeaconPlacement,
+                beaconOffset: singleBeaconOffset,
               }
             : {}),
         } as CoachStepItem,
@@ -158,6 +164,8 @@ const CoachRoot = (props: CoachProps) => {
       singleAnchorRef,
       singlePlacement,
       singleOffset,
+      singleBeaconPlacement,
+      singleBeaconOffset,
     ],
   );
 
@@ -512,55 +520,47 @@ const CoachRoot = (props: CoachProps) => {
     }
 
     if (currentStep?.type === "anchor" && anchorEl) {
-      const [side, align] = getSideAndAlignFromPlacement(
-        currentStep.placement ?? "top",
-      );
-
       return (
         <Portal
           key={currentStep.id}
           rootElement={modalContext?.modalRef.current}
         >
-          <Floating>
-            <Floating.Anchor virtualRef={anchorEl} />
-            <FocusGuards>
-              <FocusBoundary
-                loop
-                trapped
-                modal
-                initialFocus={getInitialFocus}
-                returnFocus={false}
+          <FocusGuards>
+            <FocusBoundary
+              loop
+              trapped
+              modal
+              initialFocus={getInitialFocus}
+              returnFocus={false}
+            >
+              <DismissableLayer
+                asChild
+                onEscapeKeyDown={handleEscapeKeyDown}
+                safeZone={{ anchor: anchorEl }}
               >
-                <DismissableLayer
-                  asChild
-                  onEscapeKeyDown={handleEscapeKeyDown}
-                  safeZone={{ anchor: anchorEl }}
+                <CoachAnchor
+                  ref={mergedStepRef}
+                  anchor={anchorEl}
+                  {...resolveAnchorPlacements(currentStep)}
+                  beaconOffset={currentStep.beaconOffset ?? 0}
+                  offset={currentStep.offset ?? 4}
+                  data-coach-step-id={currentStep.id}
+                  onKeyDown={handleArrowKeyDown}
+                  role="dialog"
+                  aria-labelledby={labelledBy}
+                  aria-modal={true}
                 >
-                  <Floating.Content
-                    ref={mergedStepRef}
-                    data-coach-step-id={currentStep.id}
-                    onKeyDown={handleArrowKeyDown}
-                    side={side}
-                    align={align}
-                    sideOffset={currentStep.offset ?? 12}
-                    collisionPadding={12}
-                    role="dialog"
-                    aria-labelledby={labelledBy}
-                    className="aksel-coach__anchor"
-                    aria-modal={true}
+                  <div
+                    className="aksel-coach__anchor-content"
+                    data-coach-step-size={getStepSize()}
+                    data-coach-step-width={getStepWidth()}
                   >
-                    <div
-                      className="aksel-coach__anchor-content"
-                      data-coach-step-size={getStepSize()}
-                      data-coach-step-width={getStepWidth()}
-                    >
-                      {stepContent}
-                    </div>
-                  </Floating.Content>
-                </DismissableLayer>
-              </FocusBoundary>
-            </FocusGuards>
-          </Floating>
+                    {stepContent}
+                  </div>
+                </CoachAnchor>
+              </DismissableLayer>
+            </FocusBoundary>
+          </FocusGuards>
         </Portal>
       );
     }

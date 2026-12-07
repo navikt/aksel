@@ -10,6 +10,7 @@ import { cl, composeEventHandlers } from "../../utils/helpers";
 import { useMergeRefs } from "../../utils/hooks";
 import { useI18n } from "../../utils/i18n/i18n.hooks";
 import { ComponentTranslation } from "../../utils/i18n/i18n.types";
+import type { CoachBeaconPlacement } from "../Coach.types";
 import { useCoachContext } from "../root/CoachRoot.context";
 
 interface CoachBeaconProps extends Omit<
@@ -32,9 +33,9 @@ interface CoachBeaconProps extends Omit<
   offset?: number;
   /**
    * Placement of the beacon relative to the anchor element.
-   * @default "bottom"
+   * @default "right"
    */
-  placement?: "top" | "bottom" | "left" | "right";
+  placement?: CoachBeaconPlacement;
 }
 
 /**
@@ -62,7 +63,7 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
       hidden,
       anchorRef,
       offset = 0,
-      placement = "bottom",
+      placement = "right",
       ...restProps
     },
     forwardedRef,

@@ -16,7 +16,11 @@ import { Provider } from "../provider";
 import { ToggleGroup } from "../toggle-group";
 import { BodyShort } from "../typography";
 import { en } from "../utils/i18n/locales";
-import { Coach, type CoachBeacon } from "./root/CoachRoot";
+import {
+  Coach,
+  type CoachAnchorStep,
+  type CoachBeacon,
+} from "./root/CoachRoot";
 
 export default {
   title: "ds-react/Coach",
@@ -476,6 +480,72 @@ export const Translations: StoryFn<typeof Coach> = () => {
       </Coach>
     </Provider>
   );
+};
+
+type AnchorPlacementArgs = Pick<
+  CoachAnchorStep,
+  "beaconPlacement" | "placement" | "beaconOffset" | "offset"
+>;
+
+/**
+ * Open anchor step showing the beacon on the chosen side of the anchor, with the popup arrow pointing at it.
+ */
+export const AnchorPlacement: StoryObj<AnchorPlacementArgs> = {
+  render: (args) => {
+    const buttonRef = useRef<HTMLButtonElement>(null);
+
+    return (
+      <div
+        style={{
+          display: "grid",
+          placeItems: "center",
+          height: "100vh",
+        }}
+      >
+        <Coach
+          defaultOpen
+          type="anchor"
+          anchorRef={buttonRef}
+          title="Plassering"
+          description="Pilen peker alltid mot beacon."
+          {...args}
+        >
+          <Button ref={buttonRef}>Anchor</Button>
+        </Coach>
+      </div>
+    );
+  },
+  args: {
+    beaconPlacement: "top",
+    placement: "top",
+    beaconOffset: 0,
+    offset: 4,
+  },
+  argTypes: {
+    beaconPlacement: {
+      control: { type: "select" },
+      options: ["top", "bottom", "left", "right"],
+    },
+    placement: {
+      control: { type: "select" },
+      options: [
+        "top",
+        "top-start",
+        "top-end",
+        "bottom",
+        "bottom-start",
+        "bottom-end",
+        "left",
+        "left-start",
+        "left-end",
+        "right",
+        "right-start",
+        "right-end",
+      ],
+    },
+    beaconOffset: { control: { type: "number" } },
+    offset: { control: { type: "number" } },
+  },
 };
 
 export const SingleStepAnchor: StoryFn<typeof Coach> = () => {

@@ -94,6 +94,35 @@ function expectLabelledByTitle(popup: HTMLElement, title: string) {
   );
 }
 
+function getAnchorPart(popup: HTMLElement, part: "beacon" | "arrow") {
+  const className =
+    part === "beacon" ? ".aksel-coach__anchor-beacon" : ".aksel-coach__arrow";
+  const element = popup.parentElement?.querySelector<HTMLElement>(className);
+  if (!element) {
+    throw new Error(`Expected an anchor ${part}`);
+  }
+  return element;
+}
+
+// Outside content is hidden from role queries while an anchor step is open.
+function getTargetButton(canvasElement: HTMLElement, text: string) {
+  const button = within(canvasElement).getByText(text).closest("button");
+  if (!button) {
+    throw new Error(`Expected a "${text}" button`);
+  }
+  return button;
+}
+
+// Allows for sub-pixel rounding of floating positions.
+function expectNear(actual: number, expected: number) {
+  expect(Math.abs(actual - expected)).toBeLessThanOrEqual(1);
+}
+
+function getCenter(element: Element) {
+  const rect = element.getBoundingClientRect();
+  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+}
+
 export const UncontrolledNavigation: Story = {
   args: {
     open: false,
@@ -631,8 +660,17 @@ export const MixedSteps: StoryObj = {
       if (!target) {
         throw new Error("Expected the second anchor button");
       }
+      const beaconRect = getAnchorPart(
+        second,
+        "beacon",
+      ).getBoundingClientRect();
+      expect(beaconRect.top).toBeCloseTo(
+        target.getBoundingClientRect().bottom,
+        0,
+      );
+      // Default offset (4) + arrow height (8) between beacon and popup.
       expect(second.getBoundingClientRect().top).toBeCloseTo(
-        target.getBoundingClientRect().bottom + 12,
+        beaconRect.bottom + 12,
         0,
       );
     });
@@ -652,6 +690,84 @@ export const MixedSteps: StoryObj = {
     await canvas.findByRole("dialog", { name: "Second anchor" });
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+  },
+};
+
+export const AnchorBeaconAndArrow: StoryObj = {
+  render: () => {
+    const centerRef = useRef<HTMLButtonElement>(null);
+    const topRef = useRef<HTMLButtonElement>(null);
+    const steps: CoachStepItem[] = [
+      {
+        id: "right",
+        type: "anchor",
+        anchorRef: centerRef,
+        beaconPlacement: "right",
+        title: "Right beacon",
+      },
+      {
+        id: "flipped",
+        type: "anchor",
+        anchorRef: topRef,
+        beaconPlacement: "top",
+        title: "Flipped popup",
+      },
+    ];
+    return (
+      <>
+        <Button
+          ref={centerRef}
+          style={{ position: "fixed", top: "50%", left: "30%" }}
+        >
+          Center target
+        </Button>
+        <Button
+          ref={topRef}
+          style={{ position: "fixed", top: "48px", left: "50%" }}
+        >
+          Top target
+        </Button>
+        <Coach defaultOpen steps={steps} translations={translations} />
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const first = await canvas.findByRole("dialog", { name: "Right beacon" });
+    const centerTarget = getTargetButton(canvasElement, "Center target");
+    const firstBeacon = getAnchorPart(first, "beacon");
+    expect(firstBeacon).toHaveAttribute("aria-hidden", "true");
+    await waitFor(() => {
+      expect(first).toHaveAttribute("data-side", "right");
+      const targetRect = centerTarget.getBoundingClientRect();
+      expectNear(firstBeacon.getBoundingClientRect().left, targetRect.right);
+      expectNear(getCenter(firstBeacon).y, getCenter(centerTarget).y);
+      expectNear(
+        getCenter(getAnchorPart(first, "arrow")).y,
+        getCenter(firstBeacon).y,
+      );
+    });
+
+    await userEvent.click(within(first).getByRole("button", { name: "Next" }));
+
+    // Not enough room above, so only the popup moves; the beacon stays above the anchor.
+    const second = await canvas.findByRole("dialog", { name: "Flipped popup" });
+    const topTarget = getTargetButton(canvasElement, "Top target");
+    const secondBeacon = getAnchorPart(second, "beacon");
+    await waitFor(() => {
+      expect(second).not.toHaveAttribute("data-side", "top");
+      const beaconRect = secondBeacon.getBoundingClientRect();
+      expectNear(beaconRect.bottom, topTarget.getBoundingClientRect().top);
+      const arrowCenter = getCenter(getAnchorPart(second, "arrow"));
+      const side = second.getAttribute("data-side");
+      const [axis, start, end] =
+        side === "left" || side === "right"
+          ? (["y", beaconRect.top, beaconRect.bottom] as const)
+          : (["x", beaconRect.left, beaconRect.right] as const);
+      expect(arrowCenter[axis]).toBeGreaterThanOrEqual(start);
+      expect(arrowCenter[axis]).toBeLessThanOrEqual(end);
+    });
   },
 };
 
