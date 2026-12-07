@@ -111,6 +111,9 @@
     max-width: 100%;
     height: 100%;
     object-position: center;
+
+    /* Makes sure the image is above floating arrow */
+    z-index: 1;
   }
 }
 
