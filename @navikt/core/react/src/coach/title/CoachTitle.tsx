@@ -34,7 +34,7 @@ const CoachTitle = forwardRef<HTMLHeadingElement, CoachTitleProps>(
         id={titleId}
         ref={forwardedRef}
         className={cl("aksel-coach__title", className)}
-        size={currentStepSize}
+        size={currentStepSize === "medium" ? "small" : "xsmall"}
         level="1"
       >
         {children}
