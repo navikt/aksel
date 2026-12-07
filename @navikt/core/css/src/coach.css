@@ -68,11 +68,9 @@
 
 .aksel-coach__anchor-content,
 .aksel-coach__dialog-body {
-  --__axc-coach-top-bar-padding-b-e: var(--ax-space-12);
   --__axc-coach-image-padding-b-e: var(--ax-space-16);
 
   &[data-coach-step-size="small"] {
-    --__axc-coach-top-bar-padding-b-e: var(--ax-space-8);
     --__axc-coach-image-padding-b-e: var(--ax-space-12);
   }
 }
@@ -81,7 +79,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-block-end: var(--__axc-coach-top-bar-padding-b-e);
+  padding-block-end: var(--ax-space-8);
 }
 
 .aksel-coach__title,
@@ -89,12 +87,16 @@
   padding-block-end: var(--ax-space-8);
 }
 
+.aksel-coach__top-bar > .aksel-coach__title {
+  padding-block-end: 0;
+}
+
 .aksel-coach__footer {
   justify-content: flex-end;
   display: flex;
   flex-flow: wrap;
   gap: var(--ax-space-8);
-  padding-block-start: var(--ax-space-16);
+  padding-block-start: var(--ax-space-12);
 }
 
 .aksel-coach__image-container {

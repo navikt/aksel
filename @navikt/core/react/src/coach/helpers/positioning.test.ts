@@ -38,7 +38,7 @@ describe("getBeaconRect", () => {
 
 describe("resolveAnchorPlacements", () => {
   test.each([
-    [{}, "top", "top"],
+    [{}, "right", "right"],
     [{ placement: "bottom-start" }, "bottom", "bottom-start"],
     [{ beaconPlacement: "left" }, "left", "left"],
     [{ placement: "right", beaconPlacement: "bottom" }, "bottom", "right"],

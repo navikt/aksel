@@ -418,11 +418,17 @@ const CoachRoot = (props: CoachProps) => {
       return null;
     }
 
+    // Progress is hidden with a single step, so the title takes its place in the top bar.
+    const titleInTopBar = steps.length === 1 && !!currentStep.title;
+    const title = currentStep.title && (
+      <CoachTitle>{currentStep.title}</CoachTitle>
+    );
+
     // Default content for a step
     const defaultStepContent = (
       <CoachStep>
         <div className="aksel-coach__top-bar">
-          <CoachProgress />
+          {titleInTopBar ? title : <CoachProgress />}
           <Spacer />
           <CoachCloseTrigger data-coach-top-close-trigger>
             <Button
@@ -434,7 +440,7 @@ const CoachRoot = (props: CoachProps) => {
           </CoachCloseTrigger>
         </div>
         {currentStep?.image && <CoachImage>{currentStep.image}</CoachImage>}
-        {currentStep?.title && <CoachTitle>{currentStep.title}</CoachTitle>}
+        {!titleInTopBar && title}
         {currentStep?.description && (
           <CoachDescription>{currentStep.description}</CoachDescription>
         )}

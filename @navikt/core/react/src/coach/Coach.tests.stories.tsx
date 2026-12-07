@@ -853,6 +853,10 @@ export const SingleStep: SingleStepStory = {
       within(popup).getByText("A single step without a steps prop"),
     ).toBeVisible();
     expect(within(popup).queryByText(/av 1/)).toBeNull();
+    expect(
+      within(popup).getByRole("heading", { name: "Announcement" })
+        .parentElement,
+    ).toHaveClass("aksel-coach__top-bar");
     expect(within(popup).queryByRole("button", { name: "Next" })).toBeNull();
     expect(
       within(popup).queryByRole("button", { name: "Previous" }),

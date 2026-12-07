@@ -57,7 +57,7 @@ interface CoachAnchorStep {
   /**
    * Side of the anchor element where the beacon is shown while the step is open.
    * The popup is placed next to the beacon, with an arrow pointing to it.
-   * Defaults to the side of `placement`, or `"top"`.
+   * Defaults to the side of `placement`, or `"right"`.
    */
   beaconPlacement?: CoachBeaconPlacement;
   /**
