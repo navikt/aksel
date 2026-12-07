@@ -97,9 +97,13 @@
     opacity: var(--ax-opacity-disabled);
   }
 
+  &:hover {
+    --__axc-coach-beacon-color: var(--ax-bg-strong-hover);
+  }
+
   &:focus-visible {
     outline: 3px solid var(--ax-border-focus);
-    outline-offset: 3px;
+    outline-offset: -2px;
   }
 }
 
@@ -109,7 +113,7 @@
   height: var(--__axc-coach-beacon-size);
   background-color: var(--__axc-coach-beacon-color);
   border-radius: var(--ax-radius-full);
-  border: 2px solid var(--ax-bg-default);
+  transition: background-color 300ms cubic-bezier(0, 0, 0, 1);
 
   @media (forced-colors: active) {
     forced-color-adjust: none;

@@ -5,7 +5,6 @@ import {
   useFloating,
 } from "@floating-ui/react-dom";
 import React, { forwardRef, useState } from "react";
-import type { AkselColor } from "../../types";
 import { useClientLayoutEffect } from "../../utils-external";
 import { cl, composeEventHandlers } from "../../utils/helpers";
 import { useMergeRefs } from "../../utils/hooks";
@@ -17,13 +16,6 @@ interface CoachBeaconProps extends Omit<
   React.ButtonHTMLAttributes<HTMLButtonElement>,
   "children"
 > {
-  /**
-   * Beacon color.
-   * @default "danger"
-   * @see 🏷️ {@link AkselColor}
-   * @see [📝 Documentation](https://aksel.nav.no/grunnleggende/styling/farger-tokens)
-   */
-  "data-color"?: AkselColor;
   /**
    * Translations for the Coach component.
    */
@@ -63,7 +55,6 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
     {
       className,
       onClick,
-      "data-color": color = "danger",
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledBy,
       translations,
@@ -121,7 +112,6 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
         {...restProps}
         ref={mergedRef}
         hidden={isHidden}
-        data-color={color}
         // Only fall back to the default label when no other labelling is provided.
         aria-label={
           ariaLabelledBy ? ariaLabel : (ariaLabel ?? translate("openCoach"))
