@@ -170,6 +170,19 @@ export const Duration: Story = {
   render: () => <CopyButton copyText="3.14" activeDuration={300} />,
 };
 
+/**
+ * Copies a link as rich text, with the URL as plain-text fallback for targets without rich-text support.
+ */
+export const RichText: Story = {
+  render: () => (
+    <CopyButton
+      copyText="Aksel: https://aksel.nav.no"
+      copyHtml='<a href="https://aksel.nav.no">Aksel</a>'
+      text="Kopier lenke"
+    />
+  ),
+};
+
 export const Disabled: Story = {
   render: () => (
     <div className="colgap">

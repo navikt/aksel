@@ -29,6 +29,13 @@ interface CopyButtonProps
    */
   copyText: string;
   /**
+   * HTML to copy alongside `copyText`, for pasting rich text.
+   * Paste targets that support rich text use the HTML, others use `copyText`.
+   * Falls back to copying only `copyText` if the browser can't copy HTML.
+   * Sanitize untrusted content before passing it forward.
+   */
+  copyHtml?: string;
+  /**
    *  Optional text in button.
    */
   text?: string;
@@ -82,6 +89,7 @@ const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
     {
       className,
       copyText,
+      copyHtml,
       text,
       activeText,
       variant,
@@ -102,8 +110,12 @@ const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
     const translate = useI18n("CopyButton");
     const timeout = useTimeout();
 
-    const handleClick = () => {
-      clipboardCopy(copyText);
+    const handleClick = async () => {
+      const copied = await clipboardCopy(copyText, copyHtml);
+      if (!copied) {
+        return;
+      }
+
       setActive(true);
       onActiveChange?.(true);
 
