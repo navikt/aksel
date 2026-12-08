@@ -280,7 +280,7 @@ export const useMonthpicker = (
     ) {
       updateMonth(undefined);
       updateValidation({
-        isInvalid: isValidDate(month),
+        isInvalid: !isValidDate(month),
         isDisabled: disabled && dateMatchModifiers(month, disabled),
         isValidMonth: false,
         isEmpty: !e.target.value,
