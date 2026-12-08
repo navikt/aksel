@@ -449,7 +449,13 @@ export const useRangeDatepicker = (
       }
     }
     updateRange({ ...selectedRange, from: day });
-    updateValidation({}, validation.to);
+    // A preselected end date may have been flagged as before the old start
+    updateValidation(
+      {},
+      selectedRange?.to
+        ? toValidation(selectedRange.to, day, opt)
+        : validation.to,
+    );
     setMonth(day);
   };
 

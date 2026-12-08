@@ -100,4 +100,30 @@ describe("useRangeDatepicker", () => {
       }),
     );
   });
+
+  test("revalidates a reversed preselected end date when start is corrected", () => {
+    const onValidate = vi.fn<(validation: RangeValidationT) => void>();
+
+    render(
+      <RangeDatepickerHookHarness
+        defaultSelected={{
+          from: new Date(2024, 4, 20),
+          to: new Date(2024, 4, 10),
+        }}
+        onValidate={onValidate}
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText("from"), {
+      target: { value: "06.05.2024" },
+    });
+    expect(onValidate).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        to: expect.objectContaining({
+          isValidDate: true,
+          isBeforeFrom: false,
+        }),
+      }),
+    );
+  });
 });
