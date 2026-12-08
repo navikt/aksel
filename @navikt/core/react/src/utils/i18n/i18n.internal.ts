@@ -1,5 +1,10 @@
 /** Defaults for internal components, independent of the public locales. Cant be overridden by users. */
 const internalTranslations = {
+  DataGrid: {
+    Pagination: {
+      navLabel: "Sidenavigering",
+    },
+  },
   TEST_DATA: {
     label: "Internal grid",
     selected: "{count} rows selected",
