@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "next | pino-pretty --messageKey=message",
     "build": "yarn next build && yarn cp:assets",
-    "build:with-playroom": "concurrently \"yarn workspace aksel-playroom build:playroom\" \"yarn next build\" && yarn cp:assets:with-playroom",
+    "build:with-playroom": "concurrently \"yarn workspace aksel-playroom build:playroom\" \"yarn next build\" && yarn cp:assets",
     "start": "cd .next/standalone/aksel.nav.no/website && PORT=3000 HOSTNAME=0.0.0.0 node server.js",
     "e2e:dev": "yarn generate-testpaths && playwright test --ui",
     "e2e:docker": "yarn generate-testpaths && playwright test",

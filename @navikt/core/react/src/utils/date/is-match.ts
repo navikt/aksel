@@ -18,6 +18,11 @@ function isArrayOfDates(value: unknown): value is Date[] {
   return Array.isArray(value) && value.every(isDate);
 }
 
+/**
+ * Checks if a given day matches any of the provided matchers.
+ *
+ * **Matches based on Month, not Date**
+ */
 export function isMatch(day: Date, matchers: Matcher[]): boolean {
   return matchers.some((matcher: Matcher) => {
     if (isDateType(matcher)) {
