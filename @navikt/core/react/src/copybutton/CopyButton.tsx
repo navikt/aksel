@@ -132,13 +132,10 @@ const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
       const button = event.currentTarget;
       latestCopy.current?.abort();
       latestCopy.current = new AbortController();
+      const { signal } = latestCopy.current;
 
-      const copied = await clipboardCopy(
-        copyText,
-        clipboardItem,
-        latestCopy.current.signal,
-      );
-      if (!copied || !button.isConnected) {
+      const copied = await clipboardCopy(copyText, clipboardItem, signal);
+      if (!copied || signal.aborted || !button.isConnected) {
         return;
       }
 

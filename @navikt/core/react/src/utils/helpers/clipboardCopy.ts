@@ -7,7 +7,8 @@ async function clipboardCopy(
     return true;
   }
 
-  return !signal?.aborted && ((await copyPlainText(text)) || promptCopy(text)); //skip the fallback if a newer copy has started
+  /* Skip the fallback if a newer copy has started, so it doesn't overwrite the newer copy's content */
+  return !signal?.aborted && ((await copyPlainText(text)) || promptCopy(text));
 }
 
 /* The item is created inside tryCopy, so a missing ClipboardItem or a throwing callback falls back to plain text */
