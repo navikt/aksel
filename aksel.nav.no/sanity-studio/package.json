@@ -15,8 +15,8 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
-    "@portabletext/react": "^8.0.1",
-    "@sanity/client": "7.27.0",
+    "@portabletext/react": "^8.0.2",
+    "@sanity/client": "8.17.0",
     "@sanity/code-input": "7.3.16",
     "@sanity/color-input": "6.1.10",
     "@sanity/image-url": "2.2.0",
