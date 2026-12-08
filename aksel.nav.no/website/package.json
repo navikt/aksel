@@ -7,7 +7,6 @@
   "scripts": {
     "dev": "next | pino-pretty --messageKey=message",
     "build": "yarn next build && yarn cp:assets",
-    "build:with-playroom": "concurrently \"yarn workspace aksel-playroom build:playroom\" \"yarn next build\" && yarn cp:assets",
     "start": "cd .next/standalone/aksel.nav.no/website && PORT=3000 HOSTNAME=0.0.0.0 node server.js",
     "e2e:dev": "yarn generate-testpaths && playwright test --ui",
     "e2e:docker": "yarn generate-testpaths && playwright test",
@@ -24,11 +23,9 @@
     "playwright": "playwright test",
     "backup": "yarn tsx --env-file-if-exists=.env scripts/backup.ts",
     "generate-testpaths": "yarn tsx --env-file-if-exists=.env ./scripts/generate-testpaths.ts",
-    "cp:playroom": "copyfiles -E -u 5 '../../apps/playroom/dist/sandbox/**' public/",
     "cp:static": "copyfiles -E -u 1 '.next/static/**' .next/standalone/aksel.nav.no/website/.next/",
     "cp:public": "copyfiles -E 'public/**' .next/standalone/aksel.nav.no/website/",
-    "cp:assets": "yarn cp:public && yarn cp:static",
-    "cp:assets:with-playroom": "yarn cp:playroom && yarn cp:assets"
+    "cp:assets": "yarn cp:public && yarn cp:static"
   },
   "dependencies": {
     "@navikt/analytics-types": "0.0.13",
@@ -88,7 +85,6 @@
     "@types/showdown": "^2.0.6",
     "@types/umami": "^2.10.0",
     "babel-plugin-react-compiler": "^1.0.0",
-    "concurrently": "10.0.6",
     "copyfiles": "^2.4.1",
     "cross-env": "^10.1.0",
     "jsdom": "31.0.1",

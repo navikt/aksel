@@ -37,13 +37,15 @@ yarn build:next
 yarn serve:next
 ```
 
-`yarn build:next` genererer ikke RSS-feeden og bygger ikke Playroom. Kjør dette for å bygge alt:
+`yarn build:next` genererer ikke RSS-feeden. Kjør dette for å bygge alt:
 
 ```bash
 yarn workspace website update:rss
-yarn workspace website build:with-playroom
+yarn build:next
 yarn serve:next
 ```
+
+Sandkassen (Playroom) ligger i `apps/playroom` og deployes som egen app til [aksel-sandbox.nav.no](https://aksel-sandbox.nav.no).
 
 **Rettigheter**
 

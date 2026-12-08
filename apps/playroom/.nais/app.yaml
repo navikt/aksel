@@ -1,0 +1,43 @@
+apiVersion: nais.io/v1alpha1
+kind: Application
+metadata:
+  name: aksel-sandbox
+  namespace: designsystem
+  labels:
+    team: designsystem
+spec:
+  image: "{{ image }}"
+  port: 8080
+  ingresses:
+    - https://aksel-sandbox.nav.no
+  replicas:
+    min: 2
+    max: 2
+    cpuThresholdPercentage: 80
+  resources:
+    limits:
+      memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 128Mi
+  liveness:
+    path: /isalive
+    initialDelay: 5
+    timeout: 1
+    periodSeconds: 10
+    failureThreshold: 3
+  readiness:
+    path: /isready
+    initialDelay: 5
+    timeout: 1
+    periodSeconds: 10
+    failureThreshold: 3
+  prometheus:
+    enabled: true
+    path: /metrics
+  # Static files only: no inbound service calls and no outbound traffic.
+  accessPolicy:
+    inbound:
+      rules: []
+    outbound:
+      rules: []
