@@ -52,11 +52,13 @@ export const KeyboardFocusRingOnCard: Story = {
     });
 
     await step("Focus inside content does not ring the card", async () => {
+      const link = await canvas.findByRole("link", {
+        name: "Les mer om utbetaling",
+      });
+
       await userEvent.tab();
 
-      expect(
-        canvas.getByRole("link", { name: "Les mer om utbetaling" }),
-      ).toHaveFocus();
+      expect(link).toHaveFocus();
       expect(outlineStyle(card)).toBe("none");
     });
   },
