@@ -1,7 +1,26 @@
 .aksel-copybutton[data-active="true"] .aksel-copybutton__icon {
-  animation: akselCopyButtonIconAnimation 2s cubic-bezier(0.05, 0.7, 0.1, 1);
+  animation: aksel-copy-button-icon-animation 2s cubic-bezier(0.05, 0.7, 0.1, 1);
 }
 
+@keyframes aksel-copy-button-icon-animation {
+  8% {
+    transform: translateY(0);
+  }
+
+  17% {
+    transform: translateY(-10%);
+  }
+
+  25% {
+    transform: translateY(2%);
+  }
+
+  30% {
+    transform: translateY(0);
+  }
+}
+
+/* stylelint-disable-next-line keyframes-name-pattern -- Used in in https://github.com/navikt/fp-frontend/blob/6c3c8a693247ae4a068d0139ada41f518f8600b6/packages/los/felles/src/endreReservasjondato/endreReservasjonDato.module.css#L4 */
 @keyframes akselCopyButtonIconAnimation {
   8% {
     transform: translateY(0);
