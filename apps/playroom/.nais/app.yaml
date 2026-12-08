@@ -14,9 +14,8 @@ spec:
     - name: SANDBOX_ORIGIN
       value: https://aksel-sandbox.nav.no
   replicas:
-    min: 2
-    max: 2
-    cpuThresholdPercentage: 80
+    min: 1
+    max: 1
   resources:
     limits:
       memory: 256Mi
