@@ -10,6 +10,9 @@ spec:
   port: 8080
   ingresses:
     - https://aksel-sandbox.nav.no
+  env:
+    - name: SANDBOX_ORIGIN
+      value: https://aksel-sandbox.nav.no
   replicas:
     min: 2
     max: 2
@@ -32,9 +35,6 @@ spec:
     timeout: 1
     periodSeconds: 10
     failureThreshold: 3
-  prometheus:
-    enabled: true
-    path: /metrics
   # Static files only: no inbound service calls and no outbound traffic.
   accessPolicy:
     inbound:

@@ -11,10 +11,7 @@ let tempDir: string;
 let server: Server;
 let port: number;
 
-function fetchRaw(
-  urlPath: string,
-  options: { method?: string; host?: string } = {},
-) {
+function fetchRaw(urlPath: string, method = "GET") {
   return new Promise<{
     status: number;
     headers: Record<string, string | string[] | undefined>;
@@ -24,8 +21,7 @@ function fetchRaw(
       {
         port,
         path: urlPath,
-        method: options.method ?? "GET",
-        headers: options.host ? { host: options.host } : undefined,
+        method,
       },
       (res) => {
         let body = "";
@@ -52,7 +48,10 @@ beforeAll(async () => {
   writeFileSync(path.join(root, "index.0123456789abcdef0123.js"), "js");
   writeFileSync(path.join(tempDir, "secret.txt"), "secret");
 
-  server = createSandboxServer({ root, production: false });
+  server = createSandboxServer({
+    root,
+    origin: "https://sandbox.example",
+  });
   await new Promise<void>((resolve) => server.listen(0, resolve));
   port = (server.address() as AddressInfo).port;
 });
@@ -93,24 +92,16 @@ describe("Sandbox server", () => {
 
   test("does not redirect protocol-relative paths off-origin", async () => {
     const res = await fetchRaw("/a/..//preview");
-    expect(res.headers.location).toBe("/preview/");
+    expect(res.status).toBe(404);
+    expect(res.headers.location).toBeUndefined();
   });
 
   test("isolates the renderer and allows its own origin for WebKit", async () => {
-    const res = await fetchRaw("/frame.html", { host: "localhost:1234" });
+    const res = await fetchRaw("/frame.html");
     const csp = res.headers["content-security-policy"];
     expect(csp).toContain("sandbox allow-scripts");
     expect(csp).toContain("connect-src 'none'");
-    expect(csp).toContain(
-      "script-src-elem 'self' https://localhost:1234/ http://localhost:1234/;",
-    );
-  });
-
-  test("ignores a Host header that could inject CSP directives", async () => {
-    const res = await fetchRaw("/frame.html", { host: "evil.com;script-src" });
-    expect(res.headers["content-security-policy"]).toContain(
-      "script-src-elem 'self';",
-    );
+    expect(csp).toContain("script-src-elem 'self' https://sandbox.example/;");
   });
 
   test.each(["/../secret.txt", "/%2e%2e/secret.txt", "/..%2fsecret.txt"])(
@@ -123,24 +114,17 @@ describe("Sandbox server", () => {
   );
 
   test("only allows GET and HEAD", async () => {
-    const head = await fetchRaw("/", { method: "HEAD" });
+    const head = await fetchRaw("/", "HEAD");
     expect(head.status).toBe(200);
     expect(head.body).toBe("");
 
-    const post = await fetchRaw("/", { method: "POST" });
+    const post = await fetchRaw("/", "POST");
     expect(post.status).toBe(405);
     expect(post.headers.allow).toBe("GET, HEAD");
   });
 
-  test("exposes probes and request metrics", async () => {
+  test("exposes Nais probes", async () => {
     expect((await fetchRaw("/isalive")).status).toBe(200);
     expect((await fetchRaw("/isready")).status).toBe(200);
-
-    await fetchRaw("/missing.js");
-    const metrics = await fetchRaw("/metrics");
-    expect(metrics.body).toContain(
-      'aksel_sandbox_http_requests_total{status="404"}',
-    );
-    expect(metrics.body).not.toContain("isalive");
   });
 });

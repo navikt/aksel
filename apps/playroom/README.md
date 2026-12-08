@@ -10,7 +10,7 @@ It runs on its own origin so user-written examples never share an origin with ak
 
 - `playroom.config.ts`, `src/` - Playroom setup, components, snippets and themes
 - `public/` - static files copied into `dist` after `playroom build` (frame host, robots.txt)
-- `server/` - zero-dependency Node.js server for `dist`, with security headers and Nais probes (`/isalive`, `/isready`, `/metrics`). Node runs the `.mts` files directly (type stripping)
+- `server/` - zero-dependency Node.js server for `dist`, with security headers and Nais probes (`/isalive`, `/isready`). `SANDBOX_ORIGIN` sets the public origin (default `http://localhost:<PORT>`). Node runs the `.mts` files directly (type stripping)
 - `e2e/` - Playwright tests against the built app
 - `Dockerfile`, `.nais/app.yaml` - Nais app `aksel-sandbox` in prod-gcp
 

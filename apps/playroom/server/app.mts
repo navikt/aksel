@@ -1,46 +1,28 @@
-import { createReadStream } from "node:fs";
-import { stat } from "node:fs/promises";
-import type { IncomingMessage, Server, ServerResponse } from "node:http";
-import { createServer } from "node:http";
+import { readFileSync, readdirSync } from "node:fs";
+import { type Server, createServer } from "node:http";
 import path from "node:path";
 
 type SandboxServerOptions = {
   /** Folder containing the static Playroom build. */
   root: string;
-  /** Enables HSTS and `upgrade-insecure-requests`. */
-  production: boolean;
+  /** Public origin, e.g. `https://aksel-sandbox.nav.no`. HTTPS enables HSTS. */
+  origin: string;
 };
 
-type LogLevel = "info" | "error";
+type StaticFile = { body: Buffer; headers: Record<string, string> };
 
 const contentTypes: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
   ".png": "image/png",
   ".svg": "image/svg+xml",
-  ".ico": "image/x-icon",
-  ".woff2": "font/woff2",
 };
 
 /* Webpack output with a content hash in the file name never changes. */
 const hashedAsset = /(^|\.)[0-9a-f]{16,}\.(js|png|svg)$/;
-/* Strict pattern so the Host header cannot inject CSP directives. */
-const validHost = /^[a-zA-Z0-9.-]+(?::\d+)?$/;
-const probePaths = new Set(["/isalive", "/isready", "/metrics"]);
 
-function log(level: LogLevel, message: string, details?: object) {
-  const line = JSON.stringify({ level, message, ...details });
-  if (level === "error") {
-    console.error(line);
-  } else {
-    console.info(line);
-  }
-}
-
-function basePolicy(production: boolean) {
+function basePolicy(https: boolean) {
   return [
     "default-src 'self'",
     "script-src 'self'",
@@ -53,7 +35,7 @@ function basePolicy(production: boolean) {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
-    ...(production ? ["upgrade-insecure-requests"] : []),
+    ...(https ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
 }
 
@@ -63,20 +45,12 @@ function basePolicy(production: boolean) {
  * WebKit does not match `'self'` in sandboxed documents, so the renderer must
  * allow its own scripts by explicit origin.
  */
-function rendererPolicy(host: string | undefined, production: boolean) {
-  const scriptSources = ["'self'"];
-  if (host && validHost.test(host)) {
-    scriptSources.push(`https://${host}/`);
-    if (!production) {
-      scriptSources.push(`http://${host}/`);
-    }
-  }
-
+function rendererPolicy(origin: string) {
   return [
     "sandbox allow-scripts",
     "default-src 'self'",
     "script-src 'self' 'unsafe-eval'",
-    `script-src-elem ${scriptSources.join(" ")}`,
+    `script-src-elem 'self' ${origin}/`,
     "style-src 'self' 'unsafe-inline' https://cdn.nav.no",
     "font-src 'self' data: https://cdn.nav.no",
     "img-src 'self' data: blob: https://cdn.nav.no",
@@ -89,171 +63,95 @@ function rendererPolicy(host: string | undefined, production: boolean) {
   ].join("; ");
 }
 
-function securityHeaders(production: boolean) {
-  return {
+/**
+ * The build is small and immutable, so it is read once at startup.
+ * Only files found here are ever served, which rules out path traversal.
+ */
+function loadFiles(root: string, origin: string) {
+  // Derived from config, never from the request, so clients can't influence headers.
+  const https = new URL(origin).protocol === "https:";
+
+  const sharedHeaders = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
     "X-Robots-Tag": "noindex, nofollow",
-    ...(production && {
+    ...(https && {
       "Strict-Transport-Security": "max-age=63072000; includeSubDomains",
     }),
   };
-}
 
-function sendText(res: ServerResponse, status: number, body: string) {
-  res.writeHead(status, {
-    "Content-Type": "text/plain; charset=utf-8",
-    "Cache-Control": "no-store",
-  });
-  res.end(body);
-}
-
-async function findFile(filePath: string) {
-  const stats = await stat(filePath).catch(() => null);
-  if (stats?.isDirectory()) {
-    return { isDirectory: true, size: 0 };
-  }
-  return stats?.isFile() ? { isDirectory: false, size: stats.size } : null;
-}
-
-function createSandboxServer({
-  root,
-  production,
-}: SandboxServerOptions): Server {
-  const rootDir = path.resolve(root);
-  const requestCounts = new Map<number, number>();
-
-  function metrics() {
-    const lines = [
-      "# HELP aksel_sandbox_http_requests_total Total HTTP requests handled by aksel-sandbox.",
-      "# TYPE aksel_sandbox_http_requests_total counter",
-    ];
-    for (const [status, count] of requestCounts) {
-      lines.push(
-        `aksel_sandbox_http_requests_total{status="${status}"} ${count}`,
-      );
-    }
-    return `${lines.join("\n")}\n`;
-  }
-
-  async function handleRequest(req: IncomingMessage, res: ServerResponse) {
-    for (const [key, value] of Object.entries(securityHeaders(production))) {
-      res.setHeader(key, value);
-    }
-    res.setHeader("Content-Security-Policy", basePolicy(production));
-
-    if (req.method !== "GET" && req.method !== "HEAD") {
-      res.setHeader("Allow", "GET, HEAD");
-      sendText(res, 405, "Method not allowed");
-      return;
-    }
-
-    const url = new URL(req.url ?? "/", "http://localhost");
-
-    if (url.pathname === "/isalive" || url.pathname === "/isready") {
-      sendText(res, 200, "OK");
-      return;
-    }
-
-    if (url.pathname === "/metrics") {
-      res.writeHead(200, {
-        "Content-Type": "text/plain; version=0.0.4; charset=utf-8",
-        "Cache-Control": "no-store",
-      });
-      res.end(metrics());
-      return;
-    }
-
-    let pathname: string;
-    try {
-      pathname = decodeURIComponent(url.pathname);
-    } catch {
-      sendText(res, 400, "Bad request");
-      return;
-    }
-
-    let filePath = path.join(rootDir, pathname);
-    if (
-      pathname.includes("\0") ||
-      (filePath !== rootDir && !filePath.startsWith(rootDir + path.sep))
-    ) {
-      sendText(res, 404, "Not found");
-      return;
-    }
-
-    let file = await findFile(filePath);
-
-    if (file?.isDirectory) {
-      if (!pathname.endsWith("/")) {
-        // Relative asset paths in Playroom's HTML only resolve with a trailing slash
-        res.writeHead(308, {
-          Location: `${path.posix.normalize(url.pathname)}/${url.search}`,
-        });
-        res.end();
-        return;
-      }
-      filePath = path.join(filePath, "index.html");
-      file = await findFile(filePath);
-    }
-
-    if (!file || file.isDirectory) {
-      sendText(res, 404, "Not found");
-      return;
-    }
-
+  const files = new Map<string, StaticFile>();
+  // Recursive to include `preview/index.html`. `utf8` makes the entries strings, not Buffers.
+  for (const relativePath of readdirSync(root, {
+    recursive: true,
+    encoding: "utf8",
+  })) {
+    const filePath = path.join(root, relativePath);
     const fileName = path.basename(filePath);
-    if (fileName === "frame.html") {
-      res.setHeader(
-        "Content-Security-Policy",
-        rendererPolicy(req.headers.host, production),
-      );
+    const contentType = contentTypes[path.extname(fileName)];
+    // Skips directories and unknown file types, so nothing is served with a guessed type.
+    if (!contentType) {
+      continue;
     }
 
-    res.writeHead(200, {
-      "Content-Type":
-        contentTypes[path.extname(filePath)] ?? "application/octet-stream",
-      "Content-Length": file.size,
-      "Cache-Control": hashedAsset.test(fileName)
-        ? "public, max-age=31536000, immutable"
-        : "no-cache",
+    // URL keys always use `/`, and `index.html` is served at its folder path (`/`, `/preview/`).
+    const urlPath = `/${relativePath.split(path.sep).join("/")}`.replace(
+      /(^|\/)index\.html$/,
+      "$1",
+    );
+    // Headers are computed once per file, so each request is a single map lookup.
+    files.set(urlPath, {
+      body: readFileSync(filePath),
+      headers: {
+        ...sharedHeaders,
+        "Content-Type": contentType,
+        // Only the renderer runs user code, so only it gets the sandbox policy.
+        "Content-Security-Policy":
+          fileName === "frame.html"
+            ? rendererPolicy(origin)
+            : basePolicy(https),
+        // HTML and unhashed files are revalidated so a new deploy shows up right away.
+        "Cache-Control": hashedAsset.test(fileName)
+          ? "public, max-age=31536000, immutable"
+          : "no-cache",
+      },
     });
-
-    if (req.method === "HEAD") {
-      res.end();
-      return;
-    }
-
-    createReadStream(filePath)
-      .on("error", (error) => {
-        log("error", "Failed to stream file", { error: error.message });
-        res.destroy(error);
-      })
-      .pipe(res);
   }
+  return files;
+}
+
+function createSandboxServer({ root, origin }: SandboxServerOptions): Server {
+  const files = loadFiles(root, origin);
 
   return createServer((req, res) => {
-    res.once("finish", () => {
-      if (!probePaths.has(req.url ?? "")) {
-        requestCounts.set(
-          res.statusCode,
-          (requestCounts.get(res.statusCode) ?? 0) + 1,
-        );
-      }
-    });
+    const { pathname, search } = new URL(req.url ?? "/", origin);
 
-    handleRequest(req, res).catch((error: unknown) => {
-      log("error", "Request failed", {
-        error: error instanceof Error ? error.message : String(error),
-      });
-      if (res.headersSent) {
-        res.destroy();
-      } else {
-        sendText(res, 500, "Internal server error");
-      }
-    });
+    if (pathname === "/isalive" || pathname === "/isready") {
+      res.writeHead(200).end("OK");
+      return;
+    }
+
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      res.writeHead(405, { Allow: "GET, HEAD" }).end();
+      return;
+    }
+
+    const file = files.get(pathname);
+    if (file) {
+      res.writeHead(200, file.headers).end(file.body);
+      return;
+    }
+
+    // Playroom's relative asset paths only resolve with a trailing slash
+    if (files.has(`${pathname}/`)) {
+      res.writeHead(308, { Location: `${pathname}/${search}` }).end();
+      return;
+    }
+
+    res.writeHead(404, { "Content-Type": "text/plain" }).end("Not found");
   });
 }
 
-export { createSandboxServer, log };
+export { createSandboxServer };
 export type { SandboxServerOptions };
