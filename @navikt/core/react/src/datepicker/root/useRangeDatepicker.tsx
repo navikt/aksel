@@ -17,28 +17,28 @@ export type RangeValidationT = {
   to: DateValidationT & { isBeforeFrom?: boolean };
 };
 
-const getValidationMessage = (from = {}, to = {}): RangeValidationT => ({
-  from: {
-    isDisabled: false,
-    isWeekend: false,
-    isEmpty: false,
-    isInvalid: false,
-    isBefore: false,
-    isAfter: false,
-    isValidDate: true,
-    ...from,
-  },
-  to: {
-    isDisabled: false,
-    isWeekend: false,
-    isEmpty: false,
-    isInvalid: false,
-    isBefore: false,
-    isAfter: false,
-    isBeforeFrom: false,
-    isValidDate: true,
-    ...to,
-  },
+/*
+ * Builds each field explicitly instead of spreading: optional props accept `undefined`,
+ * so a spread could override the boolean defaults with `undefined` without a type error.
+ */
+const getDateValidation = (
+  val: Partial<DateValidationT> = {},
+): DateValidationT => ({
+  isDisabled: val.isDisabled ?? false,
+  isWeekend: val.isWeekend ?? false,
+  isEmpty: val.isEmpty ?? false,
+  isInvalid: val.isInvalid ?? false,
+  isBefore: val.isBefore ?? false,
+  isAfter: val.isAfter ?? false,
+  isValidDate: val.isValidDate ?? true,
+});
+
+const getValidationMessage = (
+  from: Partial<RangeValidationT["from"]> = {},
+  to: Partial<RangeValidationT["to"]> = {},
+): RangeValidationT => ({
+  from: getDateValidation(from),
+  to: { ...getDateValidation(to), isBeforeFrom: to.isBeforeFrom ?? false },
 });
 
 export interface UseRangeDatepickerOptions extends Omit<
