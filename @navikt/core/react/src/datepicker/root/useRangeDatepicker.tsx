@@ -116,9 +116,9 @@ type RangeT = (typeof RANGE)[keyof typeof RANGE];
 
 const fromValidation = (day: Date, opt?: UseRangeDatepickerOptions) => {
   const isBefore =
-    opt?.fromDate && day && differenceInCalendarDays(opt?.fromDate, day) > 0;
+    !!opt?.fromDate && !!day && differenceInCalendarDays(opt.fromDate, day) > 0;
   const isAfter =
-    opt?.toDate && day && differenceInCalendarDays(day, opt?.toDate) > 0;
+    !!opt?.toDate && !!day && differenceInCalendarDays(day, opt.toDate) > 0;
   const isDayValidDate = isValidDate(day);
 
   if (
@@ -129,8 +129,8 @@ const fromValidation = (day: Date, opt?: UseRangeDatepickerOptions) => {
     return {
       isValidDate: isDayValidDate,
       isInvalid: !isDayValidDate,
-      isWeekend: opt?.disableWeekends && isWeekend(day),
-      isDisabled: opt?.disabled && dateMatchModifiers(day, opt.disabled),
+      isWeekend: !!opt?.disableWeekends && isWeekend(day),
+      isDisabled: !!opt?.disabled && dateMatchModifiers(day, opt.disabled),
       isBefore,
       isAfter,
     };
@@ -150,9 +150,9 @@ const toValidation = (
   opt?: UseRangeDatepickerOptions,
 ) => {
   const isBefore =
-    opt?.fromDate && day && differenceInCalendarDays(opt?.fromDate, day) > 0;
+    !!opt?.fromDate && !!day && differenceInCalendarDays(opt.fromDate, day) > 0;
   const isAfter =
-    opt?.toDate && day && differenceInCalendarDays(day, opt?.toDate) > 0;
+    !!opt?.toDate && !!day && differenceInCalendarDays(day, opt.toDate) > 0;
 
   const isBeforeFrom =
     (from && differenceInCalendarDays(from, day) > 0) ?? false;
@@ -166,8 +166,8 @@ const toValidation = (
     return {
       isValidDate: isDayValidDate,
       isInvalid: !isDayValidDate,
-      isWeekend: opt?.disableWeekends && isWeekend(day),
-      isDisabled: opt?.disabled && dateMatchModifiers(day, opt.disabled),
+      isWeekend: !!opt?.disableWeekends && isWeekend(day),
+      isDisabled: !!opt?.disabled && dateMatchModifiers(day, opt.disabled),
       isBefore,
       isAfter,
       isBeforeFrom,

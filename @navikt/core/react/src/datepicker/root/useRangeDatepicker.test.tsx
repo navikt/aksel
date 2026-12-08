@@ -40,14 +40,19 @@ describe("useRangeDatepicker", () => {
       target: { value: "05.05.2024" },
     });
 
-    expect(onValidate).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        from: expect.objectContaining({ isValidDate: true }),
-        to: expect.objectContaining({
-          isBeforeFrom: false,
-          isValidDate: true,
-        }),
-      }),
-    );
+    const validDate = {
+      isDisabled: false,
+      isWeekend: false,
+      isEmpty: false,
+      isInvalid: false,
+      isBefore: false,
+      isAfter: false,
+      isValidDate: true,
+    };
+
+    expect(onValidate).toHaveBeenLastCalledWith({
+      from: validDate,
+      to: { ...validDate, isBeforeFrom: false },
+    });
   });
 });
