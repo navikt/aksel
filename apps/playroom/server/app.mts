@@ -126,7 +126,14 @@ function createSandboxServer({ root, origin }: SandboxServerOptions): Server {
   const files = loadFiles(root, origin);
 
   return createServer((req, res) => {
-    const { pathname, search } = new URL(req.url ?? "/", origin);
+    let url: URL;
+    try {
+      url = new URL(req.url ?? "/", origin);
+    } catch {
+      res.writeHead(400).end();
+      return;
+    }
+    const { pathname, search } = url;
 
     if (pathname === "/isalive" || pathname === "/isready") {
       res.writeHead(200).end("OK");
