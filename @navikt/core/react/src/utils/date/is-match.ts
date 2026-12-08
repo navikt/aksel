@@ -36,6 +36,17 @@ export function isMatch(day: Date, matchers: Matcher[]): boolean {
     if (isDateRange(matcher)) {
       return isDateInRange(day, matcher);
     }
+    if (isDateAfterType(matcher) && isDateBeforeType(matcher)) {
+      const matchesAfter =
+        isSameMonth(day, matcher.after) ||
+        differenceInCalendarDays(day, matcher.after) > 0;
+      const matchesBefore =
+        isSameMonth(day, matcher.before) ||
+        differenceInCalendarDays(matcher.before, day) > 0;
+      return differenceInCalendarDays(matcher.before, matcher.after) > 0
+        ? matchesAfter && matchesBefore
+        : matchesAfter || matchesBefore;
+    }
     if (isDateAfterType(matcher)) {
       return (
         isSameMonth(day, matcher.after) ||
