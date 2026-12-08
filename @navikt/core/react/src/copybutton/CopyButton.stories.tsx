@@ -197,12 +197,12 @@ const imageSrc = "https://placehold.co/600x400/png";
 export const CopyImage: Story = {
   render: () => (
     <div style={{ display: "grid", gap: "1rem", justifyItems: "start" }}>
-      <img src={imageSrc} alt="Plassholderbilde" width={300} />
+      <img src={imageSrc} alt="Placeholder" width={300} />
       <CopyButton
-        copyText="Plassholderbilde"
+        copyText="Placeholder"
         clipboardItem={() =>
           new ClipboardItem({
-            "text/plain": "Plassholderbilde",
+            "text/plain": "Placeholder",
             "image/png": fetch(imageSrc).then((res) => res.blob()),
           })
         }
