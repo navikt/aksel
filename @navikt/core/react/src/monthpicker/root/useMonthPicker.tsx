@@ -1,5 +1,4 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { dateMatchModifiers } from "react-day-picker";
 import { getLocaleFromString } from "../../utils/components/date/Date.locale";
 import type { DateInputProps } from "../../utils/components/date/input/DateInput";
 import {
@@ -282,7 +281,7 @@ export const useMonthpicker = (
     if (!isValidDate(month) || (disabled && isMatch(month, disabled))) {
       updateMonth(undefined);
       updateValidation({
-        isInvalid: isValidDate(month),
+        isInvalid: !isValidDate(month),
         isDisabled: disabled && isMatch(month, disabled),
         isValidMonth: false,
         isEmpty: !e.target.value,
@@ -292,13 +291,7 @@ export const useMonthpicker = (
       return;
     }
 
-    if (
-      isAfter ||
-      isBefore ||
-      (fromDate &&
-        toDate &&
-        !dateMatchModifiers(month, [{ from: fromDate, to: toDate }]))
-    ) {
+    if (isAfter || isBefore) {
       updateMonth(undefined);
       updateValidation({
         isValidMonth: false,
