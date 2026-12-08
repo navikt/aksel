@@ -147,9 +147,7 @@
   }
 }
 
-/* Print styles live in the `aksel.print` layer, which is declared before
-   `aksel.components.core.button`, so they cannot override
-   `.aksel-button { text-decoration: none }` from here. Underline
+/* Underline
    buttons rendered as links when printed, matching plain links. */
 @media print {
   .aksel-button:where(a) {
