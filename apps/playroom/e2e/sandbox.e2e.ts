@@ -47,12 +47,24 @@ test.describe("Aksel sandbox", () => {
       wrapper.getByRole("button", { name: "Button", exact: true }),
     ).toBeVisible();
     expect(await wrapper.evaluate(() => window.origin)).toBe("null");
+    await page.getByRole("button", { name: "Dismiss" }).click();
   });
 
-  test("a direct visit to the renderer is also isolated", async ({ page }) => {
+  test("direct frame links do not run the example", async ({ page }) => {
     await page.goto("/frame.html?code=42");
-    await expect(page.locator("#sandbox-wrapper")).toHaveText("42");
+    await expect(
+      page.getByText(
+        "Open the example in the Aksel Sandbox editor or preview.",
+      ),
+    ).toBeVisible();
+    await expect(page.locator("#sandbox-wrapper")).toHaveCount(0);
     expect(await page.evaluate(() => window.origin)).toBe("null");
+
+    await page.goto("/frame-host.html#?code=42");
+    expect(page.frames().map((frame) => frame.url())).toEqual([
+      page.url(),
+      "about:blank",
+    ]);
   });
 
   test("the renderer refuses to run examples if its CSP is missing", async ({

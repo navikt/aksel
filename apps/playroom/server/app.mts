@@ -41,7 +41,8 @@ function basePolicy(https: boolean) {
 
 /**
  * The renderer is the only page that evaluates user code, so it always runs in an
- * opaque origin without network access, even when opened directly.
+ * opaque origin. Connections and form submissions are blocked; selected
+ * image, font and style sources are allowed.
  * WebKit does not match `'self'` in sandboxed documents, so the renderer must
  * allow its own scripts by explicit origin.
  */
