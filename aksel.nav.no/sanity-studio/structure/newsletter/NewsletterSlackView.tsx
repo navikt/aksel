@@ -124,7 +124,12 @@ export const NewsletterSlackView = () => {
           />
           <CopyButton
             copyText={text}
-            copyHtml={toSlackHtml(text)}
+            clipboardItem={() =>
+              new ClipboardItem({
+                "text/plain": text,
+                "text/html": toSlackHtml(text),
+              })
+            }
             text="Kopier tekst"
             size="small"
             data-color="accent"

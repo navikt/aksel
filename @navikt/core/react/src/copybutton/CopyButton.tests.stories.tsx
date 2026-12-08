@@ -12,7 +12,8 @@ const meta: Meta<typeof CopyButton> = {
   render: (args) => <CopyButton {...args} />,
   args: {
     copyText: "Aksel",
-    copyHtml: "<b>Aksel</b>",
+    clipboardItem: () =>
+      new ClipboardItem({ "text/plain": "Aksel", "text/html": "<b>Aksel</b>" }),
     text: "Kopier",
     onActiveChange: fn(),
   },
@@ -55,7 +56,7 @@ function mockClipboard(succeeds: { write: boolean; writeText: boolean }) {
   };
 }
 
-export const CopiesHtmlAndText: Story = {
+export const CopiesClipboardItem: Story = {
   beforeEach: mockClipboard({ write: true, writeText: false }),
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -69,13 +70,13 @@ export const CopiesHtmlAndText: Story = {
     expect(clipboard.writeText).not.toHaveBeenCalled();
 
     const [item] = clipboard.write.mock.calls[0][0];
-    expect(item.types).toEqual(["text/html", "text/plain"]);
+    expect(item.types).toEqual(["text/plain", "text/html"]);
     expect(await (await item.getType("text/html")).text()).toBe("<b>Aksel</b>");
     expect(await (await item.getType("text/plain")).text()).toBe("Aksel");
   },
 };
 
-/* Copies only copyText when the browser can't copy HTML */
+/* Copies only copyText when the browser can't write the ClipboardItem */
 export const FallsBackToPlainText: Story = {
   beforeEach: mockClipboard({ write: false, writeText: true }),
   play: async ({ canvasElement, args }) => {

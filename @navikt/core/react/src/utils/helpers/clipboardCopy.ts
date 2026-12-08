@@ -1,19 +1,17 @@
-async function clipboardCopy(text: string, html?: string): Promise<boolean> {
+async function clipboardCopy(
+  text: string,
+  clipboardItem?: () => ClipboardItem,
+): Promise<boolean> {
   const copied =
-    (html && (await copyRichText(text, html))) || (await copyPlainText(text));
+    (clipboardItem && (await copyItem(clipboardItem))) ||
+    (await copyPlainText(text));
 
   return copied || promptCopy(text);
 }
 
-const copyRichText = (text: string, html: string) =>
-  tryCopy(() =>
-    navigator.clipboard.write([
-      new ClipboardItem({
-        "text/html": new Blob([html], { type: "text/html" }),
-        "text/plain": new Blob([text], { type: "text/plain" }),
-      }),
-    ]),
-  );
+/* The item is created inside tryCopy, so a missing ClipboardItem or a throwing callback falls back to plain text */
+const copyItem = (clipboardItem: () => ClipboardItem) =>
+  tryCopy(() => navigator.clipboard.write([clipboardItem()]));
 
 const copyPlainText = (text: string) =>
   tryCopy(() => navigator.clipboard.writeText(text));

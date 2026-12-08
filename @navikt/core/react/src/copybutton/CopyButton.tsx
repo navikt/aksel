@@ -29,12 +29,24 @@ interface CopyButtonProps
    */
   copyText: string;
   /**
-   * HTML to copy alongside `copyText`, for pasting rich text.
-   * Paste targets that support rich text use the HTML, others use `copyText`.
-   * Falls back to copying only `copyText` if the browser can't copy HTML.
-   * Sanitize untrusted content before passing it forward.
+   * Creates a `ClipboardItem` to copy instead of `copyText`, that couled be rich text (`text/html`), an image (`image/png`), or prepared content.
+   * The objects are created on click, and we fall back to copying `copyText` if the browser can't write the item.
+   *
+   * - Include `text/plain`, so the content can be pasted where rich content isn't supported.
+   * - Only one item is copied. Add several formats to the same item instead.
+   * - Return the item synchronously. Use promises as values for content that loads on click.
+   * - Images must be `image/png`. Convert other formats (e.g. JPEG, SVG) by drawing them on a canvas.
+   * - Sanitize untrusted HTML before passing it forward.
+   * @see [📝 ClipboardItem](https://developer.mozilla.org/en-US/docs/Web/API/ClipboardItem)
+   * @example
+   * clipboardItem={() =>
+   *   new ClipboardItem({
+   *     "text/plain": "Aksel: https://aksel.nav.no",
+   *     "text/html": '<a href="https://aksel.nav.no">Aksel</a>',
+   *   })
+   * }
    */
-  copyHtml?: string;
+  clipboardItem?: () => ClipboardItem;
   /**
    *  Optional text in button.
    */
@@ -89,7 +101,7 @@ const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
     {
       className,
       copyText,
-      copyHtml,
+      clipboardItem,
       text,
       activeText,
       variant,
@@ -112,7 +124,7 @@ const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
 
     const handleClick = async (event: React.MouseEvent<HTMLButtonElement>) => {
       const button = event.currentTarget;
-      const copied = await clipboardCopy(copyText, copyHtml);
+      const copied = await clipboardCopy(copyText, clipboardItem);
       if (!copied || !button.isConnected) {
         return;
       }
