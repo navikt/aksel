@@ -454,7 +454,11 @@ export const useRangeDatepicker = (
         "date",
         allowTwoDigitYear,
       );
-      if (validateDay(toDay)) {
+      const isWithinBounds =
+        (!fromDate || differenceInCalendarDays(fromDate, toDay) <= 0) &&
+        (!toDate || differenceInCalendarDays(toDay, toDate) <= 0);
+      const isBeforeFrom = differenceInCalendarDays(day, toDay) > 0;
+      if (validateDay(toDay) && isWithinBounds && !isBeforeFrom) {
         updateRange({ from: day, to: toDay });
         setMonth(day);
         updateValidation();
