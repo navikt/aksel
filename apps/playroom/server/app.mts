@@ -26,7 +26,7 @@ const contentTypes: Record<string, string> = {
 };
 
 /* Webpack output with a content hash in the file name never changes. */
-const hashedAsset = /(^|\.)[0-9a-f]{16,}\.(js|png)$/;
+const hashedAsset = /(^|\.)[0-9a-f]{16,}\.(js|png|svg)$/;
 /* Strict pattern so the Host header cannot inject CSP directives. */
 const validHost = /^[a-zA-Z0-9.-]+(?::\d+)?$/;
 const probePaths = new Set(["/isalive", "/isready", "/metrics"]);

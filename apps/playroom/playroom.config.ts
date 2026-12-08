@@ -4,6 +4,13 @@ import type { PlayroomConfig } from "playroom";
 // `public/` (frame-host and robots.txt) is only copied into `dist` on build.
 // Use `yarn build && yarn serve` to test the sandboxed renderer locally.
 
+const playroomStatic = path.join(
+  path.dirname(require.resolve("playroom/package.json")),
+  "dist/static",
+);
+// Same icon as aksel.nav.no. It adapts to dark mode itself.
+const favicon = path.resolve("./public/favicon.svg");
+
 module.exports = {
   baseUrl: "./",
   components: path.resolve("./src/components.ts"),
@@ -26,6 +33,13 @@ module.exports = {
 </GlobalAlert>
   `,
   webpackConfig: () => ({
+    resolve: {
+      // Playroom swaps in its own favicon at runtime, so replace the imported files.
+      alias: {
+        [path.join(playroomStatic, "favicon.png")]: favicon,
+        [path.join(playroomStatic, "favicon-inverted.png")]: favicon,
+      },
+    },
     module: {
       rules: [
         {
@@ -46,6 +60,11 @@ module.exports = {
               },
             },
           ],
+        },
+        {
+          test: /\.svg$/i,
+          include: [favicon],
+          type: "asset/resource",
         },
         {
           test: /\.css$/i,
