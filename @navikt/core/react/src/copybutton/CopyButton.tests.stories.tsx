@@ -33,7 +33,7 @@ function tick() {
   return new Promise<void>((resolve) => setTimeout(resolve, 0));
 }
 
-/* navigator.clipboard is a getter on Navigator.prototype, so an own property shadows it until deleted */
+/* navigator.clipboard is read-only, so the mock is added directly on navigator and deleted afterwards to restore the real clipboard */
 function mockClipboard(succeeds: { write: boolean; writeText: boolean }) {
   return () => {
     const result = (success: boolean) => () =>

@@ -134,6 +134,7 @@ const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
       latestCopy.current = new AbortController();
       const { signal } = latestCopy.current;
 
+      // handleClick waits for the confirmation that copying has finished
       const copied = await clipboardCopy(copyText, clipboardItem, signal);
       if (!copied || signal.aborted || !button.isConnected) {
         return;
