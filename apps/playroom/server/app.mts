@@ -145,7 +145,7 @@ function createSandboxServer({ root, origin }: SandboxServerOptions): Server {
       return;
     }
 
-    const file = files.get(pathname);
+    const file = files.get(pathname.replace(/(^|\/)index\.html$/, "$1"));
     if (file) {
       res.writeHead(200, file.headers).end(file.body);
       return;
