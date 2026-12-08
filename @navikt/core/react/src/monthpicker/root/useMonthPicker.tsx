@@ -290,13 +290,7 @@ export const useMonthpicker = (
       return;
     }
 
-    if (
-      isAfter ||
-      isBefore ||
-      (fromDate &&
-        toDate &&
-        !dateMatchModifiers(month, [{ from: fromDate, to: toDate }]))
-    ) {
+    if (isAfter || isBefore) {
       updateMonth(undefined);
       updateValidation({
         isValidMonth: false,

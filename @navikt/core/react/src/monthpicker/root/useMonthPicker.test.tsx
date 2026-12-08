@@ -52,4 +52,54 @@ describe("useMonthpicker", () => {
       isAfter: false,
     });
   });
+
+  test("accepts boundary months when bounds fall mid-month", () => {
+    const onValidate = vi.fn<(val: MonthValidationT) => void>();
+    const onMonthChange = vi.fn<(date?: Date) => void>();
+
+    render(
+      <MonthPickerHookHarness
+        locale="nb"
+        fromDate={new Date(2019, 7, 23)}
+        toDate={new Date(2024, 1, 23)}
+        onValidate={onValidate}
+        onMonthChange={onMonthChange}
+      />,
+    );
+
+    const input = screen.getByLabelText("month");
+    fireEvent.change(input, { target: { value: "08.2019" } });
+    expect(onMonthChange).toHaveBeenLastCalledWith(new Date(2019, 7, 1));
+    expect(onValidate).toHaveBeenLastCalledWith({
+      isValidMonth: true,
+      isInvalid: false,
+      isDisabled: false,
+      isEmpty: false,
+      isBefore: false,
+      isAfter: false,
+    });
+
+    fireEvent.change(input, { target: { value: "02.2024" } });
+    expect(onMonthChange).toHaveBeenLastCalledWith(new Date(2024, 1, 1));
+    expect(onValidate).toHaveBeenLastCalledWith({
+      isValidMonth: true,
+      isInvalid: false,
+      isDisabled: false,
+      isEmpty: false,
+      isBefore: false,
+      isAfter: false,
+    });
+
+    fireEvent.change(input, { target: { value: "07.2019" } });
+    expect(onMonthChange).toHaveBeenLastCalledWith(undefined);
+    expect(onValidate).toHaveBeenLastCalledWith(
+      expect.objectContaining({ isValidMonth: false, isBefore: true }),
+    );
+
+    fireEvent.change(input, { target: { value: "03.2024" } });
+    expect(onMonthChange).toHaveBeenLastCalledWith(undefined);
+    expect(onValidate).toHaveBeenLastCalledWith(
+      expect.objectContaining({ isValidMonth: false, isAfter: true }),
+    );
+  });
 });
