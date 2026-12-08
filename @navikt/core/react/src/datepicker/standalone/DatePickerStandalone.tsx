@@ -23,6 +23,12 @@ interface DatePickerStandaloneDefaultProps extends Omit<
    * Datepicker classname
    */
   className?: string;
+  /**
+   * Displays 6 weeks to avoid layout shifts when navigating between months.
+   * Dates from adjacent months are shown and can be selected.
+   * @default false
+   */
+  fixedWeeks?: boolean;
 }
 
 type StandaloneConditionalModeProps = SingleMode | MultipleMode | RangeMode;
@@ -47,6 +53,7 @@ export const DatePickerStandalone: DatePickerStandaloneType = forwardRef<
       defaultSelected,
       onSelect,
       mode,
+      fixedWeeks = false,
       ...rest
     },
     ref,
@@ -77,6 +84,7 @@ export const DatePickerStandalone: DatePickerStandaloneType = forwardRef<
             handleSelect={setValue}
             selected={value as any}
             mode={mode as any}
+            fixedWeeks={fixedWeeks}
           />
         </div>
       </DateTranslationContextProvider>

@@ -417,6 +417,7 @@ export const WeekNumber = () => {
       <DatePicker.Standalone showWeekNumber today={new Date("2006-07-01")} />
       <DatePicker.Standalone
         showWeekNumber
+        fixedWeeks
         mode="multiple"
         onWeekNumberClick={(_, dates) => handleWeekClick(dates)}
         onSelect={(dates) => dates && setDays(dates)}
@@ -426,6 +427,7 @@ export const WeekNumber = () => {
       />
       <DatePicker.Standalone
         showWeekNumber
+        fixedWeeks
         mode="multiple"
         onWeekNumberClick={(_, dates) => handleWeekClick(dates)}
         onSelect={(dates) => dates && setDays(dates)}
