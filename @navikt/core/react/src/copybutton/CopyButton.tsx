@@ -1,4 +1,9 @@
-import React, { type ButtonHTMLAttributes, forwardRef, useState } from "react";
+import React, {
+  type ButtonHTMLAttributes,
+  forwardRef,
+  useRef,
+  useState,
+} from "react";
 import { CheckmarkIcon, FilesIcon } from "@navikt/aksel-icons";
 import type { AkselStatusColorRole } from "@navikt/ds-tokens/types";
 import { Button, type ButtonProps } from "../button";
@@ -121,10 +126,18 @@ const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
     const [active, setActive] = useState(false);
     const translate = useI18n("CopyButton");
     const timeout = useTimeout();
+    const latestCopy = useRef<AbortController | null>(null);
 
     const handleClick = async (event: React.MouseEvent<HTMLButtonElement>) => {
       const button = event.currentTarget;
-      const copied = await clipboardCopy(copyText, clipboardItem);
+      latestCopy.current?.abort();
+      latestCopy.current = new AbortController();
+
+      const copied = await clipboardCopy(
+        copyText,
+        clipboardItem,
+        latestCopy.current.signal,
+      );
       if (!copied || !button.isConnected) {
         return;
       }

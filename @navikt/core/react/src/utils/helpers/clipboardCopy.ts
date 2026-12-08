@@ -1,12 +1,13 @@
 async function clipboardCopy(
   text: string,
   clipboardItem?: () => ClipboardItem,
+  signal?: AbortSignal,
 ): Promise<boolean> {
-  const copied =
-    (clipboardItem && (await copyItem(clipboardItem))) ||
-    (await copyPlainText(text));
+  if (clipboardItem && (await copyItem(clipboardItem))) {
+    return true;
+  }
 
-  return copied || promptCopy(text);
+  return !signal?.aborted && ((await copyPlainText(text)) || promptCopy(text)); //skip the fallback if a newer copy has started
 }
 
 /* The item is created inside tryCopy, so a missing ClipboardItem or a throwing callback falls back to plain text */
