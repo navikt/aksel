@@ -271,7 +271,7 @@ export const CustomStepContent: StoryFn<typeof Coach> = () => {
           id: "direct",
           type: "dialog",
           content: (
-            <Coach.Step>
+            <>
               <Coach.Title>Direct custom content</Coach.Title>
               <Coach.Description>
                 This layout is a React node.
@@ -284,7 +284,7 @@ export const CustomStepContent: StoryFn<typeof Coach> = () => {
                   <Button>Neste</Button>
                 </Coach.NextTrigger>
               </Coach.Footer>
-            </Coach.Step>
+            </>
           ),
         },
         {
@@ -293,7 +293,7 @@ export const CustomStepContent: StoryFn<typeof Coach> = () => {
           anchorRef: buttonRef,
           title: "Callback custom content",
           content: ({ isLast }) => (
-            <Coach.Step>
+            <>
               <Coach.Title>Callback custom content</Coach.Title>
               <Coach.Description>
                 The callback receives the current step position.
@@ -312,7 +312,7 @@ export const CustomStepContent: StoryFn<typeof Coach> = () => {
                   </Coach.NextTrigger>
                 )}
               </Coach.Footer>
-            </Coach.Step>
+            </>
           ),
         },
       ]}
@@ -623,7 +623,7 @@ export const SingleStepCustomContent: StoryFn<typeof Coach> = () => {
           title: "Opprett ny",
           description: "Standardtekst som kan brukes eller overstyres.",
           content: (
-            <Coach.Step>
+            <>
               <Coach.Title>Opprett ny</Coach.Title>
               <Coach.Description>
                 Dette innholdet erstatter hele standardoppsettet.
@@ -636,7 +636,7 @@ export const SingleStepCustomContent: StoryFn<typeof Coach> = () => {
                   </Button>
                 </Coach.NextTrigger>
               </Coach.Footer>
-            </Coach.Step>
+            </>
           ),
         },
       ]}

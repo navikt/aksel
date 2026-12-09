@@ -10,9 +10,7 @@ type CoachTitleProps = React.HTMLAttributes<HTMLHeadingElement>;
  * @see 🏷️ {@link CoachTitleProps}
  * @example
  * ```jsx
- *  <Coach.Step>
- *      <Coach.Title>Coach title</Coach.Title>
- *  </Coach.Step>
+ * <Coach.Title>Coach title</Coach.Title>
  * ```
  */
 const CoachTitle = forwardRef<HTMLHeadingElement, CoachTitleProps>(

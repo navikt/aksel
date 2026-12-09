@@ -1,7 +1,6 @@
 "use client";
 export {
   Coach,
-  CoachStep,
   CoachTitle,
   CoachDescription,
   CoachFooter,
@@ -21,7 +20,6 @@ export type {
   CoachStepItem,
   CoachStepTarget,
   CoachProps,
-  CoachStepProps,
   CoachTitleProps,
   CoachDescriptionProps,
   CoachFooterProps,

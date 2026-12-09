@@ -9,7 +9,6 @@ import {
   CoachNextTrigger,
   CoachPreviousTrigger,
   CoachProgress,
-  CoachStep,
   CoachTitle,
 } from "./index";
 
@@ -17,7 +16,6 @@ const metadata: ComponentMetadata = {
   name: "Coach",
   components: {
     Coach,
-    "Coach.Step": CoachStep,
     "Coach.Beacon": CoachBeacon,
     "Coach.Progress": CoachProgress,
     "Coach.Title": CoachTitle,

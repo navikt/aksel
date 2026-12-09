@@ -123,6 +123,16 @@ function getCenter(element: Element) {
   return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
 }
 
+// Synced pulses start at the document timeline origin, so they share one phase.
+function expectPulseSynced(container: Element | null) {
+  const pulse = container?.querySelector(".aksel-coach__beacon-pulse");
+  const animations = pulse?.getAnimations() ?? [];
+  expect(animations).not.toHaveLength(0);
+  for (const animation of animations) {
+    expect(animation.startTime).toBe(0);
+  }
+}
+
 function CustomKeyboardStep({
   title,
   isFirst,
@@ -133,7 +143,7 @@ function CustomKeyboardStep({
   isLast: boolean;
 }) {
   return (
-    <Coach.Step>
+    <>
       <Coach.Title>{title}</Coach.Title>
       <Coach.Progress />
       <input aria-label="Name" defaultValue="Coach" />
@@ -177,7 +187,7 @@ function CustomKeyboardStep({
           </Coach.NextTrigger>
         )}
       </Coach.Footer>
-    </Coach.Step>
+    </>
   );
 }
 
@@ -193,7 +203,7 @@ function StatefulCustomStep({
   const [value, setValue] = useState("");
 
   return (
-    <Coach.Step>
+    <>
       <Coach.Title>{title}</Coach.Title>
       <label>
         Favorite color
@@ -208,7 +218,7 @@ function StatefulCustomStep({
           <Button>Close</Button>
         </Coach.CloseTrigger>
       </Coach.Footer>
-    </Coach.Step>
+    </>
   );
 }
 
@@ -226,7 +236,7 @@ function ContextUpdateStep({
   onRemoveLastStep: () => void;
 }) {
   return (
-    <Coach.Step>
+    <>
       <Coach.Title>Step {index + 1}</Coach.Title>
       <p>
         index: {index}, total: {totalSteps}, first: {String(isFirst)}, last:{" "}
@@ -251,7 +261,7 @@ function ContextUpdateStep({
           </Coach.NextTrigger>
         )}
       </Coach.Footer>
-    </Coach.Step>
+    </>
   );
 }
 
@@ -367,7 +377,7 @@ export const ShrinkingSteps: Story = {
         ? {
             ...step,
             content: (
-              <Coach.Step>
+              <>
                 <Coach.Title>{step.title}</Coach.Title>
                 <Coach.Progress />
                 <p>{step.id.toUpperCase()}</p>
@@ -382,7 +392,7 @@ export const ShrinkingSteps: Story = {
                     Remove active step
                   </Button>
                 </Coach.Footer>
-              </Coach.Step>
+              </>
             ),
           }
         : step,
@@ -640,7 +650,7 @@ function NestedEscapeContent({
   const [open, setOpen] = useState(false);
 
   return (
-    <Coach.Step>
+    <>
       <Coach.Title>{title}</Coach.Title>
       <Coach.Progress />
       <input
@@ -675,7 +685,7 @@ function NestedEscapeContent({
           </Coach.NextTrigger>
         )}
       </Coach.Footer>
-    </Coach.Step>
+    </>
   );
 }
 
@@ -934,7 +944,7 @@ export const OverrideOneStep: Story = {
         ? {
             ...step,
             content: ({ index }: CoachStepContentContext) => (
-              <Coach.Step>
+              <>
                 <Coach.Title id="custom-step-title">
                   Custom {step.title}
                 </Coach.Title>
@@ -950,7 +960,7 @@ export const OverrideOneStep: Story = {
                     <Button>Continue</Button>
                   </Coach.NextTrigger>
                 </Coach.Footer>
-              </Coach.Step>
+              </>
             ),
           }
         : step,
@@ -1191,7 +1201,7 @@ export const DisabledNextInitialFocus: StoryObj<{ loading: boolean }> = {
       steps={dialogSteps.map((step) => ({
         ...step,
         content: (
-          <Coach.Step>
+          <>
             <Coach.Title>{step.title}</Coach.Title>
             <Coach.Footer>
               <Coach.CloseTrigger>
@@ -1203,7 +1213,7 @@ export const DisabledNextInitialFocus: StoryObj<{ loading: boolean }> = {
                 </Button>
               </Coach.NextTrigger>
             </Coach.Footer>
-          </Coach.Step>
+          </>
         ),
       }))}
     />
@@ -1247,7 +1257,7 @@ export const SingleStepCustomContent: Story = {
         description: "Default description",
         image: <svg role="img" aria-label="Illustration" />,
         content: (
-          <Coach.Step>
+          <>
             <Coach.Title>Custom illustration layout</Coach.Title>
             <Coach.Description>
               The custom layout explicitly selects its content.
@@ -1261,7 +1271,7 @@ export const SingleStepCustomContent: Story = {
                 <Button>Done</Button>
               </Coach.NextTrigger>
             </Coach.Footer>
-          </Coach.Step>
+          </>
         ),
       },
     ],
@@ -1305,7 +1315,7 @@ export const SingleAnchorWithCustomContent: StoryObj<
               title: "Unused title",
               "aria-labelledby": "custom-anchor-label",
               content: (
-                <Coach.Step>
+                <>
                   <Coach.Title>Custom title</Coach.Title>
                   <Coach.Description id="custom-anchor-label">
                     Custom accessible name
@@ -1315,7 +1325,7 @@ export const SingleAnchorWithCustomContent: StoryObj<
                       <Button>Done</Button>
                     </Coach.NextTrigger>
                   </Coach.Footer>
-                </Coach.Step>
+                </>
               ),
             },
           ]}
@@ -1564,7 +1574,7 @@ export const BeaconWithCustomStep: StoryObj = {
             title: "Default title",
             description: "Default description",
             content: (
-              <Coach.Step>
+              <>
                 <Coach.Title>Custom title</Coach.Title>
                 <Coach.Description>Custom description</Coach.Description>
                 <Coach.Footer>
@@ -1572,7 +1582,7 @@ export const BeaconWithCustomStep: StoryObj = {
                     <Button>Done</Button>
                   </Coach.CloseTrigger>
                 </Coach.Footer>
-              </Coach.Step>
+              </>
             ),
           },
         ]}
@@ -1587,14 +1597,18 @@ export const BeaconWithCustomStep: StoryObj = {
     const target = canvas.getByRole("button", { name: "Target" });
     const beacon = await canvas.findByRole("button", { name: "Show help" });
     expect(canvas.queryByText("Default description")).toBeNull();
+    expectPulseSynced(beacon);
     await userEvent.click(beacon);
     const popup = await canvas.findByRole("dialog", { name: "Custom title" });
+    // The step's beacon continues the launcher's pulse instead of restarting it.
+    expectPulseSynced(popup.parentElement);
     expect(within(popup).getByText("Custom description")).toBeVisible();
     expect(within(popup).queryByText("Default description")).toBeNull();
     await userEvent.click(within(popup).getByRole("button", { name: "Done" }));
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
     expect(canvas.getByRole("button", { name: "Target" })).toBe(target);
     await waitFor(() => expect(beacon).toHaveFocus());
+    expectPulseSynced(beacon);
     await userEvent.click(beacon);
     await canvas.findByRole("dialog", { name: "Custom title" });
   },
@@ -1723,7 +1737,7 @@ export const DynamicAnchorMountAndUnmount: StoryObj = {
               anchorRef,
               title: "Dynamic step",
               content: (
-                <Coach.Step>
+                <>
                   <Coach.Title>Dynamic step</Coach.Title>
                   <Coach.Footer>
                     <Button onClick={() => setMounted((prev) => !prev)}>
@@ -1733,7 +1747,7 @@ export const DynamicAnchorMountAndUnmount: StoryObj = {
                       <Button>Close</Button>
                     </Coach.CloseTrigger>
                   </Coach.Footer>
-                </Coach.Step>
+                </>
               ),
             },
           ]}

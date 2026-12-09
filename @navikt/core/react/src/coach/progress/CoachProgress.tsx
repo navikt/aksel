@@ -16,11 +16,7 @@ interface CoachProgressProps extends Omit<
  * @see 🏷️ {@link CoachProgressProps}
  * @example
  * ```jsx
- *  <Coach.Step>
- *      <Coach.Progress />
- *      <Coach.Title>Coach title</Coach.Title>
- *      <Coach.Description>Coach description</Coach.Description>
- *  </Coach.Step>
+ * <Coach.Progress />
  * ```
  */
 const CoachProgress = forwardRef<HTMLParagraphElement, CoachProgressProps>(

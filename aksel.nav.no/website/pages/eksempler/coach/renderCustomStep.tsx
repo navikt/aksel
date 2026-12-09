@@ -20,7 +20,7 @@ function CustomStep({
   const [selected, setSelected] = useState(false);
 
   return (
-    <Coach.Step>
+    <>
       <Coach.Title>{title}</Coach.Title>
       {image && <Coach.Image>{image}</Coach.Image>}
       <Coach.Progress />
@@ -44,7 +44,7 @@ function CustomStep({
           </Coach.NextTrigger>
         )}
       </Coach.Footer>
-    </Coach.Step>
+    </>
   );
 }
 

@@ -7,10 +7,7 @@ type CoachDescriptionProps = React.HTMLAttributes<HTMLDivElement>;
  * @see 🏷️ {@link CoachDescriptionProps}
  * @example
  * ```jsx
- *  <Coach.Step>
- *       <Coach.Title>Coach title</Coach.Title>
- *       <Coach.Description>Coach description</Coach.Description>
- *  </Coach.Step>
+ * <Coach.Description>Coach description</Coach.Description>
  * ```
  */
 const CoachDescription = forwardRef<HTMLDivElement, CoachDescriptionProps>(

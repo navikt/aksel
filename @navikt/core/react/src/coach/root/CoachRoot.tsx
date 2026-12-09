@@ -20,7 +20,6 @@ import {
   CoachProgress,
   type CoachProgressProps,
 } from "../progress/CoachProgress";
-import { CoachStep, type CoachStepProps } from "../step/CoachStep";
 import { CoachStepRendererInternal } from "../step/CoachStepRendererInternal";
 import { CoachTitle, type CoachTitleProps } from "../title/CoachTitle";
 import {
@@ -92,10 +91,6 @@ const CoachRoot = (props: CoachProps) => {
  */
 const Coach = Object.assign(CoachRoot, {
   /**
-   * @see 🏷️ {@link CoachStepProps}
-   */
-  Step: CoachStep,
-  /**
    * @see 🏷️ {@link CoachTitleProps}
    */
   Title: CoachTitle,
@@ -143,7 +138,6 @@ export {
   CoachNextTrigger,
   CoachPreviousTrigger,
   CoachProgress,
-  CoachStep,
   CoachTitle,
 };
 
@@ -163,7 +157,6 @@ export type {
   CoachStepContent,
   CoachStepContentContext,
   CoachStepItem,
-  CoachStepProps,
   CoachStepTarget,
   CoachTitleProps,
 };

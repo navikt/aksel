@@ -13,7 +13,6 @@ import { CoachTitle } from "../title/CoachTitle";
 import { CoachCloseTrigger } from "../trigger/CoachCloseTrigger";
 import { CoachNextTrigger } from "../trigger/CoachNextTrigger";
 import { CoachPreviousTrigger } from "../trigger/CoachPreviousTrigger";
-import { CoachStep } from "./CoachStep";
 
 interface CoachDefaultStepInternalProps {
   step: CoachStepItem;
@@ -29,7 +28,7 @@ const CoachDefaultStepInternal = ({ step }: CoachDefaultStepInternalProps) => {
   const title = step.title && <CoachTitle>{step.title}</CoachTitle>;
 
   return (
-    <CoachStep>
+    <>
       <div className="aksel-coach__top-bar">
         {titleInTopBar ? title : <CoachProgress />}
         <Spacer />
@@ -61,7 +60,7 @@ const CoachDefaultStepInternal = ({ step }: CoachDefaultStepInternalProps) => {
           </Button>
         </CoachNextTrigger>
       </CoachFooter>
-    </CoachStep>
+    </>
   );
 };
 

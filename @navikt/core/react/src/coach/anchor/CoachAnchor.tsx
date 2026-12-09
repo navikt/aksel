@@ -16,6 +16,7 @@ import { getSideAndAlignFromPlacement } from "../../utils/components/floating/Fl
 import { cl } from "../../utils/helpers";
 import { useOpenChangeAnimationComplete } from "../../utils/hooks";
 import type { CoachBeaconPlacement } from "../Coach.types";
+import { CoachBeaconPulse } from "../beacon/CoachBeaconPulse";
 import {
   ARROW_HEIGHT,
   ARROW_PADDING,
@@ -164,8 +165,7 @@ const CoachAnchor = forwardRef<HTMLDivElement, CoachAnchorProps>(
           style={{ left: beacon?.x, top: beacon?.y }}
           aria-hidden
         >
-          <span className="aksel-coach__beacon-pulse" />
-          <span className="aksel-coach__beacon" />
+          <CoachBeaconPulse />
         </span>
         <div
           {...restProps}
