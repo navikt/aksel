@@ -39,7 +39,8 @@ interface CopyButtonProps
    *
    * - Include `text/plain`, so the content can be pasted where rich content isn't supported.
    * - Only one item is copied. Add several formats to the same item instead.
-   * - Return the item synchronously. Use promises as values for content that loads on click.
+   * - Don't make the function `async`. Some browsers (e.g. Safari) only allow copying during the click.
+   *   For content that loads on click, pass a promise as the value instead (see the second example).
    * - Images must be `image/png`. Convert other formats (e.g. JPEG, SVG) by drawing them on a canvas.
    * - Sanitize untrusted HTML before passing it forward.
    * @see [📝 ClipboardItem](https://developer.mozilla.org/en-US/docs/Web/API/ClipboardItem)
@@ -48,6 +49,13 @@ interface CopyButtonProps
    *   new ClipboardItem({
    *     "text/plain": "Aksel: https://aksel.nav.no",
    *     "text/html": '<a href="https://aksel.nav.no">Aksel</a>',
+   *   })
+   * }
+   * @example
+   * clipboardItem={() =>
+   *   new ClipboardItem({
+   *     "text/plain": "Diagram",
+   *     "image/png": fetch("/diagram.png").then((res) => res.blob()),
    *   })
    * }
    */
@@ -126,17 +134,21 @@ const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
     const [active, setActive] = useState(false);
     const translate = useI18n("CopyButton");
     const timeout = useTimeout();
-    const latestCopy = useRef<AbortController | null>(null);
+    const copying = useRef(false);
 
     const handleClick = async (event: React.MouseEvent<HTMLButtonElement>) => {
+      // ignore clicks while a copy is in progress
+      if (copying.current) {
+        return;
+      }
       const button = event.currentTarget;
-      latestCopy.current?.abort();
-      latestCopy.current = new AbortController();
-      const { signal } = latestCopy.current;
 
-      // handleClick waits for the confirmation that copying has finished
-      const copied = await clipboardCopy(copyText, clipboardItem, signal);
-      if (!copied || signal.aborted || !button.isConnected) {
+      copying.current = true;
+      const copied = await clipboardCopy(copyText, clipboardItem);
+      copying.current = false;
+
+      // only confirm a successful copy while the button is visible
+      if (!copied || !button.isConnected) {
         return;
       }
 
