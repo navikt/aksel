@@ -115,44 +115,25 @@ interface CoachProps {
    */
   steps: readonly CoachStepItem[];
   /**
-   * Controls whether the tour is open.
-   * When omitted, Coach.Beacon opens the tour using internal state.
+   * Zero-based index of the active step, or `null` when the tour is closed.
+   * When omitted, the active step is managed internally.
    */
-  open?: boolean;
+  activeStep?: number | null;
   /**
-   * Initial open state when uncontrolled.
-   * @default false
+   * Initial active step when uncontrolled. Use `null` to start closed.
+   * @default null
    */
-  defaultOpen?: boolean;
+  defaultActiveStep?: number | null;
   /**
-   * Called when Coach.Beacon opens the tour, or when the tour closes.
+   * Called when the active step changes, or when the tour opens or closes.
+   * Requests `0` when Coach.Beacon opens the tour and `null` when it closes.
    */
-  onOpenChange?: (open: boolean) => void;
+  onActiveStepChange?: (step: number | null) => void;
   /**
    * Called when the final primary button or Coach.NextTrigger on the last step is activated.
-   * Not called when dismissed with Escape, Coach.CloseTrigger or by changing open externally.
+   * Not called when dismissed with Escape, Coach.CloseTrigger or by changing activeStep externally.
    */
   onFinish?: () => void;
-  /**
-   * Active step index when controlled.
-   */
-  step?: number;
-  /**
-   * Initial active step index when uncontrolled.
-   * @default 0
-   */
-  defaultStep?: number;
-  /**
-   * Called when the active step changes.
-   */
-  onStepChange?: (step: number) => void;
-  /**
-   * Resets the uncontrolled step to `defaultStep` when the tour closes.
-   * Set to `false` to resume from the last active step when reopened.
-   * Has no effect when `step` is controlled.
-   * @default true
-   */
-  resetOnClose?: boolean;
   /**
    * Translations for buttons in the coach component: Next, Previous, Close.
    */

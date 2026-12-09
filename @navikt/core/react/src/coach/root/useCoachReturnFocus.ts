@@ -8,10 +8,10 @@ import type { CoachTourTrigger } from "./CoachRoot.context";
  */
 function useCoachReturnFocus({
   open,
-  setOpen,
+  setActiveStep,
 }: {
   open: boolean;
-  setOpen: (open: boolean) => void;
+  setActiveStep: (step: number | null) => void;
 }) {
   const pendingTriggerRef = useRef<CoachTourTrigger | null>(null);
 
@@ -19,9 +19,9 @@ function useCoachReturnFocus({
     (trigger?: CoachTourTrigger) => {
       const nextTrigger = trigger ?? null;
       pendingTriggerRef.current = nextTrigger;
-      setOpen(true);
+      setActiveStep(0);
 
-      // If a controlled owner ignores setOpen(true) (e.g. open={false} stays false),
+      // If a controlled owner ignores the request to start the tour,
       // clear the pending beacon after this event so a later "Start tour" button won't restore focus to it.
       queueMicrotask(() => {
         if (pendingTriggerRef.current === nextTrigger) {
@@ -29,7 +29,7 @@ function useCoachReturnFocus({
         }
       });
     },
-    [setOpen],
+    [setActiveStep],
   );
 
   // Restore focus when the tour closes (or unmounts while open): beacon first, then its anchor, then the element focused before opening.

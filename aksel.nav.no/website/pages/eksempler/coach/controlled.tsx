@@ -5,16 +5,16 @@ import { withDsExample } from "@/web/examples/withDsExample";
 
 const Example = () => {
   const opprettRef = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
+  const [activeStep, setActiveStep] = useState<number | null>(null);
 
   return (
     <>
-      <Button onClick={() => setOpen(true)} ref={opprettRef}>
+      <Button onClick={() => setActiveStep(0)} ref={opprettRef}>
         Opprett oppgave
       </Button>
       <Coach
-        open={open}
-        onOpenChange={setOpen}
+        activeStep={activeStep}
+        onActiveStepChange={setActiveStep}
         steps={[
           {
             id: "velkommen",
@@ -48,5 +48,5 @@ export const Demo = {
 
 export const args: ExampleArgsT = {
   index: 7,
-  desc: "Du kan kontrollere åpen-tilstanden ved å bruke `open`- og `onOpenChange`-props på Coach-komponenten. Dette er nyttig når du må åpne coachen programmatisk, eller triggeren for å starte omvisningen er utenfor Coach-komponenten.",
+  desc: "Du kan kontrollere aktivt steg ved å bruke `activeStep`- og `onActiveStepChange`-props på Coach-komponenten. Sett `activeStep` til et steg for å åpne omvisningen, eller til `null` for å lukke den.",
 };

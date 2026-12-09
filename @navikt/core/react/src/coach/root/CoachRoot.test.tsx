@@ -44,7 +44,7 @@ describe("Coach anchor warnings", () => {
             anchorRef: React.createRef<HTMLButtonElement>(),
           },
         ]}
-        open
+        activeStep={0}
       />,
     );
 
@@ -63,7 +63,7 @@ describe("Coach anchor warnings", () => {
             anchorRef: React.createRef<HTMLButtonElement>(),
           },
         ]}
-        open={false}
+        activeStep={null}
       />,
     );
 
@@ -76,7 +76,7 @@ describe("Coach anchor warnings", () => {
       const anchorRef = React.createRef<HTMLButtonElement>();
       const coach = (
         <Coach
-          open
+          activeStep={0}
           steps={[
             { id: "target", type: "anchor", anchorRef, title: "Anchored" },
           ]}
@@ -117,7 +117,7 @@ describe("Coach anchor warnings", () => {
           Second
         </button>
         <Coach
-          open
+          activeStep={0}
           steps={[
             { id: "target", type: "anchor", anchorRef, title: "Anchored" },
           ]}
@@ -163,12 +163,12 @@ describe("Coach invalid steps", () => {
       { id: "first", type: "dialog", content: firstContent },
       { id: "second", type: "dialog", content: secondContent },
     ];
-    const { rerender } = render(<Coach steps={steps} step={0} open={false} />);
+    const { rerender } = render(<Coach steps={steps} activeStep={null} />);
 
     expect(firstContent).not.toHaveBeenCalled();
     expect(secondContent).not.toHaveBeenCalled();
 
-    rerender(<Coach steps={steps} step={0} open />);
+    rerender(<Coach steps={steps} activeStep={0} />);
     expect(firstContent).toHaveBeenCalledWith({
       index: 0,
       totalSteps: 2,
@@ -178,7 +178,7 @@ describe("Coach invalid steps", () => {
     expect(secondContent).not.toHaveBeenCalled();
 
     firstContent.mockClear();
-    rerender(<Coach steps={steps} step={1} open />);
+    rerender(<Coach steps={steps} activeStep={1} />);
     expect(firstContent).not.toHaveBeenCalled();
     expect(secondContent).toHaveBeenCalledWith({
       index: 1,
@@ -188,16 +188,19 @@ describe("Coach invalid steps", () => {
     });
   });
 
-  test.each([false, true])(
-    "does not render empty steps when open is %s",
-    (open) => {
-      render(<Coach steps={[]} open={open} />);
-      expect(screen.queryByRole("dialog")).toBeNull();
-      expect(consoleWarning).toHaveBeenCalledWith(
-        expect.stringContaining("cannot find a step at index 0 in 0 steps"),
-      );
-    },
-  );
+  test("does not warn for empty steps while closed", () => {
+    render(<Coach steps={[]} activeStep={null} />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(consoleWarning).not.toHaveBeenCalled();
+  });
+
+  test("warns when an active step is requested with an empty steps array", () => {
+    render(<Coach steps={[]} activeStep={0} />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(consoleWarning).toHaveBeenCalledWith(
+      expect.stringContaining("cannot find a step at index 0 in 0 steps"),
+    );
+  });
 
   test.each([-1, 2, 0.5, NaN])(
     "warns for invalid controlled index %s",
@@ -206,8 +209,7 @@ describe("Coach invalid steps", () => {
       render(
         <Coach
           steps={[{ id: "first", type: "dialog", content }]}
-          open
-          step={step}
+          activeStep={step}
         />,
       );
       expect(content).not.toHaveBeenCalled();
@@ -224,7 +226,7 @@ describe("Coach invalid steps", () => {
       { id: "first", type: "dialog" },
       { id: "second", type: "dialog", content },
     ];
-    const { rerender } = render(<Coach steps={steps} defaultStep={1} open />);
+    const { rerender } = render(<Coach steps={steps} defaultActiveStep={1} />);
     expect(content).toHaveBeenCalledWith({
       index: 1,
       totalSteps: 2,
@@ -233,13 +235,13 @@ describe("Coach invalid steps", () => {
     });
     content.mockClear();
 
-    rerender(<Coach steps={steps.slice(0, 1)} defaultStep={1} open />);
+    rerender(<Coach steps={steps.slice(0, 1)} defaultActiveStep={1} />);
     expect(content).not.toHaveBeenCalled();
     expect(consoleWarning).toHaveBeenCalledWith(
       expect.stringContaining("index 1 in 1 steps"),
     );
 
-    rerender(<Coach steps={steps} defaultStep={1} open />);
+    rerender(<Coach steps={steps} defaultActiveStep={1} />);
     expect(content).toHaveBeenCalledWith({
       index: 1,
       totalSteps: 2,
@@ -316,19 +318,19 @@ describe("Coach.Beacon", () => {
     expect(screen.getByRole("button", { name: "Target" })).toBeVisible();
   });
 
-  test("does not steal return focus when a controlled open request from Beacon is rejected", async () => {
+  test("does not steal return focus when a controlled start request from Beacon is rejected", async () => {
     const user = userEvent.setup();
 
     function ControlledCoach() {
-      const [open, setOpen] = React.useState(false);
+      const [activeStep, setActiveStep] = React.useState<number | null>(null);
       const anchorRef = React.useRef<HTMLButtonElement>(null);
 
       return (
         <Coach
-          open={open}
-          onOpenChange={(nextOpen) => {
-            if (!nextOpen) {
-              setOpen(false);
+          activeStep={activeStep}
+          onActiveStepChange={(nextStep) => {
+            if (nextStep !== 0) {
+              setActiveStep(nextStep);
             }
           }}
           steps={[{ id: "welcome", type: "dialog", title: "Welcome" }]}
@@ -337,7 +339,7 @@ describe("Coach.Beacon", () => {
             Target
           </button>
           <Coach.Beacon anchorRef={anchorRef} aria-label="Show help" />
-          <button type="button" onClick={() => setOpen(true)}>
+          <button type="button" onClick={() => setActiveStep(0)}>
             Start tour
           </button>
         </Coach>
@@ -346,7 +348,7 @@ describe("Coach.Beacon", () => {
 
     render(<ControlledCoach />);
 
-    // Beacon click is rejected by onOpenChange.
+    // Beacon click is rejected by onActiveStepChange.
     await user.click(screen.getByLabelText("Show help"));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 

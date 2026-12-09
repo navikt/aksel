@@ -1,82 +1,58 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { consoleWarning } from "../../utils/helpers/consoleWarning";
 import { useControllableState } from "../../utils/hooks";
 import type { CoachProps } from "../Coach.types";
 
 /**
- * Manages Coach tour open/step state, reset-on-close, step navigation, and invalid-step warnings.
+ * Manages Coach active-step state, navigation, and invalid-step warnings.
  */
 function useCoachState({
   steps,
-  open: openProp,
-  defaultOpen = false,
-  onOpenChange,
+  activeStep: activeStepProp,
+  defaultActiveStep = null,
+  onActiveStepChange,
   onFinish,
-  step: stepProp,
-  defaultStep = 0,
-  onStepChange,
-  resetOnClose = true,
 }: CoachProps) {
-  const [open, setOpen] = useControllableState({
-    value: openProp,
-    defaultValue: defaultOpen,
-    onChange: onOpenChange,
+  const [activeStep, setActiveStep] = useControllableState({
+    value: activeStepProp,
+    defaultValue: defaultActiveStep,
+    onChange: onActiveStepChange,
   });
-  const [uncontrolledStep, setUncontrolledStep] = useState(defaultStep);
-
-  // Reset during render (instead of useEffect) when closing, so re-opening never flashes the previous step.
-  const [prevOpen, setPrevOpen] = useState(open);
-  if (prevOpen !== open) {
-    setPrevOpen(open);
-    if (!open && resetOnClose) {
-      setUncontrolledStep(defaultStep);
-    }
-  }
-
-  const activeStepIndex = stepProp ?? uncontrolledStep;
-  const currentStep = steps[activeStepIndex];
+  const currentStep = activeStep === null ? undefined : steps[activeStep];
 
   useEffect(() => {
-    if (!currentStep) {
+    if (activeStep !== null && !currentStep) {
       consoleWarning(
-        `Coach cannot find a step at index ${activeStepIndex} in ${steps.length} steps. Provide a non-empty steps array and a valid step or defaultStep index.`,
+        `Coach cannot find a step at index ${activeStep} in ${steps.length} steps. Provide a non-empty steps array and a valid activeStep or defaultActiveStep index.`,
       );
     }
-  }, [activeStepIndex, currentStep, steps.length]);
-
-  const setStep = useCallback(
-    (nextStep: number) => {
-      if (stepProp === undefined) {
-        setUncontrolledStep(nextStep);
-      }
-      onStepChange?.(nextStep);
-    },
-    [stepProp, onStepChange],
-  );
+  }, [activeStep, currentStep, steps.length]);
 
   const endTour = useCallback(() => {
-    setOpen(false);
-  }, [setOpen]);
+    setActiveStep(null);
+  }, [setActiveStep]);
 
   const goToNextStep = useCallback(() => {
-    if (activeStepIndex === steps.length - 1) {
+    if (activeStep === null) {
+      return;
+    }
+    if (activeStep === steps.length - 1) {
       onFinish?.();
       endTour();
       return;
     }
-    setStep(activeStepIndex + 1);
-  }, [activeStepIndex, endTour, onFinish, setStep, steps.length]);
+    setActiveStep(activeStep + 1);
+  }, [activeStep, endTour, onFinish, setActiveStep, steps.length]);
 
   const goToPreviousStep = useCallback(() => {
-    if (activeStepIndex > 0) {
-      setStep(activeStepIndex - 1);
+    if (activeStep !== null && activeStep > 0) {
+      setActiveStep(activeStep - 1);
     }
-  }, [activeStepIndex, setStep]);
+  }, [activeStep, setActiveStep]);
 
   return {
-    open,
-    setOpen,
-    activeStepIndex,
+    activeStep,
+    setActiveStep,
     currentStep,
     endTour,
     goToNextStep,

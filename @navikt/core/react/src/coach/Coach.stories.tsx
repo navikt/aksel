@@ -184,12 +184,6 @@ export const CoachMixed: StoryFn<typeof Coach> = () => {
             width: "small",
             title: "Settings",
             description: "This tour takes 30 seconds.",
-            /*image: (
-              <img
-                src="https://i.pinimg.com/originals/b3/ee/c0/b3eec03459b57860fe1f898b7584683b.jpg"
-                alt="Settings overview"
-              />
-            ),*/
           },
         ]}
       >
@@ -453,7 +447,7 @@ export const A11yDemo: StoryObj<typeof CoachBeacon> = {
     const infoCardRef = useRef<HTMLDivElement>(null);
 
     return (
-      <VStack padding="space-40" gap="space-64" align="start">
+      <>
         <Coach
           steps={[
             {
@@ -463,19 +457,17 @@ export const A11yDemo: StoryObj<typeof CoachBeacon> = {
               title: "Viktig Coachmark-informasjon",
             },
           ]}
-          defaultOpen
-        >
-          {/* <Coach.Beacon anchorRef={infoCardRef} {...beaconProps} /> */}
-          <InfoCard ref={infoCardRef} data-color="info">
-            <InfoCard.Header>
-              <InfoCard.Title>Fremhevet informasjon</InfoCard.Title>
-            </InfoCard.Header>
-            <InfoCard.Content>
-              Arbitrært infocard uten noe spesifikk informasjon
-            </InfoCard.Content>
-          </InfoCard>
-        </Coach>
-      </VStack>
+          defaultActiveStep={0}
+        />
+        <InfoCard ref={infoCardRef} data-color="info">
+          <InfoCard.Header>
+            <InfoCard.Title>Fremhevet informasjon</InfoCard.Title>
+          </InfoCard.Header>
+          <InfoCard.Content>
+            Arbitrært infocard uten noe spesifikk informasjon
+          </InfoCard.Content>
+        </InfoCard>
+      </>
     );
   },
 };
@@ -536,7 +528,7 @@ export const AnchorPlacement: StoryObj<AnchorPlacementArgs> = {
         }}
       >
         <Coach
-          defaultOpen
+          defaultActiveStep={0}
           steps={[
             {
               id: "plassering",
@@ -588,12 +580,9 @@ export const AnchorPlacement: StoryObj<AnchorPlacementArgs> = {
 
 export const SingleStepAnchor: StoryFn<typeof Coach> = () => {
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
 
   return (
     <Coach
-      open={open}
-      onOpenChange={setOpen}
       steps={[
         {
           id: "enkeltsteg",
@@ -649,16 +638,21 @@ export const SingleStepCustomContent: StoryFn<typeof Coach> = () => {
 
 export const CoachControlled: StoryFn<typeof Coach> = () => {
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
+  const [activeStep, setActiveStep] = useState<number | null>(null);
 
   return (
     <>
-      <Button ref={buttonRef} onClick={() => setOpen((prev) => !prev)}>
+      <Button
+        ref={buttonRef}
+        onClick={() =>
+          setActiveStep((currentStep) => (currentStep === null ? 0 : null))
+        }
+      >
         Toggle tour
       </Button>
       <Coach
-        open={open}
-        onOpenChange={setOpen}
+        activeStep={activeStep}
+        onActiveStepChange={setActiveStep}
         steps={[
           {
             id: "kontrollert",
