@@ -1,8 +1,12 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { dateMatchModifiers } from "react-day-picker";
 import { getLocaleFromString } from "../../utils/components/date/Date.locale";
 import type { DateInputProps } from "../../utils/components/date/input/DateInput";
-import { formatDateForInput, isValidDate, parseDate } from "../../utils/date";
+import {
+  formatDateForInput,
+  isMatch,
+  isValidDate,
+  parseDate,
+} from "../../utils/date";
 import { focusElement } from "../../utils/helpers/focus";
 import { useDateLocale } from "../../utils/i18n/i18n.hooks";
 import type { MonthPickerProps } from "../MonthPicker.types";
@@ -274,14 +278,11 @@ export const useMonthpicker = (
     const isBefore = getIsBefore({ fromDate, date: month });
     const isAfter = getIsAfter({ toDate, date: month });
 
-    if (
-      !isValidDate(month) ||
-      (disabled && dateMatchModifiers(month, disabled))
-    ) {
+    if (!isValidDate(month) || (disabled && isMatch(month, disabled))) {
       updateMonth(undefined);
       updateValidation({
-        isInvalid: isValidDate(month),
-        isDisabled: disabled && dateMatchModifiers(month, disabled),
+        isInvalid: !isValidDate(month),
+        isDisabled: disabled && isMatch(month, disabled),
         isValidMonth: false,
         isEmpty: !e.target.value,
         isBefore: isBefore ?? false,
@@ -290,13 +291,7 @@ export const useMonthpicker = (
       return;
     }
 
-    if (
-      isAfter ||
-      isBefore ||
-      (fromDate &&
-        toDate &&
-        !dateMatchModifiers(month, [{ from: fromDate, to: toDate }]))
-    ) {
+    if (isAfter || isBefore) {
       updateMonth(undefined);
       updateValidation({
         isValidMonth: false,

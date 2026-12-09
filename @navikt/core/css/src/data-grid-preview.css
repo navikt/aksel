@@ -98,7 +98,7 @@
     position: absolute;
     block-size: 2px;
     background-color: var(--ax-bg-strong);
-    animation: animateDataTableLoading 1s linear infinite;
+    animation: aksel-data-grid-loading 1s linear infinite;
     z-index: 11;
   }
 
@@ -180,7 +180,7 @@
   border-bottom: 1px solid var(--ax-border-neutral-subtle);
 }
 
-@keyframes scroll-shadow-fade-start {
+@keyframes aksel-data-grid-scroll-shadow-fade-start {
   0% {
     opacity: 0;
   }
@@ -191,7 +191,7 @@
   }
 }
 
-@keyframes scroll-shadow-fade-end {
+@keyframes aksel-data-grid-scroll-shadow-fade-end {
   90% {
     opacity: 1;
   }
@@ -290,7 +290,7 @@
 
       .aksel-data-table[data-scroll] &[data-sticky-last]::before {
         opacity: 1;
-        animation: scroll-shadow-fade-start 1s linear;
+        animation: aksel-data-grid-scroll-shadow-fade-start 1s linear;
         animation-timeline: --horizontal-table-scroll;
       }
     }
@@ -312,7 +312,7 @@
 
       .aksel-data-table[data-scroll] &::before {
         opacity: 1;
-        animation: scroll-shadow-fade-end 1s linear;
+        animation: aksel-data-grid-scroll-shadow-fade-end 1s linear;
         animation-timeline: --horizontal-table-scroll;
       }
     }
@@ -671,7 +671,7 @@
   position: relative;
 }
 
-@keyframes animateDataTableLoading {
+@keyframes aksel-data-grid-loading {
   0% {
     inset-inline-start: 0;
     inline-size: 0;
