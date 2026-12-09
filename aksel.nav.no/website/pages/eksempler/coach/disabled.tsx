@@ -8,9 +8,15 @@ const Example = () => {
 
   return (
     <Coach
-      type="dialog"
-      title="Velkommen til oppgavelisten!"
-      description="Her får du oversikt over oppgavene dine. Vi viser deg hvordan du legger til oppgaver og finner dem som gjenstår."
+      steps={[
+        {
+          id: "velkommen",
+          type: "dialog",
+          title: "Velkommen til oppgavelisten!",
+          description:
+            "Her får du oversikt over oppgavene dine. Vi viser deg hvordan du legger til oppgaver og finner dem som gjenstår.",
+        },
+      ]}
     >
       <Button ref={opprettRef}>Opprett oppgave</Button>
       <Coach.Beacon anchorRef={opprettRef} disabled />

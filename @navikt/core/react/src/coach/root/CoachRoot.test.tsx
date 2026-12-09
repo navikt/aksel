@@ -37,9 +37,13 @@ describe("Coach anchor warnings", () => {
   test("warns when an active anchor step has no mounted anchor", () => {
     render(
       <Coach
-        type="anchor"
-        id="missing-anchor"
-        anchorRef={React.createRef<HTMLButtonElement>()}
+        steps={[
+          {
+            id: "missing-anchor",
+            type: "anchor",
+            anchorRef: React.createRef<HTMLButtonElement>(),
+          },
+        ]}
         open
       />,
     );
@@ -52,8 +56,13 @@ describe("Coach anchor warnings", () => {
   test("does not warn about a missing anchor while the tour is hidden", () => {
     render(
       <Coach
-        type="anchor"
-        anchorRef={React.createRef<HTMLButtonElement>()}
+        steps={[
+          {
+            id: "missing-anchor",
+            type: "anchor",
+            anchorRef: React.createRef<HTMLButtonElement>(),
+          },
+        ]}
         open={false}
       />,
     );
@@ -66,7 +75,12 @@ describe("Coach anchor warnings", () => {
     async (position) => {
       const anchorRef = React.createRef<HTMLButtonElement>();
       const coach = (
-        <Coach type="anchor" anchorRef={anchorRef} title="Anchored" open />
+        <Coach
+          open
+          steps={[
+            { id: "target", type: "anchor", anchorRef, title: "Anchored" },
+          ]}
+        />
       );
       const anchor = (
         <button ref={anchorRef} type="button">
@@ -92,7 +106,9 @@ describe("Coach anchor warnings", () => {
     const firstRef = React.createRef<HTMLButtonElement>();
     const secondRef = React.createRef<HTMLButtonElement>();
 
-    const { rerender } = render(
+    const withAnchor = (
+      anchorRef: React.RefObject<HTMLButtonElement | null>,
+    ) => (
       <>
         <button ref={firstRef} type="button">
           First
@@ -100,9 +116,15 @@ describe("Coach anchor warnings", () => {
         <button ref={secondRef} type="button">
           Second
         </button>
-        <Coach type="anchor" anchorRef={missingRef} title="Anchored" open />
-      </>,
+        <Coach
+          open
+          steps={[
+            { id: "target", type: "anchor", anchorRef, title: "Anchored" },
+          ]}
+        />
+      </>
     );
+    const { rerender } = render(withAnchor(missingRef));
 
     const fallbackDialog = await screen.findByRole("dialog", {
       name: "Anchored",
@@ -118,17 +140,7 @@ describe("Coach anchor warnings", () => {
       secondRef.current.scrollIntoView = secondScrollIntoView;
     }
 
-    rerender(
-      <>
-        <button ref={firstRef} type="button">
-          First
-        </button>
-        <button ref={secondRef} type="button">
-          Second
-        </button>
-        <Coach type="anchor" anchorRef={firstRef} title="Anchored" open />
-      </>,
-    );
+    rerender(withAnchor(firstRef));
 
     const firstAnchored = await screen.findByRole("dialog", {
       name: "Anchored",
@@ -137,17 +149,7 @@ describe("Coach anchor warnings", () => {
     expect(firstScrollIntoView).toHaveBeenCalledTimes(1);
     expect(secondScrollIntoView).not.toHaveBeenCalled();
 
-    rerender(
-      <>
-        <button ref={firstRef} type="button">
-          First
-        </button>
-        <button ref={secondRef} type="button">
-          Second
-        </button>
-        <Coach type="anchor" anchorRef={secondRef} title="Anchored" open />
-      </>,
-    );
+    rerender(withAnchor(secondRef));
 
     expect(secondScrollIntoView).toHaveBeenCalledTimes(1);
   });
@@ -305,8 +307,7 @@ describe("Coach.Beacon", () => {
               setOpen(false);
             }
           }}
-          type="dialog"
-          title="Welcome"
+          steps={[{ id: "welcome", type: "dialog", title: "Welcome" }]}
         >
           <button ref={anchorRef} type="button">
             Target

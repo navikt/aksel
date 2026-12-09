@@ -6,12 +6,7 @@ import { Modal } from "../modal";
 import { Popover } from "../popover";
 import { Portal } from "../portal";
 import { Provider } from "../provider";
-import type {
-  CoachProps,
-  CoachSingleStepProps,
-  CoachStepItem,
-  CoachTourProps,
-} from "./Coach.types";
+import type { CoachProps, CoachStepItem } from "./Coach.types";
 import { Coach } from "./index";
 
 const meta = {
@@ -40,10 +35,7 @@ const meta = {
 } satisfies Meta<typeof Coach>;
 
 export default meta;
-type Story = StoryObj<CoachTourProps>;
-type SingleStepStory = StoryObj<
-  Extract<CoachSingleStepProps, { type: "dialog" }>
->;
+type Story = StoryObj<CoachProps>;
 
 const translations = {
   next: "Next",
@@ -55,6 +47,10 @@ const dialogSteps: CoachStepItem[] = [
   { id: "welcome", type: "dialog", title: "Welcome" },
   { id: "features", type: "dialog", title: "Features" },
   { id: "finished", type: "dialog", title: "Finished" },
+];
+
+const helpSteps: CoachStepItem[] = [
+  { id: "help", type: "dialog", title: "Help" },
 ];
 
 function Tour({
@@ -834,11 +830,16 @@ export const NullStepContent: Story = {
   },
 };
 
-export const SingleStep: SingleStepStory = {
+export const SingleStep: Story = {
   args: {
-    type: "dialog",
-    title: "Announcement",
-    description: "A single step without a steps prop",
+    steps: [
+      {
+        id: "announcement",
+        type: "dialog",
+        title: "Announcement",
+        description: "This tour has one step.",
+      },
+    ],
     open: false,
     onOpenChange: fn(),
     onFinish: fn(),
@@ -849,9 +850,7 @@ export const SingleStep: SingleStepStory = {
     await userEvent.click(canvas.getByRole("button", { name: "Start tour" }));
     const popup = await canvas.findByRole("dialog", { name: "Announcement" });
     expectLabelledByTitle(popup, "Announcement");
-    expect(
-      within(popup).getByText("A single step without a steps prop"),
-    ).toBeVisible();
+    expect(within(popup).getByText("This tour has one step.")).toBeVisible();
     expect(within(popup).queryByText(/av 1/)).toBeNull();
     expect(
       within(popup).getByRole("heading", { name: "Announcement" })
@@ -940,12 +939,17 @@ export const LoadingNextInitialFocus: StoryObj<{ loading: boolean }> = {
   play: DisabledNextInitialFocus.play,
 };
 
-export const SingleStepRenderStep: SingleStepStory = {
+export const SingleStepRenderStep: Story = {
   args: {
-    type: "dialog",
-    title: "Default title",
-    description: "Default description",
-    image: <svg role="img" aria-label="Illustration" />,
+    steps: [
+      {
+        id: "illustration",
+        type: "dialog",
+        title: "Default title",
+        description: "Default description",
+        image: <svg role="img" aria-label="Illustration" />,
+      },
+    ],
     open: false,
     onOpenChange: fn(),
     renderStep: ({ title, description, image }, { defaultContent }) => (
@@ -974,7 +978,9 @@ export const SingleStepRenderStep: SingleStepStory = {
   },
 };
 
-export const SingleAnchorWithRenderStep: StoryObj<typeof Coach> = {
+export const SingleAnchorWithRenderStep: StoryObj<
+  Pick<CoachProps, "onFinish" | "onOpenChange">
+> = {
   args: {
     onFinish: fn(),
     onOpenChange: fn(),
@@ -988,10 +994,15 @@ export const SingleAnchorWithRenderStep: StoryObj<typeof Coach> = {
           open={false}
           onOpenChange={args.onOpenChange}
           onFinish={args.onFinish}
-          type="anchor"
-          anchorRef={anchorRef}
-          title="Unused title"
-          aria-labelledby="custom-anchor-label"
+          steps={[
+            {
+              id: "custom",
+              type: "anchor",
+              anchorRef,
+              title: "Unused title",
+              "aria-labelledby": "custom-anchor-label",
+            },
+          ]}
           renderStep={() => (
             <Coach.Step>
               <Coach.Title>Custom title</Coach.Title>
@@ -1052,8 +1063,7 @@ export const Beacon: StoryObj = {
     const labelRef = useRef<HTMLSpanElement>(null);
     return (
       <Coach
-        type="dialog"
-        title="Help"
+        steps={helpSteps}
         translations={{ ...translations, openCoach: "Show help" }}
       >
         <Button ref={anchorRef}>Target action</Button>
@@ -1186,7 +1196,7 @@ export const DisabledBeacon: StoryObj = {
   render: () => {
     const anchorRef = useRef<HTMLButtonElement>(null);
     return (
-      <Coach type="dialog" title="Help" translations={translations}>
+      <Coach steps={helpSteps} translations={translations}>
         <Button ref={anchorRef}>Target action</Button>
         <Coach.Beacon anchorRef={anchorRef} disabled aria-label="Show help" />
       </Coach>
@@ -1209,8 +1219,7 @@ export const BeaconFocusFallback: StoryObj = {
     const [finished, setFinished] = useState(false);
     return (
       <Coach
-        type="dialog"
-        title="Help"
+        steps={helpSteps}
         translations={translations}
         onFinish={() => setFinished(true)}
       >
@@ -1247,10 +1256,15 @@ export const BeaconWithCustomStep: StoryObj = {
     const anchorRef = useRef<HTMLButtonElement>(null);
     return (
       <Coach
-        type="anchor"
-        anchorRef={anchorRef}
-        title="Default title"
-        description="Default description"
+        steps={[
+          {
+            id: "custom",
+            type: "anchor",
+            anchorRef,
+            title: "Default title",
+            description: "Default description",
+          },
+        ]}
         renderStep={({ title, description }) => (
           <Coach.Step>
             <Coach.Title>{title}</Coach.Title>
@@ -1292,10 +1306,15 @@ export const AnchorInsideModal: StoryObj = {
       <Modal open onClose={() => {}} header={{ heading: "Outer modal" }}>
         <Modal.Body>
           <Coach
-            type="anchor"
-            anchorRef={anchorRef}
-            title="Modal anchor"
-            description="Anchored inside a modal"
+            steps={[
+              {
+                id: "modal",
+                type: "anchor",
+                anchorRef,
+                title: "Modal anchor",
+                description: "Anchored inside a modal",
+              },
+            ]}
             translations={translations}
           >
             <Button ref={anchorRef}>Modal target</Button>
@@ -1396,9 +1415,9 @@ export const DynamicAnchorMountAndUnmount: StoryObj = {
         <Button ref={beaconAnchorRef}>Help</Button>
         {mounted && <Button ref={anchorRef}>Dynamic target</Button>}
         <Coach
-          type="anchor"
-          anchorRef={anchorRef}
-          title="Dynamic step"
+          steps={[
+            { id: "dynamic", type: "anchor", anchorRef, title: "Dynamic step" },
+          ]}
           translations={translations}
           renderStep={({ title }) => (
             <Coach.Step>

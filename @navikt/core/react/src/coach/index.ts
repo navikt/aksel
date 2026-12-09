@@ -19,8 +19,6 @@ export type {
   CoachStepItem,
   CoachStepTarget,
   CoachProps,
-  CoachTourProps,
-  CoachSingleStepProps,
   CoachStepProps,
   CoachTitleProps,
   CoachDescriptionProps,

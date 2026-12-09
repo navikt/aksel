@@ -8,10 +8,15 @@ const Example = () => {
 
   return (
     <Coach
-      type="anchor"
-      anchorRef={buttonRef}
-      title="Et stegs coach"
-      description="Denne coachen har kun ett steg."
+      steps={[
+        {
+          id: "opprett",
+          type: "anchor",
+          anchorRef: buttonRef,
+          title: "Et stegs coach",
+          description: "Denne coachen har kun ett steg.",
+        },
+      ]}
     >
       <Button ref={buttonRef}>Opprett oppgave</Button>
       <Coach.Beacon anchorRef={buttonRef} />

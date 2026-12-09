@@ -3,4 +3,4 @@
 "@navikt/ds-css": minor
 ---
 
-Coach: New component in PREVIEW for taking the user on a tour of something
+Coach: New component in PREVIEW for guiding users through a tour. Pass one item in `steps` for a single coachmark, or several for a tour.

@@ -20,6 +20,7 @@ import {
   Coach,
   type CoachAnchorStep,
   type CoachBeacon,
+  type CoachStepItem,
 } from "./root/CoachRoot";
 
 export default {
@@ -202,7 +203,7 @@ export const CoachMixed: StoryFn<typeof Coach> = () => {
   );
 };
 
-export const SizeAndWidth: StoryObj<typeof Coach> = {
+export const SizeAndWidth: StoryObj<Pick<CoachStepItem, "size" | "width">> = {
   render: (props) => {
     const buttonRef = useRef(null);
     return (
@@ -329,7 +330,9 @@ export const Beacon: StoryObj<typeof CoachBeacon> = {
 
     return (
       <VStack padding="space-40" gap="space-64" align="start">
-        <Coach type="dialog" title="Explore the page">
+        <Coach
+          steps={[{ id: "explore", type: "dialog", title: "Explore the page" }]}
+        >
           <ToggleGroup
             ref={toggleGroupRef}
             defaultValue="lest"
@@ -427,9 +430,14 @@ export const A11yDemo: StoryObj<typeof CoachBeacon> = {
     return (
       <VStack padding="space-40" gap="space-64" align="start">
         <Coach
-          type="anchor"
-          title="Viktig Coachmark-informasjon"
-          anchorRef={infoCardRef}
+          steps={[
+            {
+              id: "info",
+              type: "anchor",
+              anchorRef: infoCardRef,
+              title: "Viktig Coachmark-informasjon",
+            },
+          ]}
           defaultOpen
         >
           {/* <Coach.Beacon anchorRef={infoCardRef} {...beaconProps} /> */}
@@ -504,11 +512,16 @@ export const AnchorPlacement: StoryObj<AnchorPlacementArgs> = {
       >
         <Coach
           defaultOpen
-          type="anchor"
-          anchorRef={buttonRef}
-          title="Plassering"
-          description="Pilen peker alltid mot beacon."
-          {...args}
+          steps={[
+            {
+              id: "plassering",
+              type: "anchor",
+              anchorRef: buttonRef,
+              title: "Plassering",
+              description: "Pilen peker alltid mot beacon.",
+              ...args,
+            },
+          ]}
         >
           <Button ref={buttonRef}>Anchor</Button>
         </Coach>
@@ -556,10 +569,15 @@ export const SingleStepAnchor: StoryFn<typeof Coach> = () => {
     <Coach
       open={open}
       onOpenChange={setOpen}
-      type="anchor"
-      anchorRef={buttonRef}
-      title="Enkeltsteg"
-      description="Dette er en enkeltstående coachmark uten steps-prop."
+      steps={[
+        {
+          id: "enkeltsteg",
+          type: "anchor",
+          anchorRef: buttonRef,
+          title: "Enkeltsteg",
+          description: "Dette er en enkeltstående coachmark.",
+        },
+      ]}
     >
       <Button ref={buttonRef}>Feature</Button>
       <Coach.Beacon anchorRef={buttonRef} />
@@ -572,10 +590,15 @@ export const SingleStepRenderStep: StoryFn<typeof Coach> = () => {
 
   return (
     <Coach
-      type="anchor"
-      anchorRef={buttonRef}
-      title="Opprett ny"
-      description="Standardtekst som kan brukes eller overstyres."
+      steps={[
+        {
+          id: "opprett",
+          type: "anchor",
+          anchorRef: buttonRef,
+          title: "Opprett ny",
+          description: "Standardtekst som kan brukes eller overstyres.",
+        },
+      ]}
       renderStep={({ title, description }) => (
         <Coach.Step>
           <Coach.Title>{title}</Coach.Title>
@@ -609,10 +632,15 @@ export const CoachControlled: StoryFn<typeof Coach> = () => {
       <Coach
         open={open}
         onOpenChange={setOpen}
-        type="anchor"
-        anchorRef={buttonRef}
-        title="Kontrollert coach"
-        description="Denne coachen styres av state."
+        steps={[
+          {
+            id: "kontrollert",
+            type: "anchor",
+            anchorRef: buttonRef,
+            title: "Kontrollert coach",
+            description: "Denne coachen styres av state.",
+          },
+        ]}
       />
     </>
   );

@@ -82,7 +82,11 @@ type CoachStepTarget = CoachDialogStep | CoachAnchorStep;
 
 type CoachStepItem = CoachStepBase & CoachStepTarget;
 
-interface CoachBaseProps {
+interface CoachProps {
+  /**
+   * Steps shown in sequence. For a single coachmark, pass a one-item array.
+   */
+  steps: readonly CoachStepItem[];
   /**
    * Controls whether the tour is open.
    * When omitted, Coach.Beacon opens the tour using internal state.
@@ -128,7 +132,7 @@ interface CoachBaseProps {
   translations?: ComponentTranslation<"Coach">;
   /**
    * Content rendered outside the popup, such as Coach.Beacon.
-   * Provide step content through props or renderStep instead.
+   * Provide step content through `steps` or `renderStep` instead.
    */
   children?: React.ReactNode;
   /**
@@ -154,49 +158,12 @@ interface CoachBaseProps {
   ) => React.ReactNode | undefined | null;
 }
 
-interface CoachTourProps extends CoachBaseProps {
-  /**
-   * Steps shown in sequence.
-   */
-  steps: readonly CoachStepItem[];
-  type?: never;
-  id?: never;
-  title?: never;
-  description?: never;
-  image?: never;
-  size?: never;
-  width?: never;
-  anchorRef?: never;
-  beaconPlacement?: never;
-  beaconOffset?: never;
-  placement?: never;
-  offset?: never;
-  "aria-labelledby"?: never;
-}
-
-type CoachSingleStepProps = CoachBaseProps &
-  (Omit<CoachStepBase, "id"> & {
-    /**
-     * Unique identifier for the coach step.
-     * @default "step-1"
-     */
-    id?: string;
-  }) &
-  CoachStepTarget & {
-    steps?: never;
-  };
-
-type CoachProps = CoachTourProps | CoachSingleStepProps;
-
 export type {
   CoachAnchorStep,
-  CoachBaseProps,
   CoachBeaconPlacement,
   CoachDialogStep,
   CoachProps,
-  CoachSingleStepProps,
   CoachStepBase,
   CoachStepItem,
   CoachStepTarget,
-  CoachTourProps,
 };

@@ -1,34 +1,22 @@
 import { useCallback, useEffect, useState } from "react";
 import { consoleWarning } from "../../utils/helpers/consoleWarning";
 import { useControllableState } from "../../utils/hooks";
-import type { CoachBaseProps, CoachStepItem } from "../Coach.types";
+import type { CoachProps } from "../Coach.types";
 
 /**
  * Manages Coach tour open/step state, reset-on-close, step navigation, and invalid-step warnings.
  */
-function useCoachState(
-  {
-    open: openProp,
-    defaultOpen = false,
-    onOpenChange,
-    onFinish,
-    step: stepProp,
-    defaultStep = 0,
-    onStepChange,
-    resetOnClose = true,
-  }: Pick<
-    CoachBaseProps,
-    | "open"
-    | "defaultOpen"
-    | "onOpenChange"
-    | "onFinish"
-    | "step"
-    | "defaultStep"
-    | "onStepChange"
-    | "resetOnClose"
-  >,
-  steps: readonly CoachStepItem[],
-) {
+function useCoachState({
+  steps,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  onFinish,
+  step: stepProp,
+  defaultStep = 0,
+  onStepChange,
+  resetOnClose = true,
+}: CoachProps) {
   const [open, setOpen] = useControllableState({
     value: openProp,
     defaultValue: defaultOpen,

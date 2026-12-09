@@ -6,7 +6,7 @@ import { DismissableLayer } from "../../utils/components/dismissablelayer/Dismis
 import { FocusBoundary } from "../../utils/components/focus-boundary/FocusBoundary";
 import { FocusGuards } from "../../utils/components/focus-guards/FocusGuards";
 import { useMergeRefs } from "../../utils/hooks";
-import type { CoachBaseProps, CoachStepItem } from "../Coach.types";
+import type { CoachProps, CoachStepItem } from "../Coach.types";
 import { CoachAnchor } from "../anchor/CoachAnchor";
 import {
   focusInitialStepTrigger,
@@ -23,7 +23,7 @@ const disableReturnFocus = () => undefined;
 
 interface CoachStepRendererInternalProps {
   step: CoachStepItem;
-  renderStep?: CoachBaseProps["renderStep"];
+  renderStep?: CoachProps["renderStep"];
 }
 
 const CoachStepRendererInternal = ({

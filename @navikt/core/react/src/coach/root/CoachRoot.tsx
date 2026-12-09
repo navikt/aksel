@@ -3,11 +3,9 @@ import type {
   CoachAnchorStep,
   CoachDialogStep,
   CoachProps,
-  CoachSingleStepProps,
   CoachStepBase,
   CoachStepItem,
   CoachStepTarget,
-  CoachTourProps,
 } from "../Coach.types";
 import { CoachBeacon, type CoachBeaconProps } from "../beacon/CoachBeacon";
 import {
@@ -38,10 +36,8 @@ import {
 import { CoachContextProvider } from "./CoachRoot.context";
 import { useCoachReturnFocus } from "./useCoachReturnFocus";
 import { useCoachState } from "./useCoachState";
-import { useCoachSteps } from "./useCoachSteps";
 
 const CoachRoot = (props: CoachProps) => {
-  const steps = useCoachSteps(props);
   const {
     open,
     setOpen,
@@ -50,7 +46,7 @@ const CoachRoot = (props: CoachProps) => {
     endTour,
     goToNextStep,
     goToPreviousStep,
-  } = useCoachState(props, steps);
+  } = useCoachState(props);
   const openTour = useCoachReturnFocus({ open, setOpen });
   const [titleId, setTitleId] = useState<string>();
 
@@ -62,7 +58,7 @@ const CoachRoot = (props: CoachProps) => {
       onClose={endTour}
       currentStep={currentStep ?? null}
       currentStepIndex={activeStepIndex}
-      totalSteps={steps.length}
+      totalSteps={props.steps.length}
       goToNextStep={goToNextStep}
       goToPreviousStep={goToPreviousStep}
       titleId={titleId}
@@ -166,11 +162,9 @@ export type {
   CoachPreviousTriggerProps,
   CoachProgressProps,
   CoachProps,
-  CoachSingleStepProps,
   CoachStepBase,
   CoachStepItem,
   CoachStepProps,
   CoachStepTarget,
   CoachTitleProps,
-  CoachTourProps,
 };
