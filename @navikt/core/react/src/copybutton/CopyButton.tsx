@@ -34,7 +34,7 @@ interface CopyButtonProps
    */
   copyText: string;
   /**
-   * Creates a `ClipboardItem` to copy instead of `copyText`, that couled be rich text (`text/html`), an image (`image/png`), or prepared content.
+   * Creates a `ClipboardItem` to copy instead of `copyText`, that could be rich text (`text/html`), an image (`image/png`), or prepared content.
    * The objects are created on click, and we fall back to copying `copyText` if the browser can't write the item.
    *
    * - Include `text/plain`, so the content can be pasted where rich content isn't supported.
