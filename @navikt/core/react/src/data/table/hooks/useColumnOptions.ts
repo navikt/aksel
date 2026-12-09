@@ -23,7 +23,7 @@ type UseColumnOptions = {
 type StickyStartState = {
   selection: boolean;
   expansion: boolean;
-  selectionOffset: number;
+  expansionOffset: number;
   firstColumnOffset: number;
 };
 
@@ -55,7 +55,7 @@ function useColumnOptions<T>(
   const stickyExpansion = hasStickyStart && hasDetailsPanel;
   const stickySelection = hasStickyStart && hasSelection;
 
-  const stickySelectionOffset = stickyExpansion ? ACTION_CELL_WIDTH : 0;
+  const stickyExpansionOffset = stickySelection ? ACTION_CELL_WIDTH : 0;
   const stickyFirstColumnOffset =
     (stickyExpansion ? ACTION_CELL_WIDTH : 0) +
     (stickySelection ? ACTION_CELL_WIDTH : 0);
@@ -93,7 +93,7 @@ function useColumnOptions<T>(
     stickyStart: {
       selection: stickySelection,
       expansion: stickyExpansion,
-      selectionOffset: stickySelectionOffset,
+      expansionOffset: stickyexpansionOffset,
       firstColumnOffset: stickyFirstColumnOffset,
     },
     columns,
