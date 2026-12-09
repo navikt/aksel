@@ -20,6 +20,11 @@
     border-color: var(--ax-border-default);
   }
 
+  &:has(.aksel-expansioncard__header-button:focus-visible) {
+    outline: 3px solid var(--ax-border-focus);
+    outline-offset: 3px;
+  }
+
   @media print {
     border-color: black;
   }
@@ -127,6 +132,12 @@
 
     /* Avoid @media print from styling after-element */
     opacity: 0;
+  }
+}
+
+@supports selector(:has(*)) {
+  .aksel-expansioncard__header-button:focus-visible {
+    outline: none;
   }
 }
 
