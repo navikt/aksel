@@ -3,7 +3,7 @@ import {
   ChevronDownIcon,
   ChevronDownUpIcon,
   ChevronUpDownIcon,
-  from "@navikt/aksel-icons";
+} from "@navikt/aksel-icons";
 import { Button } from "../../../button";
 import { useDataGridContext } from "../../../data-grid/root/DataGridRoot.context";
 import { CheckboxInput } from "../../../form/checkbox/checkbox-input/CheckboxInput";
