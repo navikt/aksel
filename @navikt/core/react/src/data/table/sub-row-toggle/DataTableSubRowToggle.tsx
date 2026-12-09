@@ -1,5 +1,5 @@
 import React from "react";
-import { ChevronDownIcon, ChevronRightIcon } from "@navikt/aksel-icons";
+import { MinusIcon, PlusIcon } from "@navikt/aksel-icons";
 import { Button } from "../../../button";
 import type { ItemDetail } from "../hooks/useTableItems";
 import { useDataTableContext } from "../root/DataTableRoot.context";
@@ -25,11 +25,7 @@ function DataTableSubRowToggle({ details }: { details: ItemDetail<any> }) {
           aria-expanded={isRowExpanded}
           aria-label={isRowExpanded ? "Skjul under-rader" : "Vis under-rader"} // TODO translate
           icon={
-            isRowExpanded ? (
-              <ChevronDownIcon aria-hidden />
-            ) : (
-              <ChevronRightIcon aria-hidden />
-            )
+            isRowExpanded ? <MinusIcon aria-hidden /> : <PlusIcon aria-hidden />
           }
         />
       )}
