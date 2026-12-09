@@ -124,7 +124,7 @@ export const CoachDialog: StoryFn<typeof Coach> = () => {
         ]}
       >
         <Button ref={buttonRef}>Next step</Button>
-        <Coach.Beacon anchorRef={buttonRef} />
+        {!finished && <Coach.Beacon anchorRef={buttonRef} />}
       </Coach>
       <BodyShort>
         {finished ? "Tour completed" : "Tour not completed"}
