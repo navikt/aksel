@@ -1,7 +1,6 @@
 "use client";
 
 import { getParameters } from "codesandbox-import-utils/lib/api/define";
-import { stegaClean } from "next-sanity";
 import { useId } from "react";
 import {
   ArrowCirclepathIcon,
@@ -9,7 +8,6 @@ import {
   ExternalLinkIcon,
   LaptopIcon,
   MobileSmallIcon,
-  PencilIcon,
 } from "@navikt/aksel-icons";
 import { Button, HStack, Show } from "@navikt/ds-react";
 import styles from "./KodeEksempler.module.css";
@@ -17,7 +15,6 @@ import { useKodeEksempler } from "./KodeEksempler.provider";
 
 function KodeEksemplerToolbar({
   code,
-  base64,
   link,
   reload,
 }: {
@@ -69,7 +66,7 @@ function KodeEksemplerToolbar({
           >
             {showCode ? "Skjul" : "Vis"} kode
           </Button>
-          {base64 && (
+          {/* TODO: Temp disabled based on report (see slack) {base64 && (
             <Button
               href={`/sandbox/index.html?code=${stegaClean(base64)}`}
               rel="noreferrer"
@@ -79,7 +76,7 @@ function KodeEksemplerToolbar({
               size="small"
               icon={<PencilIcon title="Sandbox" />}
             />
-          )}
+          )} */}
           <CodeSandbox code={code} />
           <Button
             variant="tertiary-neutral"

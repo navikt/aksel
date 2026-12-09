@@ -165,19 +165,20 @@ export const ControlledMonthPreservesFocus: Story = {
 };
 
 /**
- * Validate that six weeks are shown by default,
- * and only the weeks of the month, without adjacent dates, when fixedWeeks is false
+ * Validate that six weeks are shown with fixedWeeks,
+ * and that Standalone only shows the weeks of the month, without adjacent dates, by default
  */
 export const FixedWeeks: Story = {
   tags: ["!skip-test"],
   render: () => (
     <HStack gap="space-16">
-      <DatePicker.Standalone defaultMonth={new Date("01 Feb 2021")} />
       <DatePicker.Standalone
-        fixedWeeks={false}
-        defaultMonth={new Date("01 Mar 2021")}
+        fixedWeeks
+        defaultMonth={new Date("01 Feb 2021")}
       />
+      <DatePicker.Standalone defaultMonth={new Date("01 Mar 2021")} />
       <DatePicker.Standalone
+        fixedWeeks
         defaultMonth={new Date(2022, 1, 1)}
         fromDate={new Date(2022, 1, 1)}
         toDate={new Date(2022, 1, 28)}
@@ -232,6 +233,7 @@ export const WeekNumberAdjacentWeek: Story = {
     return (
       <DatePicker.Standalone
         showWeekNumber
+        fixedWeeks
         mode="multiple"
         defaultMonth={new Date("01 Feb 2021")}
         selected={days}
@@ -293,6 +295,7 @@ export const DomStructure: Story = {
   render: () => (
     <DatePicker.Standalone
       data-testid="date-table"
+      fixedWeeks
       selected={new Date("3 Jan 2025")}
       defaultMonth={new Date("03 Jan 2025")}
     />
