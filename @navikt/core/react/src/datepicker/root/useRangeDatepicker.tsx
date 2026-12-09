@@ -17,28 +17,28 @@ export type RangeValidationT = {
   to: DateValidationT & { isBeforeFrom?: boolean };
 };
 
-const getValidationMessage = (from = {}, to = {}): RangeValidationT => ({
-  from: {
-    isDisabled: false,
-    isWeekend: false,
-    isEmpty: false,
-    isInvalid: false,
-    isBefore: false,
-    isAfter: false,
-    isValidDate: true,
-    ...from,
-  },
-  to: {
-    isDisabled: false,
-    isWeekend: false,
-    isEmpty: false,
-    isInvalid: false,
-    isBefore: false,
-    isAfter: false,
-    isBeforeFrom: false,
-    isValidDate: true,
-    ...to,
-  },
+/*
+ * Builds each field explicitly instead of spreading: optional props accept `undefined`,
+ * so a spread could override the boolean defaults with `undefined` without a type error.
+ */
+const getDateValidation = (
+  val: Partial<DateValidationT> = {},
+): DateValidationT => ({
+  isDisabled: val.isDisabled ?? false,
+  isWeekend: val.isWeekend ?? false,
+  isEmpty: val.isEmpty ?? false,
+  isInvalid: val.isInvalid ?? false,
+  isBefore: val.isBefore ?? false,
+  isAfter: val.isAfter ?? false,
+  isValidDate: val.isValidDate ?? true,
+});
+
+const getValidationMessage = (
+  from: Partial<RangeValidationT["from"]> = {},
+  to: Partial<RangeValidationT["to"]> = {},
+): RangeValidationT => ({
+  from: getDateValidation(from),
+  to: { ...getDateValidation(to), isBeforeFrom: to.isBeforeFrom ?? false },
 });
 
 export interface UseRangeDatepickerOptions extends Omit<
@@ -116,9 +116,9 @@ type RangeT = (typeof RANGE)[keyof typeof RANGE];
 
 const fromValidation = (day: Date, opt?: UseRangeDatepickerOptions) => {
   const isBefore =
-    opt?.fromDate && day && differenceInCalendarDays(opt?.fromDate, day) > 0;
+    !!opt?.fromDate && !!day && differenceInCalendarDays(opt.fromDate, day) > 0;
   const isAfter =
-    opt?.toDate && day && differenceInCalendarDays(day, opt?.toDate) > 0;
+    !!opt?.toDate && !!day && differenceInCalendarDays(day, opt.toDate) > 0;
   const isDayValidDate = isValidDate(day);
 
   if (
@@ -129,8 +129,8 @@ const fromValidation = (day: Date, opt?: UseRangeDatepickerOptions) => {
     return {
       isValidDate: isDayValidDate,
       isInvalid: !isDayValidDate,
-      isWeekend: opt?.disableWeekends && isWeekend(day),
-      isDisabled: opt?.disabled && dateMatchModifiers(day, opt.disabled),
+      isWeekend: !!opt?.disableWeekends && isWeekend(day),
+      isDisabled: !!opt?.disabled && dateMatchModifiers(day, opt.disabled),
       isBefore,
       isAfter,
     };
@@ -150,9 +150,9 @@ const toValidation = (
   opt?: UseRangeDatepickerOptions,
 ) => {
   const isBefore =
-    opt?.fromDate && day && differenceInCalendarDays(opt?.fromDate, day) > 0;
+    !!opt?.fromDate && !!day && differenceInCalendarDays(opt.fromDate, day) > 0;
   const isAfter =
-    opt?.toDate && day && differenceInCalendarDays(day, opt?.toDate) > 0;
+    !!opt?.toDate && !!day && differenceInCalendarDays(day, opt.toDate) > 0;
 
   const isBeforeFrom =
     (from && differenceInCalendarDays(from, day) > 0) ?? false;
@@ -166,8 +166,8 @@ const toValidation = (
     return {
       isValidDate: isDayValidDate,
       isInvalid: !isDayValidDate,
-      isWeekend: opt?.disableWeekends && isWeekend(day),
-      isDisabled: opt?.disabled && dateMatchModifiers(day, opt.disabled),
+      isWeekend: !!opt?.disableWeekends && isWeekend(day),
+      isDisabled: !!opt?.disabled && dateMatchModifiers(day, opt.disabled),
       isBefore,
       isAfter,
       isBeforeFrom,
@@ -443,6 +443,16 @@ export const useRangeDatepicker = (
       setToInputValue(formatDateForInput(day, locale, "date", inputFormat));
       setMonth(day);
       updateValidation();
+      return;
+    }
+
+    if (selectedRange?.to) {
+      updateRange({ from: day, to: selectedRange.to });
+      updateValidation(
+        fromValidation(day, opt),
+        toValidation(selectedRange.to, day, opt),
+      );
+      setMonth(day);
       return;
     }
 
