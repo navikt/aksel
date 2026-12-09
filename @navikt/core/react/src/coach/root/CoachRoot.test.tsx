@@ -86,6 +86,71 @@ describe("Coach anchor warnings", () => {
       ).toBeInTheDocument();
     },
   );
+
+  test("updates the anchor when only anchorRef changes on a single-step Coach", async () => {
+    const missingRef = React.createRef<HTMLButtonElement>();
+    const firstRef = React.createRef<HTMLButtonElement>();
+    const secondRef = React.createRef<HTMLButtonElement>();
+
+    const { rerender } = render(
+      <>
+        <button ref={firstRef} type="button">
+          First
+        </button>
+        <button ref={secondRef} type="button">
+          Second
+        </button>
+        <Coach type="anchor" anchorRef={missingRef} title="Anchored" open />
+      </>,
+    );
+
+    const fallbackDialog = await screen.findByRole("dialog", {
+      name: "Anchored",
+    });
+    expect(fallbackDialog).not.toHaveAttribute("data-side");
+
+    const firstScrollIntoView = vi.fn();
+    const secondScrollIntoView = vi.fn();
+    if (firstRef.current) {
+      firstRef.current.scrollIntoView = firstScrollIntoView;
+    }
+    if (secondRef.current) {
+      secondRef.current.scrollIntoView = secondScrollIntoView;
+    }
+
+    rerender(
+      <>
+        <button ref={firstRef} type="button">
+          First
+        </button>
+        <button ref={secondRef} type="button">
+          Second
+        </button>
+        <Coach type="anchor" anchorRef={firstRef} title="Anchored" open />
+      </>,
+    );
+
+    const firstAnchored = await screen.findByRole("dialog", {
+      name: "Anchored",
+    });
+    expect(firstAnchored).toHaveAttribute("data-side");
+    expect(firstScrollIntoView).toHaveBeenCalledTimes(1);
+    expect(secondScrollIntoView).not.toHaveBeenCalled();
+
+    rerender(
+      <>
+        <button ref={firstRef} type="button">
+          First
+        </button>
+        <button ref={secondRef} type="button">
+          Second
+        </button>
+        <Coach type="anchor" anchorRef={secondRef} title="Anchored" open />
+      </>,
+    );
+
+    expect(secondScrollIntoView).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("Coach invalid steps", () => {
@@ -223,6 +288,55 @@ describe("Coach.Beacon", () => {
     );
     expect(getBeacon("Show help")).toHaveAttribute("hidden");
     expect(screen.getByRole("button", { name: "Target" })).toBeVisible();
+  });
+
+  test("does not steal return focus when a controlled open request from Beacon is rejected", async () => {
+    const user = userEvent.setup();
+
+    function ControlledCoach() {
+      const [open, setOpen] = React.useState(false);
+      const anchorRef = React.useRef<HTMLButtonElement>(null);
+
+      return (
+        <Coach
+          open={open}
+          onOpenChange={(nextOpen) => {
+            if (!nextOpen) {
+              setOpen(false);
+            }
+          }}
+          type="dialog"
+          title="Welcome"
+        >
+          <button ref={anchorRef} type="button">
+            Target
+          </button>
+          <Coach.Beacon anchorRef={anchorRef} aria-label="Show help" />
+          <button type="button" onClick={() => setOpen(true)}>
+            Start tour
+          </button>
+        </Coach>
+      );
+    }
+
+    render(<ControlledCoach />);
+
+    // Beacon click is rejected by onOpenChange.
+    await user.click(screen.getByLabelText("Show help"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    // Opening from a separate launcher should restore focus to that launcher on close.
+    const launcher = screen.getByRole("button", { name: "Start tour" });
+    await user.click(launcher);
+    expect(
+      await screen.findByRole("dialog", { name: "Welcome" }),
+    ).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await vi.waitFor(() => {
+      expect(launcher).toHaveFocus();
+    });
   });
 });
 

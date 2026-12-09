@@ -25,7 +25,7 @@ interface CoachContextProps {
   /**
    * Called when the tour is dismissed or finished.
    */
-  onClose?: (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void;
+  onClose: (event?: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void;
   /**
    * The object of the current step in the coach sequence.
    */

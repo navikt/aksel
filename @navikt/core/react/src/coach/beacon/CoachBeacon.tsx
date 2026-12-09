@@ -4,13 +4,14 @@ import {
   hide,
   useFloating,
 } from "@floating-ui/react-dom";
-import React, { forwardRef, useState } from "react";
-import { useClientLayoutEffect } from "../../utils-external";
+import React, { forwardRef, useEffect } from "react";
+import { useModalContext } from "../../modal/root/ModalRoot.context";
 import { cl, composeEventHandlers } from "../../utils/helpers";
 import { useMergeRefs } from "../../utils/hooks";
 import { useI18n } from "../../utils/i18n/i18n.hooks";
 import { ComponentTranslation } from "../../utils/i18n/i18n.types";
 import type { CoachBeaconPlacement } from "../Coach.types";
+import { useAnchorElement } from "../anchor/useAnchorElement";
 import { useCoachContext } from "../root/CoachRoot.context";
 
 interface CoachBeaconProps extends Omit<
@@ -69,36 +70,48 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
     forwardedRef,
   ) => {
     const coach = useCoachContext(false);
+    const modalContext = useModalContext(false);
     const translate = useI18n("Coach", translations, coach?.coachTranslations);
-    const [anchorElement, setAnchorElement] = useState<HTMLElement | null>(
-      null,
-    );
+    const { element: anchorElement } = useAnchorElement(anchorRef);
 
     const isHidden = Boolean(hidden) || !!coach?.showTour || !anchorElement;
     // Stay "open" while hidden by the tour, so the last position is kept and the beacon is focusable as soon as the tour closes.
     const shouldPosition = anchorElement !== null && !hidden;
 
-    // Re-read anchorRef on each commit so late-mounting or unmounted anchors are observed.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- Ref mutations are only visible after commit; state bails out when unchanged.
-    useClientLayoutEffect(() => {
-      const candidate = anchorRef.current;
-      setAnchorElement(candidate?.isConnected ? candidate : null);
-    });
+    const { refs, floatingStyles, isPositioned, middlewareData, update } =
+      useFloating({
+        open: shouldPosition,
+        strategy: "fixed",
+        placement,
+        // Pause auto-updates while hidden, since a display: none beacon would be measured as 0×0.
+        elements: { reference: isHidden ? null : anchorElement },
+        whileElementsMounted: autoUpdate,
+        middleware: [
+          flOffset(offset),
+          // Only hide when the anchor is clipped by a scroll container, not when it is scrolled out of the viewport,
+          // so the beacon stays focusable and available to screen readers.
+          hide({ strategy: "referenceHidden", rootBoundary: "document" }),
+        ],
+      });
 
-    const { refs, floatingStyles, isPositioned, middlewareData } = useFloating({
-      open: shouldPosition,
-      strategy: "fixed",
-      placement,
-      // Pause auto-updates while hidden, since a display: none beacon would be measured as 0×0.
-      elements: { reference: isHidden ? null : anchorElement },
-      whileElementsMounted: autoUpdate,
-      middleware: [
-        flOffset(offset),
-        // Only hide when the anchor is clipped by a scroll container, not when it is scrolled out of the viewport,
-        // so the beacon stays focusable and available to screen readers.
-        hide({ strategy: "referenceHidden", rootBoundary: "document" }),
-      ],
-    });
+    // Re-measure after a parent Modal's opening animation ends (its transform temporarily traps position: fixed).
+    useEffect(() => {
+      const modal = modalContext?.modalRef.current;
+      if (!modal || isHidden) {
+        return;
+      }
+
+      const handleAnimationEnd = (event: AnimationEvent) => {
+        if (event.target === modal) {
+          update();
+        }
+      };
+
+      modal.addEventListener("animationend", handleAnimationEnd);
+      return () => {
+        modal.removeEventListener("animationend", handleAnimationEnd);
+      };
+    }, [modalContext?.modalRef, isHidden, update]);
 
     const mergedRef = useMergeRefs(forwardedRef, refs.setFloating);
 
