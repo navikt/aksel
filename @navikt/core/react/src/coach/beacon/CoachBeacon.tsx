@@ -65,6 +65,7 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
       anchorRef,
       offset = 0,
       placement = "right",
+      disabled,
       ...restProps
     },
     forwardedRef,
@@ -74,7 +75,11 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
     const translate = useI18n("Coach", translations, coach?.coachTranslations);
     const { element: anchorElement } = useAnchorElement(anchorRef);
 
-    const isHidden = Boolean(hidden) || !!coach?.showTour || !anchorElement;
+    const isHidden =
+      Boolean(hidden) ||
+      !!coach?.showTour ||
+      !anchorElement ||
+      Boolean(disabled);
     // Stay "open" while hidden by the tour, so the last position is kept and the beacon is focusable as soon as the tour closes.
     const shouldPosition = anchorElement !== null && !hidden;
 
@@ -123,6 +128,7 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
     return (
       <button
         type="button"
+        disabled={disabled}
         {...restProps}
         ref={mergedRef}
         hidden={isHidden}

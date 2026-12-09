@@ -148,11 +148,6 @@
     display: none;
   }
 
-  &:disabled {
-    cursor: not-allowed;
-    opacity: var(--ax-opacity-disabled);
-  }
-
   &:hover {
     --__axc-coach-beacon-color: var(--ax-bg-strong-hover);
   }
