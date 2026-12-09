@@ -16,6 +16,8 @@ export type {
   CoachAnchorStep,
   CoachDialogStep,
   CoachStepBase,
+  CoachStepContent,
+  CoachStepContentContext,
   CoachStepItem,
   CoachStepTarget,
   CoachProps,

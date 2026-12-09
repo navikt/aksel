@@ -255,49 +255,64 @@ export const SizeAndWidth: StoryObj<Pick<CoachStepItem, "size" | "width">> = {
   },
 };
 
-export const RenderStep: StoryFn<typeof Coach> = () => {
+export const CustomStepContent: StoryFn<typeof Coach> = () => {
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   return (
     <Coach
-      renderStep={(step, context) => {
-        if (context.isFirst) {
-          return undefined;
-        }
-        return (
-          <Coach.Step>
-            <Coach.Title>{step.title}</Coach.Title>
-            <Coach.Image>{step.image}</Coach.Image>
-            <Coach.Progress />
-            <Coach.Description>{step.description}</Coach.Description>
-            <Coach.Footer>
-              <Coach.PreviousTrigger>
-                <Button variant="secondary">Forrige</Button>
-              </Coach.PreviousTrigger>
-              <Coach.NextTrigger>
-                <Button>Lukk</Button>
-              </Coach.NextTrigger>
-            </Coach.Footer>
-          </Coach.Step>
-        );
-      }}
       steps={[
         {
-          id: "render_step",
+          id: "default",
           type: "dialog",
-          title: "Normal step",
-          description: "This step demonstrates standard step.",
+          title: "Default layout",
+          description: "This step uses the standard layout.",
         },
         {
-          id: "render_step_2",
+          id: "direct",
           type: "dialog",
-          title: "Render Step",
-          description: "This step demonstrates custom renderStep.",
-          image: (
-            <img
-              src="https://i.ytimg.com/vi/1M_oZgVBknw/maxresdefault.jpg"
-              alt="Render step overview"
-            />
+          content: (
+            <Coach.Step>
+              <Coach.Title>Direct custom content</Coach.Title>
+              <Coach.Description>
+                This layout is a React node.
+              </Coach.Description>
+              <Coach.Footer>
+                <Coach.PreviousTrigger>
+                  <Button variant="secondary">Forrige</Button>
+                </Coach.PreviousTrigger>
+                <Coach.NextTrigger>
+                  <Button>Neste</Button>
+                </Coach.NextTrigger>
+              </Coach.Footer>
+            </Coach.Step>
+          ),
+        },
+        {
+          id: "callback",
+          type: "anchor",
+          anchorRef: buttonRef,
+          title: "Callback custom content",
+          content: ({ isLast }) => (
+            <Coach.Step>
+              <Coach.Title>Callback custom content</Coach.Title>
+              <Coach.Description>
+                The callback receives the current step position.
+              </Coach.Description>
+              <Coach.Footer>
+                <Coach.PreviousTrigger>
+                  <Button variant="secondary">Forrige</Button>
+                </Coach.PreviousTrigger>
+                {isLast ? (
+                  <Coach.CloseTrigger>
+                    <Button>Lukk</Button>
+                  </Coach.CloseTrigger>
+                ) : (
+                  <Coach.NextTrigger>
+                    <Button>Neste</Button>
+                  </Coach.NextTrigger>
+                )}
+              </Coach.Footer>
+            </Coach.Step>
           ),
         },
       ]}
@@ -306,6 +321,16 @@ export const RenderStep: StoryFn<typeof Coach> = () => {
       <Coach.Beacon anchorRef={buttonRef} />
     </Coach>
   );
+};
+
+CustomStepContent.storyName = "Mixed default and custom step content";
+CustomStepContent.parameters = {
+  docs: {
+    description: {
+      story:
+        "Mixes the default layout with custom content supplied as a React node and as a position-aware callback.",
+    },
+  },
 };
 
 export const Beacon: StoryObj<typeof CoachBeacon> = {
@@ -585,7 +610,7 @@ export const SingleStepAnchor: StoryFn<typeof Coach> = () => {
   );
 };
 
-export const SingleStepRenderStep: StoryFn<typeof Coach> = () => {
+export const SingleStepCustomContent: StoryFn<typeof Coach> = () => {
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   return (
@@ -597,22 +622,24 @@ export const SingleStepRenderStep: StoryFn<typeof Coach> = () => {
           anchorRef: buttonRef,
           title: "Opprett ny",
           description: "Standardtekst som kan brukes eller overstyres.",
+          content: (
+            <Coach.Step>
+              <Coach.Title>Opprett ny</Coach.Title>
+              <Coach.Description>
+                Dette innholdet erstatter hele standardoppsettet.
+              </Coach.Description>
+              <BodyShort>Egendefinert innhold her!</BodyShort>
+              <Coach.Footer>
+                <Coach.NextTrigger>
+                  <Button size="medium" variant="primary">
+                    Forstått
+                  </Button>
+                </Coach.NextTrigger>
+              </Coach.Footer>
+            </Coach.Step>
+          ),
         },
       ]}
-      renderStep={({ title, description }) => (
-        <Coach.Step>
-          <Coach.Title>{title}</Coach.Title>
-          <Coach.Description>{description}</Coach.Description>
-          <BodyShort>Egendefinert innhold her!</BodyShort>
-          <Coach.Footer>
-            <Coach.NextTrigger>
-              <Button size="medium" variant="primary">
-                Forstått
-              </Button>
-            </Coach.NextTrigger>
-          </Coach.Footer>
-        </Coach.Step>
-      )}
     >
       <Button ref={buttonRef}>Feature</Button>
       <Coach.Beacon anchorRef={buttonRef} />

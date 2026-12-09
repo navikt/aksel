@@ -38,8 +38,7 @@ function getStepTriggers(
     "[data-coach-close-trigger]",
   );
 
-  // Pick the last match: e.g. the top-bar close button appears before footer triggers,
-  // and custom renderStep triggers usually follow defaultContent.
+  // Pick the last match: the top-bar close button appears before footer triggers.
   return {
     nextTrigger: nextTriggers[nextTriggers.length - 1] ?? null,
     previousTrigger: previousTriggers[previousTriggers.length - 1] ?? null,

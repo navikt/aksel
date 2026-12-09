@@ -6,7 +6,7 @@ import { DismissableLayer } from "../../utils/components/dismissablelayer/Dismis
 import { FocusBoundary } from "../../utils/components/focus-boundary/FocusBoundary";
 import { FocusGuards } from "../../utils/components/focus-guards/FocusGuards";
 import { useMergeRefs } from "../../utils/hooks";
-import type { CoachProps, CoachStepItem } from "../Coach.types";
+import type { CoachStepContentContext, CoachStepItem } from "../Coach.types";
 import { CoachAnchor } from "../anchor/CoachAnchor";
 import {
   focusInitialStepTrigger,
@@ -23,12 +23,10 @@ const disableReturnFocus = () => undefined;
 
 interface CoachStepRendererInternalProps {
   step: CoachStepItem;
-  renderStep?: CoachProps["renderStep"];
 }
 
 const CoachStepRendererInternal = ({
   step,
-  renderStep,
 }: CoachStepRendererInternalProps) => {
   const {
     currentStepIndex: stepIndex,
@@ -74,29 +72,20 @@ const CoachStepRendererInternal = ({
 
   const defaultStepContent = <CoachDefaultStepInternal step={step} />;
 
-  const renderedStep = renderStep?.(
-    {
-      id: step.id,
-      title: step.title,
-      description: step.description,
-      image: step.image,
-    },
-    {
-      defaultContent: defaultStepContent,
-      index: stepIndex,
-      totalSteps,
-      stepType: step.type,
-      isFirst: stepIndex === 0,
-      isLast: stepIndex === totalSteps - 1,
-    },
-  );
-
+  const contentContext: CoachStepContentContext = {
+    index: stepIndex,
+    totalSteps,
+    isFirst: stepIndex === 0,
+    isLast: stepIndex === totalSteps - 1,
+  };
+  const renderedContent =
+    typeof step.content === "function"
+      ? step.content(contentContext)
+      : step.content;
   const stepContent =
-    renderedStep === undefined ? defaultStepContent : renderedStep;
-
-  if (stepContent === null) {
-    return null;
-  }
+    renderedContent == null || typeof renderedContent === "boolean"
+      ? defaultStepContent
+      : renderedContent;
 
   const stepWidth = step.width ?? "medium";
   const labelledBy = step["aria-labelledby"] ?? titleId;

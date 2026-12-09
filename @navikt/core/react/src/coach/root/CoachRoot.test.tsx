@@ -156,12 +156,42 @@ describe("Coach anchor warnings", () => {
 });
 
 describe("Coach invalid steps", () => {
+  test("evaluates only the active step's content while open", () => {
+    const firstContent = vi.fn(() => "First");
+    const secondContent = vi.fn(() => "Second");
+    const steps: CoachStepItem[] = [
+      { id: "first", type: "dialog", content: firstContent },
+      { id: "second", type: "dialog", content: secondContent },
+    ];
+    const { rerender } = render(<Coach steps={steps} step={0} open={false} />);
+
+    expect(firstContent).not.toHaveBeenCalled();
+    expect(secondContent).not.toHaveBeenCalled();
+
+    rerender(<Coach steps={steps} step={0} open />);
+    expect(firstContent).toHaveBeenCalledWith({
+      index: 0,
+      totalSteps: 2,
+      isFirst: true,
+      isLast: false,
+    });
+    expect(secondContent).not.toHaveBeenCalled();
+
+    firstContent.mockClear();
+    rerender(<Coach steps={steps} step={1} open />);
+    expect(firstContent).not.toHaveBeenCalled();
+    expect(secondContent).toHaveBeenCalledWith({
+      index: 1,
+      totalSteps: 2,
+      isFirst: false,
+      isLast: true,
+    });
+  });
+
   test.each([false, true])(
     "does not render empty steps when open is %s",
     (open) => {
-      const renderStep = vi.fn(({ id }: { id: string }) => id.toUpperCase());
-      render(<Coach steps={[]} open={open} renderStep={renderStep} />);
-      expect(renderStep).not.toHaveBeenCalled();
+      render(<Coach steps={[]} open={open} />);
       expect(screen.queryByRole("dialog")).toBeNull();
       expect(consoleWarning).toHaveBeenCalledWith(
         expect.stringContaining("cannot find a step at index 0 in 0 steps"),
@@ -172,56 +202,50 @@ describe("Coach invalid steps", () => {
   test.each([-1, 2, 0.5, NaN])(
     "warns for invalid controlled index %s",
     (step) => {
-      const renderStep = vi.fn();
+      const content = vi.fn(() => "Custom content");
       render(
         <Coach
-          steps={[{ id: "first", type: "dialog" }]}
+          steps={[{ id: "first", type: "dialog", content }]}
+          open
           step={step}
-          renderStep={renderStep}
         />,
       );
-      expect(renderStep).not.toHaveBeenCalled();
+      expect(content).not.toHaveBeenCalled();
+      expect(screen.queryByRole("dialog")).toBeNull();
       expect(consoleWarning).toHaveBeenCalledWith(
         expect.stringContaining(`index ${step}`),
       );
     },
   );
 
-  test("does not call the renderer after steps shrink, and recovers when the step exists again", () => {
+  test("does not call content after steps shrink, and recovers when the step exists again", () => {
+    const content = vi.fn(() => "SECOND");
     const steps: CoachStepItem[] = [
       { id: "first", type: "dialog" },
-      { id: "second", type: "dialog" },
+      { id: "second", type: "dialog", content },
     ];
-    const renderStep = vi.fn(({ id }: { id: string }) => id.toUpperCase());
-    const { rerender } = render(
-      <Coach steps={steps} defaultStep={1} renderStep={renderStep} open />,
-    );
-    expect(renderStep).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "second" }),
-      expect.anything(),
-    );
-    renderStep.mockClear();
+    const { rerender } = render(<Coach steps={steps} defaultStep={1} open />);
+    expect(content).toHaveBeenCalledWith({
+      index: 1,
+      totalSteps: 2,
+      isFirst: false,
+      isLast: true,
+    });
+    content.mockClear();
 
-    rerender(
-      <Coach
-        steps={steps.slice(0, 1)}
-        defaultStep={1}
-        renderStep={renderStep}
-        open
-      />,
-    );
-    expect(renderStep).not.toHaveBeenCalled();
+    rerender(<Coach steps={steps.slice(0, 1)} defaultStep={1} open />);
+    expect(content).not.toHaveBeenCalled();
     expect(consoleWarning).toHaveBeenCalledWith(
       expect.stringContaining("index 1 in 1 steps"),
     );
 
-    rerender(
-      <Coach steps={steps} defaultStep={1} renderStep={renderStep} open />,
-    );
-    expect(renderStep).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "second" }),
-      expect.anything(),
-    );
+    rerender(<Coach steps={steps} defaultStep={1} open />);
+    expect(content).toHaveBeenCalledWith({
+      index: 1,
+      totalSteps: 2,
+      isFirst: false,
+      isLast: true,
+    });
   });
 });
 

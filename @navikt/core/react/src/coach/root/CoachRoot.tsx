@@ -4,6 +4,8 @@ import type {
   CoachDialogStep,
   CoachProps,
   CoachStepBase,
+  CoachStepContent,
+  CoachStepContentContext,
   CoachStepItem,
   CoachStepTarget,
 } from "../Coach.types";
@@ -66,12 +68,7 @@ const CoachRoot = (props: CoachProps) => {
       coachTranslations={props.translations}
     >
       {props.children}
-      {open && currentStep && (
-        <CoachStepRendererInternal
-          step={currentStep}
-          renderStep={props.renderStep}
-        />
-      )}
+      {open && currentStep && <CoachStepRendererInternal step={currentStep} />}
     </CoachContextProvider>
   );
 };
@@ -163,6 +160,8 @@ export type {
   CoachProgressProps,
   CoachProps,
   CoachStepBase,
+  CoachStepContent,
+  CoachStepContentContext,
   CoachStepItem,
   CoachStepProps,
   CoachStepTarget,

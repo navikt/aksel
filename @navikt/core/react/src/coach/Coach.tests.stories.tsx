@@ -6,7 +6,11 @@ import { Modal } from "../modal";
 import { Popover } from "../popover";
 import { Portal } from "../portal";
 import { Provider } from "../provider";
-import type { CoachProps, CoachStepItem } from "./Coach.types";
+import type {
+  CoachProps,
+  CoachStepContentContext,
+  CoachStepItem,
+} from "./Coach.types";
 import { Coach } from "./index";
 
 const meta = {
@@ -119,6 +123,138 @@ function getCenter(element: Element) {
   return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
 }
 
+function CustomKeyboardStep({
+  title,
+  isFirst,
+  isLast,
+}: {
+  title: React.ReactNode;
+  isFirst: boolean;
+  isLast: boolean;
+}) {
+  return (
+    <Coach.Step>
+      <Coach.Title>{title}</Coach.Title>
+      <Coach.Progress />
+      <input aria-label="Name" defaultValue="Coach" />
+      <textarea aria-label="Notes" defaultValue="Notes" />
+      <select aria-label="Choice" defaultValue="first">
+        <option value="first">First</option>
+        <option value="second">Second</option>
+      </select>
+      {/* biome-ignore lint/a11y/useSemanticElements: Exercise a contenteditable editor rather than a native input. */}
+      <div
+        contentEditable
+        suppressContentEditableWarning
+        role="textbox"
+        aria-label="Editor"
+        tabIndex={0}
+      >
+        <span>Editable content</span>
+      </div>
+      <Button
+        onKeyDown={(event) => {
+          if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+            event.preventDefault();
+          }
+        }}
+      >
+        Handles arrows
+      </Button>
+      <Coach.Footer>
+        {!isFirst && (
+          <Coach.PreviousTrigger>
+            <Button variant="secondary">Previous</Button>
+          </Coach.PreviousTrigger>
+        )}
+        {isLast ? (
+          <Coach.CloseTrigger>
+            <Button>Close</Button>
+          </Coach.CloseTrigger>
+        ) : (
+          <Coach.NextTrigger>
+            <Button>Next</Button>
+          </Coach.NextTrigger>
+        )}
+      </Coach.Footer>
+    </Coach.Step>
+  );
+}
+
+function StatefulCustomStep({
+  title,
+  revision,
+  onRerender,
+}: {
+  title: string;
+  revision: number;
+  onRerender: () => void;
+}) {
+  const [value, setValue] = useState("");
+
+  return (
+    <Coach.Step>
+      <Coach.Title>{title}</Coach.Title>
+      <label>
+        Favorite color
+        <input
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+        />
+      </label>
+      <Coach.Footer>
+        <Button onClick={onRerender}>Rerender parent ({revision})</Button>
+        <Coach.CloseTrigger>
+          <Button>Close</Button>
+        </Coach.CloseTrigger>
+      </Coach.Footer>
+    </Coach.Step>
+  );
+}
+
+function ContextUpdateStep({
+  index,
+  totalSteps,
+  isFirst,
+  isLast,
+  onRemoveLastStep,
+}: {
+  index: number;
+  totalSteps: number;
+  isFirst: boolean;
+  isLast: boolean;
+  onRemoveLastStep: () => void;
+}) {
+  return (
+    <Coach.Step>
+      <Coach.Title>Step {index + 1}</Coach.Title>
+      <p>
+        index: {index}, total: {totalSteps}, first: {String(isFirst)}, last:{" "}
+        {String(isLast)}
+      </p>
+      {totalSteps > 2 && (
+        <Button onClick={onRemoveLastStep}>Remove last step</Button>
+      )}
+      <Coach.Footer>
+        {!isFirst && (
+          <Coach.PreviousTrigger>
+            <Button variant="secondary">Previous</Button>
+          </Coach.PreviousTrigger>
+        )}
+        {isLast ? (
+          <Coach.CloseTrigger>
+            <Button>Close</Button>
+          </Coach.CloseTrigger>
+        ) : (
+          <Coach.NextTrigger>
+            <Button>Next</Button>
+          </Coach.NextTrigger>
+        )}
+      </Coach.Footer>
+    </Coach.Step>
+  );
+}
+
 export const UncontrolledNavigation: Story = {
   args: {
     open: false,
@@ -226,23 +362,35 @@ export const ShrinkingSteps: Story = {
   },
   render: () => {
     const [steps, setSteps] = useState(dialogSteps);
+    const stepsWithContent = steps.map((step) =>
+      step.id === "features"
+        ? {
+            ...step,
+            content: (
+              <Coach.Step>
+                <Coach.Title>{step.title}</Coach.Title>
+                <Coach.Progress />
+                <p>{step.id.toUpperCase()}</p>
+                <Coach.Footer>
+                  <Coach.PreviousTrigger>
+                    <Button variant="secondary">Previous</Button>
+                  </Coach.PreviousTrigger>
+                  <Coach.NextTrigger>
+                    <Button>Next</Button>
+                  </Coach.NextTrigger>
+                  <Button onClick={() => setSteps(dialogSteps.slice(0, 1))}>
+                    Remove active step
+                  </Button>
+                </Coach.Footer>
+              </Coach.Step>
+            ),
+          }
+        : step,
+    );
     return (
       <>
         <Button onClick={() => setSteps(dialogSteps)}>Restore steps</Button>
-        <Coach
-          open
-          step={1}
-          steps={steps}
-          renderStep={({ id }, { defaultContent }) => (
-            <>
-              {defaultContent}
-              <p>{id.toUpperCase()}</p>
-              <Button onClick={() => setSteps(dialogSteps.slice(0, 1))}>
-                Remove active step
-              </Button>
-            </>
-          )}
-        />
+        <Coach open step={1} steps={stepsWithContent} />
       </>
     );
   },
@@ -397,37 +545,16 @@ export const KeyboardNavigationInCustomContent: Story = {
     open: false,
     onOpenChange: fn(),
     onStepChange: fn(),
-    steps: dialogSteps,
-    renderStep: (_step, { defaultContent }) => (
-      <>
-        {defaultContent}
-        <input aria-label="Name" defaultValue="Coach" />
-        <textarea aria-label="Notes" defaultValue="Notes" />
-        <select aria-label="Choice" defaultValue="first">
-          <option value="first">First</option>
-          <option value="second">Second</option>
-        </select>
-        {/* biome-ignore lint/a11y/useSemanticElements: Exercise a contenteditable editor rather than a native input. */}
-        <div
-          contentEditable
-          suppressContentEditableWarning
-          role="textbox"
-          aria-label="Editor"
-          tabIndex={0}
-        >
-          <span>Editable content</span>
-        </div>
-        <Button
-          onKeyDown={(event) => {
-            if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-              event.preventDefault();
-            }
-          }}
-        >
-          Handles arrows
-        </Button>
-      </>
-    ),
+    steps: dialogSteps.map((step) => ({
+      ...step,
+      content: ({ isFirst, isLast }: CoachStepContentContext) => (
+        <CustomKeyboardStep
+          title={step.title}
+          isFirst={isFirst}
+          isLast={isLast}
+        />
+      ),
+    })),
   },
   render: (args) => <Tour {...args} />,
   play: async ({ canvasElement, args }) => {
@@ -489,9 +616,9 @@ export const AnchorKeyboardNavigationInCustomContent: Story = {
         <Button ref={anchorRef}>Target</Button>
         <Tour
           {...args}
-          steps={dialogSteps.map((step) => ({
+          steps={args.steps.map((step) => ({
             ...step,
-            type: "anchor",
+            type: "anchor" as const,
             anchorRef,
           }))}
         />
@@ -500,13 +627,22 @@ export const AnchorKeyboardNavigationInCustomContent: Story = {
   },
 };
 
-function NestedEscapeContent({ children }: { children: React.ReactNode }) {
+function NestedEscapeContent({
+  title,
+  isFirst,
+  isLast,
+}: {
+  title: React.ReactNode;
+  isFirst: boolean;
+  isLast: boolean;
+}) {
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const [open, setOpen] = useState(false);
 
   return (
-    <>
-      {children}
+    <Coach.Step>
+      <Coach.Title>{title}</Coach.Title>
+      <Coach.Progress />
       <input
         aria-label="Handles Escape"
         onKeyDown={(event) => {
@@ -523,7 +659,23 @@ function NestedEscapeContent({ children }: { children: React.ReactNode }) {
           <Popover.Content>Nested help content</Popover.Content>
         </Popover>
       </Portal>
-    </>
+      <Coach.Footer>
+        {!isFirst && (
+          <Coach.PreviousTrigger>
+            <Button variant="secondary">Previous</Button>
+          </Coach.PreviousTrigger>
+        )}
+        {isLast ? (
+          <Coach.CloseTrigger>
+            <Button>Close</Button>
+          </Coach.CloseTrigger>
+        ) : (
+          <Coach.NextTrigger>
+            <Button>Next</Button>
+          </Coach.NextTrigger>
+        )}
+      </Coach.Footer>
+    </Coach.Step>
   );
 }
 
@@ -532,10 +684,16 @@ export const NestedEscape: Story = {
     open: false,
     onOpenChange: fn(),
     onFinish: fn(),
-    steps: [dialogSteps[0], dialogSteps[2]],
-    renderStep: (_step, { defaultContent }) => (
-      <NestedEscapeContent>{defaultContent}</NestedEscapeContent>
-    ),
+    steps: [dialogSteps[0], dialogSteps[2]].map((step) => ({
+      ...step,
+      content: ({ isFirst, isLast }: CoachStepContentContext) => (
+        <NestedEscapeContent
+          title={step.title}
+          isFirst={isFirst}
+          isLast={isLast}
+        />
+      ),
+    })),
   },
   render: (args) => <Tour {...args} />,
   play: async ({ canvasElement, args }) => {
@@ -589,9 +747,9 @@ export const AnchorNestedEscape: Story = {
         <Button ref={anchorRef}>Target</Button>
         <Tour
           {...args}
-          steps={[dialogSteps[0], dialogSteps[2]].map((step) => ({
+          steps={args.steps.map((step) => ({
             ...step,
-            type: "anchor",
+            type: "anchor" as const,
             anchorRef,
           }))}
         />
@@ -771,29 +929,32 @@ export const OverrideOneStep: Story = {
   args: {
     open: false,
     onOpenChange: fn(),
-    steps: dialogSteps,
-    renderStep: (step, { index }) => {
-      if (step.id !== "features") {
-        return undefined;
-      }
-      return (
-        <Coach.Step>
-          <Coach.Title id="custom-step-title">Custom {step.title}</Coach.Title>
-          <Coach.Description>
-            Custom layout for step {index + 1}
-          </Coach.Description>
-          <Coach.Progress />
-          <Coach.Footer>
-            <Coach.PreviousTrigger>
-              <Button>Go back</Button>
-            </Coach.PreviousTrigger>
-            <Coach.NextTrigger>
-              <Button>Continue</Button>
-            </Coach.NextTrigger>
-          </Coach.Footer>
-        </Coach.Step>
-      );
-    },
+    steps: dialogSteps.map((step) =>
+      step.id === "features"
+        ? {
+            ...step,
+            content: ({ index }: CoachStepContentContext) => (
+              <Coach.Step>
+                <Coach.Title id="custom-step-title">
+                  Custom {step.title}
+                </Coach.Title>
+                <Coach.Description>
+                  Custom layout for step {index + 1}
+                </Coach.Description>
+                <Coach.Progress />
+                <Coach.Footer>
+                  <Coach.PreviousTrigger>
+                    <Button>Go back</Button>
+                  </Coach.PreviousTrigger>
+                  <Coach.NextTrigger>
+                    <Button>Continue</Button>
+                  </Coach.NextTrigger>
+                </Coach.Footer>
+              </Coach.Step>
+            ),
+          }
+        : step,
+    ),
   },
   render: (args) => <Tour {...args} />,
   play: async ({ canvasElement }) => {
@@ -814,19 +975,152 @@ export const OverrideOneStep: Story = {
   },
 };
 
-export const NullStepContent: Story = {
+export const EmptyContentFallsBackToDefaultLayout: Story = {
   args: {
     open: false,
-    steps: dialogSteps,
-    renderStep: () => null,
+    steps: [
+      {
+        id: "null-direct",
+        type: "dialog",
+        title: "Null fallback",
+        content: null,
+      },
+      {
+        id: "undefined-direct",
+        type: "dialog",
+        title: "Undefined fallback",
+        content: undefined,
+      },
+      {
+        id: "false-direct",
+        type: "dialog",
+        title: "False fallback",
+        content: false,
+      },
+      {
+        id: "true-callback",
+        type: "dialog",
+        title: "True callback fallback",
+        content: () => true,
+      },
+      {
+        id: "null-callback",
+        type: "dialog",
+        title: "Null callback fallback",
+        content: () => null,
+      },
+      {
+        id: "undefined-callback",
+        type: "dialog",
+        title: "Undefined callback fallback",
+        content: () => undefined,
+      },
+      {
+        id: "true-direct",
+        type: "dialog",
+        title: "True direct fallback",
+        content: true,
+      },
+    ],
   },
   render: (args) => <Tour {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Start tour" }));
-    expect(canvas.queryByRole("dialog")).toBeNull();
-    expect(canvas.queryByText("Welcome")).toBeNull();
-    expect(canvas.getByRole("button", { name: "Start tour" })).toBeVisible();
+    for (const [index, title] of [
+      "Null fallback",
+      "Undefined fallback",
+      "False fallback",
+      "True callback fallback",
+      "Null callback fallback",
+      "Undefined callback fallback",
+      "True direct fallback",
+    ].entries()) {
+      const popup = await canvas.findByRole("dialog", { name: title });
+      expect(within(popup).getByText(`${index + 1} av 7`)).toBeVisible();
+      const buttonName = index === 6 ? "Close" : "Next";
+      const buttons = within(popup).getAllByRole("button", {
+        name: buttonName,
+      });
+      await userEvent.click(buttons[buttons.length - 1]);
+    }
+    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
+  },
+};
+
+export const ContextUpdatesWhenStepsChange: StoryObj = {
+  render: () => {
+    const [includeLastStep, setIncludeLastStep] = useState(true);
+    const steps: CoachStepItem[] = [0, 1, 2]
+      .slice(0, includeLastStep ? 3 : 2)
+      .map((index) => ({
+        id: `step-${index}`,
+        type: "dialog" as const,
+        content: (context: CoachStepContentContext) => (
+          <ContextUpdateStep
+            {...context}
+            onRemoveLastStep={() => setIncludeLastStep(false)}
+          />
+        ),
+      }));
+
+    return <Coach open step={1} steps={steps} translations={translations} />;
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const popup = await canvas.findByRole("dialog", { name: "Step 2" });
+    expect(
+      within(popup).getByText("index: 1, total: 3, first: false, last: false"),
+    ).toBeVisible();
+    await userEvent.click(
+      within(popup).getByRole("button", { name: "Remove last step" }),
+    );
+    expect(
+      within(popup).getByText("index: 1, total: 2, first: false, last: true"),
+    ).toBeVisible();
+    expect(within(popup).getByRole("button", { name: "Close" })).toBeVisible();
+  },
+};
+
+export const CallbackIdentityPreservesState: StoryObj = {
+  render: () => {
+    const [revision, setRevision] = useState(0);
+
+    return (
+      <Coach
+        open
+        steps={[
+          {
+            id: "stateful",
+            type: "dialog",
+            content: () => (
+              <StatefulCustomStep
+                title="Stateful content"
+                revision={revision}
+                onRerender={() => setRevision((value) => value + 1)}
+              />
+            ),
+          },
+        ]}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const popup = await canvas.findByRole("dialog", {
+      name: "Stateful content",
+    });
+    const input = within(popup).getByRole("textbox", {
+      name: "Favorite color",
+    });
+    await userEvent.type(input, "blue");
+    await userEvent.click(
+      within(popup).getByRole("button", { name: "Rerender parent (0)" }),
+    );
+    expect(input).toHaveValue("blue");
+    expect(
+      within(popup).getByRole("button", { name: "Rerender parent (1)" }),
+    ).toBeVisible();
   },
 };
 
@@ -894,22 +1188,24 @@ export const DisabledNextInitialFocus: StoryObj<{ loading: boolean }> = {
   },
   render: ({ loading }) => (
     <Tour
-      steps={dialogSteps}
-      renderStep={({ title }) => (
-        <Coach.Step>
-          <Coach.Title>{title}</Coach.Title>
-          <Coach.Footer>
-            <Coach.CloseTrigger>
-              <Button>Close</Button>
-            </Coach.CloseTrigger>
-            <Coach.NextTrigger>
-              <Button aria-label="Next" disabled={!loading} loading={loading}>
-                Next
-              </Button>
-            </Coach.NextTrigger>
-          </Coach.Footer>
-        </Coach.Step>
-      )}
+      steps={dialogSteps.map((step) => ({
+        ...step,
+        content: (
+          <Coach.Step>
+            <Coach.Title>{step.title}</Coach.Title>
+            <Coach.Footer>
+              <Coach.CloseTrigger>
+                <Button>Close</Button>
+              </Coach.CloseTrigger>
+              <Coach.NextTrigger>
+                <Button aria-label="Next" disabled={!loading} loading={loading}>
+                  Next
+                </Button>
+              </Coach.NextTrigger>
+            </Coach.Footer>
+          </Coach.Step>
+        ),
+      }))}
     />
   ),
   play: async ({ canvasElement }) => {
@@ -939,8 +1235,10 @@ export const LoadingNextInitialFocus: StoryObj<{ loading: boolean }> = {
   play: DisabledNextInitialFocus.play,
 };
 
-export const SingleStepRenderStep: Story = {
+export const SingleStepCustomContent: Story = {
   args: {
+    open: false,
+    onOpenChange: fn(),
     steps: [
       {
         id: "illustration",
@@ -948,37 +1246,42 @@ export const SingleStepRenderStep: Story = {
         title: "Default title",
         description: "Default description",
         image: <svg role="img" aria-label="Illustration" />,
+        content: (
+          <Coach.Step>
+            <Coach.Title>Custom illustration layout</Coach.Title>
+            <Coach.Description>
+              The custom layout explicitly selects its content.
+            </Coach.Description>
+            <p>Custom-only content</p>
+            <Coach.Image>
+              <svg role="img" aria-label="Illustration" />
+            </Coach.Image>
+            <Coach.Footer>
+              <Coach.NextTrigger>
+                <Button>Done</Button>
+              </Coach.NextTrigger>
+            </Coach.Footer>
+          </Coach.Step>
+        ),
       },
     ],
-    open: false,
-    onOpenChange: fn(),
-    renderStep: ({ title, description, image }, { defaultContent }) => (
-      <Coach.Step>
-        <p>Before default content</p>
-        {defaultContent}
-        <p>
-          Received: {title}, {description}
-        </p>
-        {image}
-      </Coach.Step>
-    ),
   },
   render: (args) => <Tour {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Start tour" }));
-    const popup = await canvas.findByRole("dialog", { name: "Default title" });
-    expect(within(popup).getByText("Before default content")).toBeVisible();
-    expect(
-      within(popup).getByText("Received: Default title, Default description"),
-    ).toBeVisible();
+    const popup = await canvas.findByRole("dialog", {
+      name: "Custom illustration layout",
+    });
+    expect(within(popup).getByText("Custom-only content")).toBeVisible();
+    expect(within(popup).queryByText("Default description")).toBeNull();
     expect(
       within(popup).getAllByRole("img", { name: "Illustration" }),
-    ).toHaveLength(2);
+    ).toHaveLength(1);
   },
 };
 
-export const SingleAnchorWithRenderStep: StoryObj<
+export const SingleAnchorWithCustomContent: StoryObj<
   Pick<CoachProps, "onFinish" | "onOpenChange">
 > = {
   args: {
@@ -1001,21 +1304,21 @@ export const SingleAnchorWithRenderStep: StoryObj<
               anchorRef,
               title: "Unused title",
               "aria-labelledby": "custom-anchor-label",
+              content: (
+                <Coach.Step>
+                  <Coach.Title>Custom title</Coach.Title>
+                  <Coach.Description id="custom-anchor-label">
+                    Custom accessible name
+                  </Coach.Description>
+                  <Coach.Footer>
+                    <Coach.NextTrigger>
+                      <Button>Done</Button>
+                    </Coach.NextTrigger>
+                  </Coach.Footer>
+                </Coach.Step>
+              ),
             },
           ]}
-          renderStep={() => (
-            <Coach.Step>
-              <Coach.Title>Custom title</Coach.Title>
-              <Coach.Description id="custom-anchor-label">
-                Custom accessible name
-              </Coach.Description>
-              <Coach.Footer>
-                <Coach.NextTrigger>
-                  <Button>Done</Button>
-                </Coach.NextTrigger>
-              </Coach.Footer>
-            </Coach.Step>
-          )}
         />
       </>
     );
@@ -1260,19 +1563,19 @@ export const BeaconWithCustomStep: StoryObj = {
             anchorRef,
             title: "Default title",
             description: "Default description",
+            content: (
+              <Coach.Step>
+                <Coach.Title>Custom title</Coach.Title>
+                <Coach.Description>Custom description</Coach.Description>
+                <Coach.Footer>
+                  <Coach.CloseTrigger>
+                    <Button>Done</Button>
+                  </Coach.CloseTrigger>
+                </Coach.Footer>
+              </Coach.Step>
+            ),
           },
         ]}
-        renderStep={({ title, description }) => (
-          <Coach.Step>
-            <Coach.Title>{title}</Coach.Title>
-            <Coach.Description>{description}</Coach.Description>
-            <Coach.Footer>
-              <Coach.CloseTrigger>
-                <Button>Done</Button>
-              </Coach.CloseTrigger>
-            </Coach.Footer>
-          </Coach.Step>
-        )}
       >
         <Button ref={anchorRef}>Target</Button>
         <Coach.Beacon anchorRef={anchorRef} aria-label="Show help" />
@@ -1285,14 +1588,15 @@ export const BeaconWithCustomStep: StoryObj = {
     const beacon = await canvas.findByRole("button", { name: "Show help" });
     expect(canvas.queryByText("Default description")).toBeNull();
     await userEvent.click(beacon);
-    const popup = await canvas.findByRole("dialog", { name: "Default title" });
-    expect(within(popup).getByText("Default description")).toBeVisible();
+    const popup = await canvas.findByRole("dialog", { name: "Custom title" });
+    expect(within(popup).getByText("Custom description")).toBeVisible();
+    expect(within(popup).queryByText("Default description")).toBeNull();
     await userEvent.click(within(popup).getByRole("button", { name: "Done" }));
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
     expect(canvas.getByRole("button", { name: "Target" })).toBe(target);
     await waitFor(() => expect(beacon).toHaveFocus());
     await userEvent.click(beacon);
-    await canvas.findByRole("dialog", { name: "Default title" });
+    await canvas.findByRole("dialog", { name: "Custom title" });
   },
 };
 
@@ -1413,22 +1717,27 @@ export const DynamicAnchorMountAndUnmount: StoryObj = {
         {mounted && <Button ref={anchorRef}>Dynamic target</Button>}
         <Coach
           steps={[
-            { id: "dynamic", type: "anchor", anchorRef, title: "Dynamic step" },
+            {
+              id: "dynamic",
+              type: "anchor",
+              anchorRef,
+              title: "Dynamic step",
+              content: (
+                <Coach.Step>
+                  <Coach.Title>Dynamic step</Coach.Title>
+                  <Coach.Footer>
+                    <Button onClick={() => setMounted((prev) => !prev)}>
+                      Toggle target
+                    </Button>
+                    <Coach.CloseTrigger>
+                      <Button>Close</Button>
+                    </Coach.CloseTrigger>
+                  </Coach.Footer>
+                </Coach.Step>
+              ),
+            },
           ]}
           translations={translations}
-          renderStep={({ title }) => (
-            <Coach.Step>
-              <Coach.Title>{title}</Coach.Title>
-              <Coach.Footer>
-                <Button onClick={() => setMounted((prev) => !prev)}>
-                  Toggle target
-                </Button>
-                <Coach.CloseTrigger>
-                  <Button>Close</Button>
-                </Coach.CloseTrigger>
-              </Coach.Footer>
-            </Coach.Step>
-          )}
         >
           <Coach.Beacon anchorRef={beaconAnchorRef} aria-label="Start tour" />
         </Coach>

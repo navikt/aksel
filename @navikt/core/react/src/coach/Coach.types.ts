@@ -4,6 +4,20 @@ import type { ComponentTranslation } from "../utils/i18n/i18n.types";
 
 type CoachBeaconPlacement = "top" | "bottom" | "left" | "right";
 
+interface CoachStepContentContext {
+  /** Zero-based index of the active step. */
+  index: number;
+  /** Number of steps in the current sequence. */
+  totalSteps: number;
+  /** Whether the active step is the first in the sequence. */
+  isFirst: boolean;
+  /** Whether the active step is the last in the sequence. */
+  isLast: boolean;
+}
+
+type CoachStepContent =
+  React.ReactNode | ((context: CoachStepContentContext) => React.ReactNode);
+
 interface CoachStepBase {
   /**
    * Unique identifier for the coach step.
@@ -31,6 +45,19 @@ interface CoachStepBase {
    * Description content for the coach step.
    */
   description?: React.ReactNode;
+  /**
+   * Replaces the default step layout with custom content.
+   * Set a React node or a callback receiving the step position (`index`,
+   * `totalSteps`, `isFirst` and `isLast`). `null`, `undefined` and boolean
+   * results use the default layout; other values, including `0` and empty
+   * strings, are custom content. Content does not close or skip the step. The
+   * standard `title`, `description` and `image` are not added automatically to
+   * a custom layout.
+   *
+   * Callback content receives the current position in the tour. Do not call
+   * hooks in the callback; put stateful UI in a component returned by it.
+   */
+  content?: CoachStepContent;
   /**
    * Overrides `aria-labelledby` on the step container.
    * If omitted, defaults to the ID of `<Coach.Title>`.
@@ -132,30 +159,9 @@ interface CoachProps {
   translations?: ComponentTranslation<"Coach">;
   /**
    * Content rendered outside the popup, such as Coach.Beacon.
-   * Provide step content through `steps` or `renderStep` instead.
+   * Provide custom step content through `steps[].content`.
    */
   children?: React.ReactNode;
-  /**
-   * Custom render function for each coach step.
-   * Return `defaultContent` or `undefined` to keep standard layout for that step.
-   * Return `null` to hide the step popup completely (the consumer must advance or close the tour).
-   */
-  renderStep?: (
-    step: {
-      id: string;
-      title?: React.ReactNode;
-      description?: React.ReactNode;
-      image?: React.ReactNode;
-    },
-    context: {
-      defaultContent: React.ReactNode;
-      index: number;
-      totalSteps: number;
-      stepType: "dialog" | "anchor";
-      isFirst: boolean;
-      isLast: boolean;
-    },
-  ) => React.ReactNode | undefined | null;
 }
 
 export type {
@@ -164,6 +170,8 @@ export type {
   CoachDialogStep,
   CoachProps,
   CoachStepBase,
+  CoachStepContent,
+  CoachStepContentContext,
   CoachStepItem,
   CoachStepTarget,
 };
