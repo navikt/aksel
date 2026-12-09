@@ -1,10 +1,9 @@
 import React, { forwardRef } from "react";
 import {
+  ChevronDownIcon,
   ChevronDownUpIcon,
   ChevronUpDownIcon,
-  MinusIcon,
-  PlusIcon,
-} from "@navikt/aksel-icons";
+  from "@navikt/aksel-icons";
 import { Button } from "../../../button";
 import { useDataGridContext } from "../../../data-grid/root/DataGridRoot.context";
 import { CheckboxInput } from "../../../form/checkbox/checkbox-input/CheckboxInput";
@@ -129,8 +128,8 @@ const DataTableTr = forwardRef<HTMLTableRowElement, DataTableTrProps>(
         className={cl("aksel-data-table__tr", className)}
         data-selected={selected}
       >
-        <RowExpansionCell rowId={rowId} />
         <RowSelectionCell rowId={rowId} />
+        <RowExpansionCell rowId={rowId} />
         {children}
         {renderFillerCell && (
           /* Using div causes illegal dom structure */
@@ -149,6 +148,7 @@ function RowExpansionCell({ rowId }: { rowId?: TableRowEntryId }) {
   const { isLoading } = useDataGridContext();
   const { tableId, loading, stickyStart } = useDataTableContext();
   const stickyExpansion = stickyStart.expansion;
+  const stickyExpansionOffset = stickyStart.expansionOffset;
 
   const expansionHeaderId = useId();
 
@@ -178,7 +178,7 @@ function RowExpansionCell({ rowId }: { rowId?: TableRowEntryId }) {
           data-block-keyboard-nav
           label=""
           isSticky={stickyExpansion && "start"}
-          style={stickyExpansion ? { left: 0 } : undefined}
+          style={stickyExpansion ? { left: stickyExpansionOffset } : undefined}
         />
       );
     }
@@ -186,7 +186,7 @@ function RowExpansionCell({ rowId }: { rowId?: TableRowEntryId }) {
       <DataTableBaseCell
         as="td"
         isSticky={stickyExpansion && "start"}
-        style={stickyExpansion ? { left: 0 } : undefined}
+        style={stickyExpansion ? { left: stickyExpansionOffset } : undefined}
       >
         <Skeleton variant="text" />
       </DataTableBaseCell>
@@ -202,7 +202,7 @@ function RowExpansionCell({ rowId }: { rowId?: TableRowEntryId }) {
         data-block-keyboard-nav
         label=""
         isSticky={stickyExpansion && "start"}
-        style={stickyExpansion ? { left: 0 } : undefined}
+        style={stickyExpansion ? { left: stickyExpansionOffset } : undefined}
       />
     );
   }
@@ -216,7 +216,7 @@ function RowExpansionCell({ rowId }: { rowId?: TableRowEntryId }) {
         cellType="action"
         label=""
         isSticky={stickyExpansion && "start"}
-        style={stickyExpansion ? { left: 0 } : undefined}
+        style={stickyExpansion ? { left: stickyExpansionOffset } : undefined}
       >
         <Button
           variant="tertiary"
@@ -251,7 +251,7 @@ function RowExpansionCell({ rowId }: { rowId?: TableRowEntryId }) {
         cellType="action"
         preventRowClick
         isSticky={stickyExpansion && "start"}
-        style={stickyExpansion ? { left: 0 } : undefined}
+        style={stickyExpansion ? { left: stickyExpansionOffset } : undefined}
       />
     );
   }
@@ -261,12 +261,13 @@ function RowExpansionCell({ rowId }: { rowId?: TableRowEntryId }) {
       cellType="action"
       preventRowClick
       isSticky={stickyExpansion && "start"}
-      style={stickyExpansion ? { left: 0 } : undefined}
+      style={stickyExpansion ? { left: stickyExpansionOffset } : undefined}
     >
       <Button
         variant="tertiary"
         data-color="neutral"
         size="xsmall"
+        className="aksel-data-table__details-toggle"
         onClick={(e) => {
           e.stopPropagation();
           toggleExpansion(rowId);
@@ -274,9 +275,7 @@ function RowExpansionCell({ rowId }: { rowId?: TableRowEntryId }) {
         aria-expanded={isRowExpanded}
         aria-controls={expansionId}
         aria-label={isRowExpanded ? "Skjul detaljer" : "Vis detaljer"}
-        icon={
-          isRowExpanded ? <MinusIcon aria-hidden /> : <PlusIcon aria-hidden />
-        }
+                icon={<ChevronDownIcon aria-hidden />}
       />
     </DataTableTd>
   );
@@ -290,7 +289,6 @@ function RowSelectionCell({ rowId }: { rowId?: TableRowEntryId }) {
   const { isLoading } = useDataGridContext();
   const { selectionState, stickyStart, loading } = useDataTableContext();
   const stickySelection = stickyStart.selection;
-  const stickySelectionOffset = stickyStart.selectionOffset;
   const { location } = useDataTableLocation();
 
   const { tableItems } = useDataTableContext();
@@ -314,7 +312,7 @@ function RowSelectionCell({ rowId }: { rowId?: TableRowEntryId }) {
           label=""
           data-block-keyboard-nav
           isSticky={stickySelection && "start"}
-          style={stickySelection ? { left: stickySelectionOffset } : undefined}
+          style={stickySelection ? { left: 0 } : undefined}
         />
       );
     }
@@ -323,7 +321,7 @@ function RowSelectionCell({ rowId }: { rowId?: TableRowEntryId }) {
       <DataTableBaseCell
         as="td"
         isSticky={stickySelection && "start"}
-        style={stickySelection ? { left: stickySelectionOffset } : undefined}
+        style={stickySelection ? { left: 0 } : undefined}
       >
         <Skeleton variant="text" />
       </DataTableBaseCell>
@@ -347,7 +345,7 @@ function RowSelectionCell({ rowId }: { rowId?: TableRowEntryId }) {
         cellType="action"
         label=""
         isSticky={stickySelection && "start"}
-        style={stickySelection ? { left: stickySelectionOffset } : undefined}
+        style={stickySelection ? { left: 0 } : undefined}
       >
         <Label htmlFor={inputId} visuallyHidden>
           {labelText}
@@ -366,7 +364,7 @@ function RowSelectionCell({ rowId }: { rowId?: TableRowEntryId }) {
         label=""
         data-block-keyboard-nav
         isSticky={stickySelection && "start"}
-        style={stickySelection ? { left: stickySelectionOffset } : undefined}
+        style={stickySelection ? { left: 0 } : undefined}
       />
     );
   }
@@ -380,7 +378,7 @@ function RowSelectionCell({ rowId }: { rowId?: TableRowEntryId }) {
       <DataTableTd
         cellType="action"
         isSticky={stickySelection && "start"}
-        style={stickySelection ? { left: stickySelectionOffset } : undefined}
+        style={stickySelection ? { left: 0 } : undefined}
       >
         <CheckboxInput
           {...selection.getRowCheckboxProps(
@@ -398,7 +396,7 @@ function RowSelectionCell({ rowId }: { rowId?: TableRowEntryId }) {
       <DataTableTd
         cellType="action"
         isSticky={stickySelection && "start"}
-        style={stickySelection ? { left: stickySelectionOffset } : undefined}
+        style={stickySelection ? { left: 0 } : undefined}
       >
         <RadioInput
           {...selection.getRowRadioProps(
