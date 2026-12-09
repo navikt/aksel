@@ -18,7 +18,6 @@ Disallow: /*.js$
 
 Disallow: /eksempler
 Disallow: /templates
-Disallow: /sandbox
 Disallow: /admin
 Disallow: /admin-dev
 Disallow: /gp

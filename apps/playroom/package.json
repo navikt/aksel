@@ -4,21 +4,26 @@
   "version": "0.1.0",
   "scripts": {
     "start": "yarn build:config && yarn sync-imports && playroom start",
-    "build:playroom": "yarn build:config && yarn sync-imports && playroom build && yarn copy:frame-host",
-    "copy:frame-host": "node -e \"require('node:fs').cpSync('public', 'dist/sandbox', { recursive: true })\"",
+    "build": "yarn build:config && yarn sync-imports && playroom build && yarn copy:public",
+    "copy:public": "node -e \"require('node:fs').cpSync('public', 'dist', { recursive: true })\"",
     "build:config": "tsc --project ./tsconfig.json",
-    "sync-imports": "tsx --tsconfig ./scripts/tsconfig.json ./scripts/generate-imports.ts"
+    "sync-imports": "tsx --tsconfig ./scripts/tsconfig.json ./scripts/generate-imports.ts",
+    "serve": "node server/index.mts",
+    "test": "vitest run && tsc --project ./server/tsconfig.json",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
     "@babel/preset-env": "^7.29.14",
     "@babel/preset-react": "^7.28.5",
     "@babel/preset-typescript": "^7.28.5",
+    "@playwright/test": "1.61.1",
     "@types/node": "^24.10.9",
     "babel-loader": "^10.1.1",
     "playroom": "^1.4.0",
     "style-loader": "^4.0.0",
     "tsx": "^4.23.15",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "vitest": "5.1.1"
   },
   "dependencies": {
     "@navikt/aksel-icons": "^8.24.0",

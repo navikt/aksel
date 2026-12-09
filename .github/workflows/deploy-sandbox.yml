@@ -1,0 +1,107 @@
+name: Deploy sandbox (aksel-sandbox.nav.no)
+
+# Version Packages commits bump @navikt/* in apps/playroom/package.json,
+# so every package release also redeploys the sandbox.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/playroom/**"
+      - ".github/workflows/deploy-sandbox.yml"
+  pull_request:
+    paths:
+      - "apps/playroom/**"
+      - ".github/workflows/deploy-sandbox.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build_and_test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.61.1-noble
+      options: --ipc=host --init
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Setup project
+        uses: ./.github/actions/setup
+        with:
+          npm_auth_token: ${{ secrets.READER_TOKEN }}
+
+      - name: Unit tests
+        run: yarn workspace aksel-playroom test
+
+      - name: Build Playroom
+        run: yarn workspace aksel-playroom build
+
+      - name: E2E tests
+        run: yarn workspace aksel-playroom test:e2e
+        env:
+          HOME: /root
+
+      - name: Upload Playwright report
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: sandbox-playwright-report
+          path: apps/playroom/playwright-report
+          retention-days: 14
+
+      - name: Upload build
+        uses: actions/upload-artifact@v7
+        with:
+          name: sandbox-dist
+          path: apps/playroom/dist
+          retention-days: 1
+
+  deploy:
+    name: Deploy to prod-gcp
+    needs: build_and_test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Download build
+        uses: actions/download-artifact@v8
+        with:
+          name: sandbox-dist
+          path: apps/playroom/dist
+
+      - name: Build and push Docker image
+        uses: nais/docker-build-push@v0
+        id: docker-push
+        with:
+          team: designsystem
+          push_image: true
+          dockerfile: apps/playroom/Dockerfile
+          project_id: ${{ vars.NAIS_MANAGEMENT_PROJECT_ID }}
+          identity_provider: ${{ secrets.NAIS_WORKLOAD_IDENTITY_PROVIDER }}
+
+      - name: Deploy to prod-gcp
+        uses: nais/deploy/actions/deploy@v3
+        env:
+          RESOURCE: apps/playroom/.nais/app.yaml
+          CLUSTER: prod-gcp
+          IMAGE: ${{ steps.docker-push.outputs.image }}

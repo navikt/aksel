@@ -11,11 +11,11 @@ function renderedExample(page: Page) {
     .locator("#sandbox-wrapper");
 }
 
-test.describe("Check website sandbox", () => {
+test.describe("Aksel sandbox", () => {
   test("the editor renders shared code and updates the example after an edit", async ({
     page,
   }) => {
-    await page.goto(`/sandbox/index.html?code=${example}`);
+    await page.goto(`/?code=${example}`);
     const wrapper = renderedExample(page);
     await expect(
       wrapper.getByRole("button", { name: "Button", exact: true }),
@@ -36,7 +36,7 @@ test.describe("Check website sandbox", () => {
   test("a shared preview renders in the host's sandboxed iframe", async ({
     page,
   }) => {
-    await page.goto(`/sandbox/preview/index.html?code=${example}`);
+    await page.goto(`/preview/?code=${example}`);
     const host = page.frameLocator("iframe");
     await expect(host.getByTitle("Example")).toHaveAttribute(
       "sandbox",
@@ -47,24 +47,36 @@ test.describe("Check website sandbox", () => {
       wrapper.getByRole("button", { name: "Button", exact: true }),
     ).toBeVisible();
     expect(await wrapper.evaluate(() => window.origin)).toBe("null");
+    await page.getByRole("button", { name: "Dismiss" }).click();
   });
 
-  test("a direct visit to the renderer is also isolated", async ({ page }) => {
-    await page.goto("/sandbox/frame.html?code=42");
-    await expect(page.locator("#sandbox-wrapper")).toHaveText("42");
+  test("direct frame links do not run the example", async ({ page }) => {
+    await page.goto("/frame.html?code=42");
+    await expect(
+      page.getByText(
+        "Open the example in the Aksel Sandbox editor or preview.",
+      ),
+    ).toBeVisible();
+    await expect(page.locator("#sandbox-wrapper")).toHaveCount(0);
     expect(await page.evaluate(() => window.origin)).toBe("null");
+
+    await page.goto("/frame-host.html#?code=42");
+    expect(page.frames().map((frame) => frame.url())).toEqual([
+      page.url(),
+      "about:blank",
+    ]);
   });
 
   test("the renderer refuses to run examples if its CSP is missing", async ({
     page,
   }) => {
-    await page.route("**/sandbox/frame.html?*", async (route) => {
+    await page.route("**/frame.html?*", async (route) => {
       const response = await route.fetch();
       const headers = response.headers();
       delete headers["content-security-policy"];
       await route.fulfill({ response, headers });
     });
-    await page.goto("/sandbox/frame.html?code=42");
+    await page.goto("/frame.html?code=42");
     await expect(
       page.getByText("Cannot render this example outside an isolated sandbox."),
     ).toBeVisible();

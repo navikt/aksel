@@ -1,15 +1,20 @@
 import path from "node:path";
 import type { PlayroomConfig } from "playroom";
 
-// Note: Hot module reloading for dev has been turned off for this environment
-// Why? We embed playroom in an iframe, and that iframe is loaded from the public asset folder
-// So we need to build into that public asset folder. Hence no dev mode and HMR
-// Workaround: restart the next dev server after each change to the playroom config and associated files.
+// `public/` (frame-host and robots.txt) is only copied into `dist` on build.
+// Use `yarn build && yarn serve` to test the sandboxed renderer locally.
+
+const playroomStatic = path.join(
+  path.dirname(require.resolve("playroom/package.json")),
+  "dist/static",
+);
+// Same icon as aksel.nav.no. It adapts to dark mode itself.
+const favicon = path.resolve("./public/favicon.svg");
 
 module.exports = {
   baseUrl: "./",
   components: path.resolve("./src/components.ts"),
-  outputPath: path.resolve("./dist/sandbox"),
+  outputPath: path.resolve("./dist"),
   title: "Aksel Sandbox",
   snippets: path.resolve("./src/snippets.ts"),
   widths: [320, 480, 768, 1024, 1280, 1440],
@@ -28,6 +33,13 @@ module.exports = {
 </GlobalAlert>
   `,
   webpackConfig: () => ({
+    resolve: {
+      // Playroom swaps in its own favicon at runtime, so replace the imported files.
+      alias: {
+        [path.join(playroomStatic, "favicon.png")]: favicon,
+        [path.join(playroomStatic, "favicon-inverted.png")]: favicon,
+      },
+    },
     module: {
       rules: [
         {
@@ -48,6 +60,11 @@ module.exports = {
               },
             },
           ],
+        },
+        {
+          test: /\.svg$/i,
+          include: [favicon],
+          type: "asset/resource",
         },
         {
           test: /\.css$/i,

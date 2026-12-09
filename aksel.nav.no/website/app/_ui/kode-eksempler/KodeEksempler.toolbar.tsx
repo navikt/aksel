@@ -68,7 +68,7 @@ function KodeEksemplerToolbar({
           </Button>
           {/* TODO: Temp disabled based on report (see slack) {base64 && (
             <Button
-              href={`/sandbox/index.html?code=${stegaClean(base64)}`}
+              href={`https://aksel-sandbox.nav.no/?code=${stegaClean(base64)}`}
               rel="noreferrer"
               target="_blank"
               as="a"
