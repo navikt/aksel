@@ -712,6 +712,14 @@ html[data-dragging-cursor="true"] *::after {
   cursor: grabbing !important;
 }
 
+.aksel-data-table__details-toggle .aksel-button__icon {
+  transition: transform 250ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.aksel-data-table__details-toggle[aria-expanded="true"] .aksel-button__icon {
+  transform: rotateX(180deg);
+}
+
 /* TODO: alignment not optimal when resizing column with nesting */
 .aksel-data-table__nested-toggle {
   position: absolute;
