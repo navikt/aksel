@@ -47,6 +47,35 @@
     }
   }
 
+  &.aksel-link-card--icon-top {
+    grid-template-areas:
+      "image image"
+      "icon arrow"
+      "title arrow"
+      "description arrow"
+      "footer arrow";
+    grid-template-columns: 1fr auto;
+    grid-template-rows: min-content min-content min-content min-content auto;
+
+    &[data-align-arrow="baseline"] {
+      grid-template-areas:
+        "image image"
+        "icon arrow"
+        "title title"
+        "description description"
+        "footer footer";
+
+      & .aksel-link-card__arrow {
+        align-self: start;
+      }
+    }
+
+    /* Lets the icon be hidden when the card itself is narrow */
+    &[data-align-arrow="center"] {
+      container-type: inline-size;
+    }
+  }
+
   &:hover {
     border-color: var(--ax-border-default);
     box-shadow: 0 0 0 1px var(--ax-border-default);
@@ -95,6 +124,21 @@
 
   .aksel-link-card--small & {
     margin-inline-end: var(--ax-space-12);
+  }
+
+  .aksel-link-card--icon-top & {
+    margin-block-end: var(--ax-space-16);
+  }
+
+  .aksel-link-card--small.aksel-link-card--icon-top & {
+    margin-block-end: var(--ax-space-12);
+  }
+}
+
+/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- Container queries require Safari 16+, older browsers keep showing the icon */
+@container (inline-size < 480px) {
+  .aksel-link-card--icon-top[data-align-arrow="center"] .aksel-link-card__icon {
+    display: none;
   }
 }
 
