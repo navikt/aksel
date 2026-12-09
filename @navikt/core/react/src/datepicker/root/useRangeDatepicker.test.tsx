@@ -10,8 +10,8 @@ import {
 
 function RangeDatepickerHookHarness(
   props: UseRangeDatepickerOptions & {
-    onRangeChange: (range?: DateRange) => void;
-    onValidate: (validation: RangeValidationT) => void;
+    onRangeChange?: (range?: DateRange) => void;
+    onValidate?: (validation: RangeValidationT) => void;
   },
 ) {
   const { fromInputProps, toInputProps } = useRangeDatepicker(props);
@@ -81,5 +81,38 @@ describe("useRangeDatepicker", () => {
         to: expect.objectContaining({ isValidDate: false, isAfter: true }),
       }),
     );
+  });
+
+  test("revalidates an existing end date when the start date changes", () => {
+    const onValidate = vi.fn<(validation: RangeValidationT) => void>();
+
+    render(
+      <RangeDatepickerHookHarness
+        defaultSelected={{
+          from: new Date(2024, 4, 20),
+          to: new Date(2024, 4, 10),
+        }}
+        onValidate={onValidate}
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText("from"), {
+      target: { value: "05.05.2024" },
+    });
+
+    const validDate = {
+      isDisabled: false,
+      isWeekend: false,
+      isEmpty: false,
+      isInvalid: false,
+      isBefore: false,
+      isAfter: false,
+      isValidDate: true,
+    };
+
+    expect(onValidate).toHaveBeenLastCalledWith({
+      from: validDate,
+      to: { ...validDate, isBeforeFrom: false },
+    });
   });
 });
