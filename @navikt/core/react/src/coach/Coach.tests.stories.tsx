@@ -1040,19 +1040,16 @@ export const SingleAnchorWithRenderStep: StoryObj<
   },
 };
 
-async function expectBeaconOnTopEndCorner(
+async function expectBeaconOnRightEdge(
   beacon: HTMLElement,
   anchor: HTMLElement,
 ) {
   await waitFor(() => {
-    const anchorRect = anchor.getBoundingClientRect();
-    const beaconRect = beacon.getBoundingClientRect();
-    expect(
-      Math.abs(beaconRect.left + beaconRect.width / 2 - anchorRect.right),
-    ).toBeLessThan(1);
-    expect(
-      Math.abs(beaconRect.top + beaconRect.height / 2 - anchorRect.top),
-    ).toBeLessThan(1);
+    expectNear(
+      beacon.getBoundingClientRect().left,
+      anchor.getBoundingClientRect().right,
+    );
+    expectNear(getCenter(beacon).y, getCenter(anchor).y);
   });
 }
 
@@ -1082,7 +1079,7 @@ export const Beacon: StoryObj = {
     const target = canvas.getByRole("button", { name: "Target action" });
     const beacon = await canvas.findByRole("button", { name: "Show help" });
     expect(beacon).toHaveAttribute("aria-haspopup", "dialog");
-    await expectBeaconOnTopEndCorner(beacon, target);
+    await expectBeaconOnRightEdge(beacon, target);
     expect(
       await canvas.findByRole("button", { name: "Custom help" }),
     ).toBeVisible();
@@ -1330,7 +1327,7 @@ export const AnchorInsideModal: StoryObj = {
     const beacon = await within(modal).findByRole("button", {
       name: "Start tour",
     });
-    await expectBeaconOnTopEndCorner(
+    await expectBeaconOnRightEdge(
       beacon,
       within(modal).getByRole("button", { name: "Modal target" }),
     );
