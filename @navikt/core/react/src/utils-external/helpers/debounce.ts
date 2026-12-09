@@ -2,7 +2,7 @@
 
 import { Timeout } from "../../utils/hooks/useTimeout";
 
-// https://github.com/mui/material-ui/blob/master/packages/mui-utils/src/debounce.js
+// originally adopted from MUI https://github.com/mui/material-ui/blob/master/packages/mui-utils/src/debounce.js
 function debounce<T extends unknown[]>(
   func: (...args: T) => void,
   wait = 166,
@@ -10,13 +10,17 @@ function debounce<T extends unknown[]>(
 ) {
   const timeout = new Timeout();
   function debounced(this: any, ...args: T) {
-    const later = () => {
+    const callImmediately = leading && !timeout.isStarted();
+
+    timeout.start(wait, () => {
+      if (!callImmediately) {
+        func.apply(this, args);
+      }
+    });
+
+    if (callImmediately) {
       func.apply(this, args);
-    };
-    if (!timeout.isStarted() && leading) {
-      later();
     }
-    timeout.start(wait, later);
   }
 
   debounced.clear = timeout.clear;
