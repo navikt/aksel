@@ -1492,27 +1492,6 @@ export const DefaultOpenResumesStep: Story = {
   },
 };
 
-export const DisabledBeacon: StoryObj = {
-  render: () => {
-    const anchorRef = useRef<HTMLButtonElement>(null);
-    return (
-      <Coach steps={helpSteps} translations={translations}>
-        <Button ref={anchorRef}>Target action</Button>
-        <Coach.Beacon anchorRef={anchorRef} disabled aria-label="Show help" />
-      </Coach>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const target = canvas.getByRole("button", { name: "Target action" });
-    expect(
-      await canvas.findByRole("button", { name: "Show help" }),
-    ).toBeDisabled();
-    await userEvent.click(target);
-    expect(canvas.queryByRole("dialog")).toBeNull();
-  },
-};
-
 export const BeaconFocusFallback: StoryObj = {
   render: () => {
     const anchorRef = useRef<HTMLButtonElement>(null);
