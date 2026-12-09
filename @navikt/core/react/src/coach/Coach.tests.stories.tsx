@@ -123,16 +123,6 @@ function getCenter(element: Element) {
   return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
 }
 
-// Synced pulses start at the document timeline origin, so they share one phase.
-function expectPulseSynced(container: Element | null) {
-  const pulse = container?.querySelector(".aksel-coach__beacon-pulse");
-  const animations = pulse?.getAnimations() ?? [];
-  expect(animations).not.toHaveLength(0);
-  for (const animation of animations) {
-    expect(animation.startTime).toBe(0);
-  }
-}
-
 function CustomKeyboardStep({
   title,
   isFirst,
@@ -1597,18 +1587,14 @@ export const BeaconWithCustomStep: StoryObj = {
     const target = canvas.getByRole("button", { name: "Target" });
     const beacon = await canvas.findByRole("button", { name: "Show help" });
     expect(canvas.queryByText("Default description")).toBeNull();
-    expectPulseSynced(beacon);
     await userEvent.click(beacon);
     const popup = await canvas.findByRole("dialog", { name: "Custom title" });
-    // The step's beacon continues the launcher's pulse instead of restarting it.
-    expectPulseSynced(popup.parentElement);
     expect(within(popup).getByText("Custom description")).toBeVisible();
     expect(within(popup).queryByText("Default description")).toBeNull();
     await userEvent.click(within(popup).getByRole("button", { name: "Done" }));
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
     expect(canvas.getByRole("button", { name: "Target" })).toBe(target);
     await waitFor(() => expect(beacon).toHaveFocus());
-    expectPulseSynced(beacon);
     await userEvent.click(beacon);
     await canvas.findByRole("dialog", { name: "Custom title" });
   },

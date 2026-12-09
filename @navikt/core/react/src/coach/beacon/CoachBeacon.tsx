@@ -13,7 +13,6 @@ import { ComponentTranslation } from "../../utils/i18n/i18n.types";
 import type { CoachBeaconPlacement } from "../Coach.types";
 import { useAnchorElement } from "../anchor/useAnchorElement";
 import { useCoachContext } from "../root/CoachRoot.context";
-import { CoachBeaconPulse } from "./CoachBeaconPulse";
 
 interface CoachBeaconProps extends Omit<
   React.ButtonHTMLAttributes<HTMLButtonElement>,
@@ -150,7 +149,8 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
         }}
         onClick={composeEventHandlers(onClick, handleClick)}
       >
-        <CoachBeaconPulse syncKey={isHidden} />
+        <span className="aksel-coach__beacon-pulse" />
+        <span className="aksel-coach__beacon" />
       </button>
     );
   },
