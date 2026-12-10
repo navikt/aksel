@@ -8,10 +8,7 @@ import { FocusGuards } from "../../utils/components/focus-guards/FocusGuards";
 import { useMergeRefs } from "../../utils/hooks";
 import type { CoachStepContentContext, CoachStepItem } from "../Coach.types";
 import { CoachAnchor } from "../anchor/CoachAnchor";
-import {
-  focusInitialStepTrigger,
-  handleStepArrowKeyDown,
-} from "../helpers/focus";
+import { focusInitialStepTrigger } from "../helpers/focus";
 import { resolveAnchorPlacements } from "../helpers/positioning";
 import { missingTriggersWarning } from "../helpers/warnings";
 import { useCoachContext } from "../root/CoachRoot.context";
@@ -54,15 +51,6 @@ const CoachStepRendererInternal = ({
 
     event.preventDefault();
     onClose();
-  };
-
-  const handleArrowKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-    handleStepArrowKeyDown(event, {
-      popup: stepRef.current,
-      stepId: step.id,
-      stepIndex,
-      totalSteps,
-    });
   };
 
   const getInitialFocus = useCallback(
@@ -113,7 +101,6 @@ const CoachStepRendererInternal = ({
           data-coach-step-id={step.id}
           initialFocusTo={getInitialFocus}
           returnFocusTo={disableReturnFocus}
-          onKeyDown={handleArrowKeyDown}
           width={stepWidth}
           aria-labelledby={labelledBy}
           closeOnOutsideClick={false}
@@ -153,7 +140,6 @@ const CoachStepRendererInternal = ({
                 beaconOffset={step.beaconOffset ?? 0}
                 offset={step.offset ?? 4}
                 data-coach-step-id={step.id}
-                onKeyDown={handleArrowKeyDown}
                 role="dialog"
                 aria-labelledby={labelledBy}
                 aria-modal={true}

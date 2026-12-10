@@ -182,6 +182,7 @@ export const CoachMixed: StoryFn<typeof Coach> = () => {
             anchorRef: settingsRef,
             placement: "left",
             width: "small",
+            size: "small",
             title: "Settings",
             description: "This tour takes 30 seconds.",
           },

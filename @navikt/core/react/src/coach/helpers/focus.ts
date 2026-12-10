@@ -1,5 +1,3 @@
-import type React from "react";
-
 function canReceiveFocus(element: Element | null | undefined) {
   if (
     !(element instanceof HTMLElement) ||
@@ -68,64 +66,4 @@ function focusInitialStepTrigger(
   return popup.contains(popup.ownerDocument.activeElement) ? undefined : null;
 }
 
-function isArrowNavigationIgnored(event: React.KeyboardEvent<HTMLElement>) {
-  const target = event.target;
-  // Let editable content and nested widgets handle their own arrow keys first.
-  return (
-    event.defaultPrevented ||
-    event.altKey ||
-    event.ctrlKey ||
-    event.metaKey ||
-    event.shiftKey ||
-    event.nativeEvent.isComposing ||
-    (target instanceof HTMLElement && target.isContentEditable) ||
-    (target instanceof Element &&
-      Boolean(
-        target.closest(
-          'input, textarea, select, [role="textbox"], [role="combobox"]',
-        ),
-      ))
-  );
-}
-
-function handleStepArrowKeyDown(
-  event: React.KeyboardEvent<HTMLElement>,
-  {
-    popup,
-    stepId,
-    stepIndex,
-    totalSteps,
-  }: {
-    popup: HTMLElement | null;
-    stepId: string | undefined;
-    stepIndex: number;
-    totalSteps: number;
-  },
-) {
-  // React events bubble across portals (e.g. a nested Dialog inside a step); ignore targets outside this popup's DOM.
-  if (
-    !popup ||
-    !(event.target instanceof Node) ||
-    !popup.contains(event.target) ||
-    isArrowNavigationIgnored(event)
-  ) {
-    return;
-  }
-
-  const { nextTrigger, previousTrigger } = getStepTriggers(popup, stepId);
-
-  if (event.key === "ArrowRight" && stepIndex < totalSteps - 1) {
-    event.preventDefault();
-    nextTrigger?.click?.();
-  } else if (event.key === "ArrowLeft" && stepIndex > 0) {
-    event.preventDefault();
-    previousTrigger?.click?.();
-  }
-}
-
-export {
-  canReceiveFocus,
-  focusInitialStepTrigger,
-  getStepTriggers,
-  handleStepArrowKeyDown,
-};
+export { canReceiveFocus, focusInitialStepTrigger, getStepTriggers };
