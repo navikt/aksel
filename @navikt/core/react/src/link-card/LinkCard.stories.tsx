@@ -83,7 +83,10 @@ export const TitleWordBreaking: Story = {
       ))}
     </HStack>
   ),
-  parameters: { layout: "padded" },
+  parameters: {
+    layout: "padded",
+    chromatic: { disable: false },
+  }
 };
 
 export const Description: Story = {
