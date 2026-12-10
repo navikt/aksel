@@ -60,13 +60,16 @@
     outline-offset: 3px;
   }
 
-  .aksel-read-more[data-variant="ghost"] & {
+  /* Direct child only: a nested ReadMore must not inherit its parent's
+     variant styling (a ghost ReadMore inside a moderate parent took the
+     moderate button background). */
+  .aksel-read-more[data-variant="ghost"] > & {
     &:hover {
       background-color: var(--ax-bg-neutral-moderate-hoverA);
     }
   }
 
-  .aksel-read-more[data-variant="moderate"] & {
+  .aksel-read-more[data-variant="moderate"] > & {
     background-color: var(--ax-bg-moderate);
 
     &:hover {
@@ -84,7 +87,9 @@
   margin-left: calc(var(--__axc-read-more-pi-start) + var(--__axc-read-more-icon-size) / 2 - 1px);
   padding-left: calc(var(--__axc-read-more-icon-size) / 2 - 1px + var(--ax-space-4));
 
-  .aksel-read-more[data-state="closed"] & {
+  /* Direct child only: a nested ReadMore is inside this content, and its
+     own state must decide whether its content shows. */
+  .aksel-read-more[data-state="closed"] > & {
     display: none;
 
     @media print {
@@ -98,7 +103,10 @@
   flex-shrink: 0;
   transition: transform 100ms ease-in-out;
 
-  .aksel-read-more[data-state="open"] & {
+  /* Direct children only: with a descendant selector an open parent
+     rotated the chevron of every nested ReadMore, so a closed child
+     always looked open. */
+  .aksel-read-more[data-state="open"] > .aksel-read-more__button > & {
     transform: rotateX(-180deg);
   }
 }
