@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import React from "react";
 import { describe, expect, test, vi } from "vitest";
 import type { DateRange } from "../../utils/components/date/Date.typeutils";
@@ -8,13 +8,20 @@ import {
   useRangeDatepicker,
 } from "./useRangeDatepicker";
 
-function RangeDatepickerHookHarness(
-  props: UseRangeDatepickerOptions & {
-    onRangeChange: (range?: DateRange) => void;
-    onValidate: (validation: RangeValidationT) => void;
-  },
-) {
-  const { fromInputProps, toInputProps } = useRangeDatepicker(props);
+function RangeDatepickerHookHarness({
+  onHookReady,
+  ...props
+}: UseRangeDatepickerOptions & {
+  onRangeChange?: (range?: DateRange) => void;
+  onValidate?: (validation: RangeValidationT) => void;
+  onHookReady?: (api: {
+    setSelected: (range?: DateRange) => void;
+    reset: () => void;
+  }) => void;
+}) {
+  const { fromInputProps, toInputProps, setSelected, reset } =
+    useRangeDatepicker(props);
+  onHookReady?.({ setSelected, reset });
   return (
     <div>
       <input
@@ -79,6 +86,128 @@ describe("useRangeDatepicker", () => {
     expect(onValidate).toHaveBeenLastCalledWith(
       expect.objectContaining({
         to: expect.objectContaining({ isValidDate: false, isAfter: true }),
+      }),
+    );
+  });
+
+  test("revalidates an existing end date when the start date changes", () => {
+    const onValidate = vi.fn<(validation: RangeValidationT) => void>();
+
+    render(
+      <RangeDatepickerHookHarness
+        defaultSelected={{
+          from: new Date(2024, 4, 20),
+          to: new Date(2024, 4, 10),
+        }}
+        onValidate={onValidate}
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText("from"), {
+      target: { value: "05.05.2024" },
+    });
+
+    const validDate = {
+      isDisabled: false,
+      isWeekend: false,
+      isEmpty: false,
+      isInvalid: false,
+      isBefore: false,
+      isAfter: false,
+      isValidDate: true,
+    };
+
+    expect(onValidate).toHaveBeenLastCalledWith({
+      from: validDate,
+      to: { ...validDate, isBeforeFrom: false },
+    });
+  });
+
+  test("seeds full validation for invalid preselected endpoints and reset", () => {
+    const onValidate = vi.fn<(validation: RangeValidationT) => void>();
+    let hookApi: {
+      setSelected: (range?: DateRange) => void;
+      reset: () => void;
+    } = { setSelected: () => {}, reset: () => {} };
+
+    render(
+      <RangeDatepickerHookHarness
+        fromDate={new Date(2024, 4, 5)}
+        disableWeekends
+        disabled={[new Date(2024, 4, 15)]}
+        defaultSelected={{
+          from: new Date(2024, 4, 4),
+          to: new Date(2024, 4, 10),
+        }}
+        onValidate={onValidate}
+        onHookReady={(api) => {
+          hookApi = api;
+        }}
+      />,
+    );
+
+    const to = screen.getByLabelText("to");
+    fireEvent.change(to, { target: { value: "13.05.2024" } });
+    expect(onValidate).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        from: expect.objectContaining({
+          isValidDate: false,
+          isWeekend: true,
+          isBefore: true,
+        }),
+      }),
+    );
+
+    act(() => {
+      hookApi.setSelected({
+        from: new Date(2024, 4, 15),
+        to: new Date(2024, 4, 20),
+      });
+    });
+    fireEvent.change(to, { target: { value: "21.05.2024" } });
+    expect(onValidate).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        from: expect.objectContaining({ isValidDate: false, isDisabled: true }),
+      }),
+    );
+
+    act(() => {
+      hookApi.reset();
+    });
+    fireEvent.change(to, { target: { value: "13.05.2024" } });
+    expect(onValidate).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        from: expect.objectContaining({
+          isValidDate: false,
+          isWeekend: true,
+          isBefore: true,
+        }),
+      }),
+    );
+  });
+
+  test("revalidates a reversed preselected end date when start is corrected", () => {
+    const onValidate = vi.fn<(validation: RangeValidationT) => void>();
+
+    render(
+      <RangeDatepickerHookHarness
+        defaultSelected={{
+          from: new Date(2024, 4, 20),
+          to: new Date(2024, 4, 10),
+        }}
+        onValidate={onValidate}
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText("from"), {
+      target: { value: "06.05.2024" },
+    });
+    expect(onValidate).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        to: expect.objectContaining({
+          isValidDate: true,
+          isBeforeFrom: false,
+        }),
       }),
     );
   });

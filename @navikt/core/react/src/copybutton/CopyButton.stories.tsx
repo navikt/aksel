@@ -170,6 +170,48 @@ export const Duration: Story = {
   render: () => <CopyButton copyText="3.14" activeDuration={300} />,
 };
 
+/**
+ * Copies a link as rich text, with the URL as plain-text fallback for targets without rich-text support.
+ */
+export const RichText: Story = {
+  render: () => (
+    <CopyButton
+      copyText="Aksel: https://aksel.nav.no"
+      clipboardItem={() =>
+        new ClipboardItem({
+          "text/plain": "Aksel: https://aksel.nav.no",
+          "text/html": '<a href="https://aksel.nav.no">Aksel</a>',
+        })
+      }
+      text="Kopier lenke"
+    />
+  ),
+};
+
+const imageSrc = "https://placehold.co/600x400/png";
+
+/**
+ * Copies an image, with text as fallback for targets without image support.
+ * The image is fetched on click as a promise value, so the copy still happens within the click.
+ */
+export const CopyImage: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: "1rem", justifyItems: "start" }}>
+      <img src={imageSrc} alt="Placeholder" width={300} />
+      <CopyButton
+        copyText="Placeholder"
+        clipboardItem={() =>
+          new ClipboardItem({
+            "text/plain": "Placeholder",
+            "image/png": fetch(imageSrc).then((res) => res.blob()),
+          })
+        }
+        text="Kopier bilde"
+      />
+    </div>
+  ),
+};
+
 export const Disabled: Story = {
   render: () => (
     <div className="colgap">
