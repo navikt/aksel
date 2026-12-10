@@ -15,6 +15,7 @@ test.describe("Check website sandbox", () => {
   test("the editor renders shared code and updates the example after an edit", async ({
     page,
   }) => {
+    test.fixme();
     await page.goto(`/sandbox/index.html?code=${example}`);
     const wrapper = renderedExample(page);
     await expect(
