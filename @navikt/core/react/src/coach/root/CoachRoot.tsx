@@ -47,7 +47,11 @@ const CoachRoot = (props: CoachProps) => {
     goToNextStep,
     goToPreviousStep,
   } = useCoachState(props);
-  const open = activeStep !== null;
+
+  /**
+   * Of currentStep does not resolve, we treat the tour as closed.
+   */
+  const open = currentStep !== undefined;
   const openTour = useCoachReturnFocus({ open, setActiveStep });
   const [titleId, setTitleId] = useState<string>();
 
