@@ -47,6 +47,48 @@ export const TitleWithMutliline: Story = {
   ),
 };
 
+const wordBreakTitles = [
+  "Se hvordan dekoratoren fungerer på mobil",
+  "Søknad om arbeidsavklaringspenger",
+  "Økonomisk sosialhjelp og midlertidig botilbud",
+  "minoritetsladningsbærerdiffusjonskoeffisientmålingsapparatur",
+  /* Same word with soft hyphens (&shy;) */
+  "minoritets\u00ADladnings\u00ADbærer\u00ADdiffusjons\u00ADkoeffisient\u00ADmålings\u00ADapparatur",
+];
+
+/* Card width = viewport minus Page.Block gutters (16px each side below lg) */
+const breakpointCardWidths = [
+  { viewport: "320px (xs, smallest supported)", width: 288 },
+  { viewport: "375px (xs, common phone)", width: 343 },
+  { viewport: "480px (sm)", width: 448 },
+];
+
+/**
+ * Titles on full-width cards at the smallest viewports, where wrapping is tightest. The last title uses soft hyphens.
+ */
+export const TitleWordBreaking: Story = {
+  render: () => (
+    <HStack gap="space-16" align="start" wrap={false}>
+      {breakpointCardWidths.map(({ viewport, width }) => (
+          <VStack gap="space-8" key={width} style={{ width, flexShrink: 0 }}>
+          <p>{viewport}</p>
+          {wordBreakTitles.map((title) => (
+            <LinkCard key={title}>
+              <LinkCardTitle>
+                <LinkCardAnchor href="/#">{title}</LinkCardAnchor>
+              </LinkCardTitle>
+            </LinkCard>
+          ))}
+        </VStack>
+      ))}
+    </HStack>
+  ),
+  parameters: {
+    layout: "padded",
+    chromatic: { disable: false },
+  }
+};
+
 export const Description: Story = {
   render: () => (
     <LinkCard>
