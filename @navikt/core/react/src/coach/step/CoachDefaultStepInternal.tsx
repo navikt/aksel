@@ -56,7 +56,7 @@ const CoachDefaultStepInternal = ({ step }: CoachDefaultStepInternalProps) => {
         )}
         <CoachNextTrigger>
           <Button size={currentStepSize} variant="primary">
-            {translate(currentStepIndex === totalSteps - 1 ? "close" : "next")}
+            {translate(currentStepIndex === totalSteps - 1 ? "finish" : "next")}
           </Button>
         </CoachNextTrigger>
       </CoachFooter>

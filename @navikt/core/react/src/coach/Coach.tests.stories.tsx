@@ -45,6 +45,7 @@ const translations = {
   next: "Next",
   previous: "Previous",
   close: "Close",
+  finish: "Finish",
 };
 
 const dialogSteps: CoachStepItem[] = [
@@ -312,10 +313,8 @@ export const UncontrolledNavigation: Story = {
 
     const last = await canvas.findByRole("dialog", { name: "Finished" });
     expect(within(last).queryByRole("button", { name: "Next" })).toBeNull();
-    const closeButtons = within(last).getAllByRole("button", { name: "Close" });
-    await waitFor(() =>
-      expect(closeButtons[closeButtons.length - 1]).toHaveFocus(),
-    );
+    const finishButton = within(last).getByRole("button", { name: "Finish" });
+    await waitFor(() => expect(finishButton).toHaveFocus());
     await userEvent.click(
       within(last).getByRole("button", { name: "Previous" }),
     );
@@ -327,14 +326,15 @@ export const UncontrolledNavigation: Story = {
     );
     await userEvent.keyboard("{ArrowRight}");
     const lastAgain = await canvas.findByRole("dialog", { name: "Finished" });
-    const finalCloseButtons = within(lastAgain).getAllByRole("button", {
-      name: "Close",
-    });
     await waitFor(() =>
-      expect(finalCloseButtons[finalCloseButtons.length - 1]).toHaveFocus(),
+      expect(
+        within(lastAgain).getByRole("button", { name: "Finish" }),
+      ).toHaveFocus(),
     );
     expect(args.onFinish).not.toHaveBeenCalled();
-    await userEvent.click(finalCloseButtons[finalCloseButtons.length - 1]);
+    await userEvent.click(
+      within(lastAgain).getByRole("button", { name: "Finish" }),
+    );
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
     await waitFor(() =>
       expect(canvas.getByRole("button", { name: "Start tour" })).toHaveFocus(),
@@ -474,8 +474,7 @@ export const ControlledCloseDoesNotResetStep: Story = {
     const second = await canvas.findByRole("dialog", { name: "Features" });
     await userEvent.click(within(second).getByRole("button", { name: "Next" }));
     const last = await canvas.findByRole("dialog", { name: "Finished" });
-    const closeButtons = within(last).getAllByRole("button", { name: "Close" });
-    await userEvent.click(closeButtons[closeButtons.length - 1]);
+    await userEvent.click(within(last).getByRole("button", { name: "Finish" }));
 
     expect(args.onActiveStepChange).toHaveBeenLastCalledWith(null);
     expect(args.onFinish).toHaveBeenCalledTimes(1);
@@ -836,9 +835,10 @@ export const MixedSteps: StoryObj = {
     expect(second.contains(document.activeElement)).toBe(true);
     await userEvent.click(within(second).getByRole("button", { name: "Next" }));
     const last = await canvas.findByRole("dialog", { name: "Finished" });
-    const closeButtons = within(last).getAllByRole("button", { name: "Close" });
     await waitFor(() =>
-      expect(closeButtons[closeButtons.length - 1]).toHaveFocus(),
+      expect(
+        within(last).getByRole("button", { name: "Finish" }),
+      ).toHaveFocus(),
     );
     await userEvent.click(
       within(last).getByRole("button", { name: "Previous" }),
@@ -1044,7 +1044,7 @@ export const EmptyContentFallsBackToDefaultLayout: Story = {
     ].entries()) {
       const popup = await canvas.findByRole("dialog", { name: title });
       expect(within(popup).getByText(`${index + 1} av 7`)).toBeVisible();
-      const buttonName = index === 6 ? "Close" : "Next";
+      const buttonName = index === 6 ? "Finish" : "Next";
       const buttons = within(popup).getAllByRole("button", {
         name: buttonName,
       });
@@ -1160,12 +1160,8 @@ export const SingleStep: Story = {
     expect(
       within(popup).queryByRole("button", { name: "Previous" }),
     ).toBeNull();
-    const closeButtons = within(popup).getAllByRole("button", {
-      name: "Close",
-    });
-    await waitFor(() =>
-      expect(closeButtons[closeButtons.length - 1]).toHaveFocus(),
-    );
+    const finishButton = within(popup).getByRole("button", { name: "Finish" });
+    await waitFor(() => expect(finishButton).toHaveFocus());
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
     await waitFor(() =>
@@ -1178,10 +1174,9 @@ export const SingleStep: Story = {
     const reopened = await canvas.findByRole("dialog", {
       name: "Announcement",
     });
-    const finishButtons = within(reopened).getAllByRole("button", {
-      name: "Close",
-    });
-    await userEvent.click(finishButtons[finishButtons.length - 1]);
+    await userEvent.click(
+      within(reopened).getByRole("button", { name: "Finish" }),
+    );
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
     expect(args.onFinish).toHaveBeenCalledTimes(1);
     expect(args.onActiveStepChange).toHaveBeenCalledTimes(4);

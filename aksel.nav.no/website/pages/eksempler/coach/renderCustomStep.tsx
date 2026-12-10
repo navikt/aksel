@@ -35,9 +35,9 @@ function CustomStep({
           </Coach.PreviousTrigger>
         )}
         {isLast ? (
-          <Coach.CloseTrigger>
-            <Button>Lukk</Button>
-          </Coach.CloseTrigger>
+          <Coach.NextTrigger>
+            <Button>Fullfør</Button>
+          </Coach.NextTrigger>
         ) : (
           <Coach.NextTrigger>
             <Button>Neste</Button>

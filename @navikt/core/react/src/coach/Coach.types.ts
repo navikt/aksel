@@ -135,7 +135,8 @@ interface CoachProps {
    */
   onFinish?: () => void;
   /**
-   * Translations for buttons in the coach component: Next, Previous, Close.
+   * Translations for Coach buttons, progress, and the beacon: Next, Previous,
+   * Close, Finish, current step and open coach.
    */
   translations?: ComponentTranslation<"Coach">;
   /**

@@ -29,6 +29,7 @@ export default {
     next: "Neste",
     previous: "Forrige",
     close: "Lukk",
+    finish: "Fullfør",
     openCoach: "Åpne veileder",
   },
   Combobox: {

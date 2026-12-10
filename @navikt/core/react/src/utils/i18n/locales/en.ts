@@ -24,6 +24,7 @@ export default {
     next: "Next",
     previous: "Previous",
     close: "Close",
+    finish: "Finish",
     openCoach: "Open coach",
   },
   Combobox: {
