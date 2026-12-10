@@ -50,7 +50,7 @@ Rules:
 
 - Write in **English** only.
 - The summary starts with `<Component or area>:` (e.g. `Button:`, `Tokens:`, `Icons:`, `CLI:`), then what changed **for consumers**. Omit redundant package prefixes (e.g. avoid `Tailwind:` under `@navikt/ds-tailwind`), and name the published component rather than internal `utils/components/*` helpers. One changeset per logical change.
-- Keep it short: ideally one sentence saying what changed, not how or why it was implemented. The whole entry (every line) ends up in one bullet on the version page on aksel.nav.no. Only add more when consumers must act (e.g. how to opt out); leave edge cases and details to docs and the PR.
+- Keep it short: ideally one sentence saying what changed, not how or why it was implemented. The whole entry (every line) ends up in one bullet in the changelog on aksel.nav.no. Only add more when consumers must act (e.g. how to opt out); leave edge cases and details to docs and the PR.
 - Don't edit `CHANGELOG.md`, package versions or `config.json`.
 
 Too verbose:
