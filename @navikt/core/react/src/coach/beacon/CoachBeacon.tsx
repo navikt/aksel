@@ -7,11 +7,10 @@ import {
 import React, { forwardRef, useEffect } from "react";
 import { useModalContext } from "../../modal/root/ModalRoot.context";
 import { cl, composeEventHandlers } from "../../utils/helpers";
-import { useMergeRefs } from "../../utils/hooks";
+import { useMergeRefs, useValueAsRef } from "../../utils/hooks";
 import { useI18n } from "../../utils/i18n/i18n.hooks";
 import { ComponentTranslation } from "../../utils/i18n/i18n.types";
 import type { CoachBeaconPlacement } from "../Coach.types";
-import { useAnchorElement } from "../anchor/useAnchorElement";
 import { useCoachContext } from "../root/CoachRoot.context";
 
 interface CoachBeaconProps extends Omit<
@@ -23,10 +22,11 @@ interface CoachBeaconProps extends Omit<
    */
   translations?: ComponentTranslation<"Coach">;
   /**
-   * Element the beacon is positioned on.
+   * Element the beacon is positioned on, e.g. from `ref={setAnchorEl}` with `useState`.
    * Render the beacon directly after the anchor element, so it follows the anchor in tab order.
+   * The beacon is hidden while `null`.
    */
-  anchorRef: React.RefObject<HTMLElement | null>;
+  anchorEl: HTMLElement | null;
   /**
    * Distance in pixels to move the beacon outwards from the anchor's edge.
    * @default 0
@@ -46,9 +46,11 @@ interface CoachBeaconProps extends Omit<
  * @see 🏷️ {@link CoachBeaconProps}
  * @example
  * ```jsx
+ * const [buttonEl, setButtonEl] = useState<HTMLButtonElement | null>(null);
+ *
  * <Coach steps={steps}>
- *   <Button ref={buttonRef}>Target</Button>
- *   <Coach.Beacon anchorRef={buttonRef} />
+ *   <Button ref={setButtonEl}>Target</Button>
+ *   <Coach.Beacon anchorEl={buttonEl} />
  * </Coach>
  * ```
  */
@@ -62,7 +64,7 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
       translations,
       style,
       hidden,
-      anchorRef,
+      anchorEl: anchorElement,
       offset = 0,
       placement = "right",
       disabled,
@@ -73,7 +75,8 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
     const coach = useCoachContext(false);
     const modalContext = useModalContext(false);
     const translate = useI18n("Coach", translations, coach?.coachTranslations);
-    const { element: anchorElement } = useAnchorElement(anchorRef);
+    // Lets return focus read the latest anchor when the tour closes.
+    const anchorElRef = useValueAsRef(anchorElement);
 
     const isHidden =
       Boolean(hidden) ||
@@ -122,7 +125,7 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
 
     const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
       event.stopPropagation();
-      coach?.openTour?.({ element: event.currentTarget, anchorRef });
+      coach?.openTour?.({ element: event.currentTarget, anchorElRef });
     };
 
     return (

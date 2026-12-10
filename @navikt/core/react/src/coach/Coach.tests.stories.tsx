@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import React, { useRef, useState } from "react";
+import React, { useImperativeHandle, useRef, useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "../button";
 import { Modal } from "../modal";
@@ -263,7 +263,7 @@ export const UncontrolledNavigation: Story = {
     steps: dialogSteps,
   },
   render: (args) => {
-    const anchorRef = useRef<HTMLButtonElement>(null);
+    const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
     return (
       <Coach
         {...args}
@@ -271,8 +271,8 @@ export const UncontrolledNavigation: Story = {
         defaultActiveStep={null}
         translations={translations}
       >
-        <Button ref={anchorRef}>Target action</Button>
-        <Coach.Beacon anchorRef={anchorRef} aria-label="Start tour" />
+        <Button ref={setAnchorEl}>Target action</Button>
+        <Coach.Beacon anchorEl={anchorEl} aria-label="Start tour" />
       </Coach>
     );
   },
@@ -607,16 +607,16 @@ export const AnchorKeyboardNavigationInCustomContent: Story = {
   ...KeyboardNavigationInCustomContent,
   play: KeyboardNavigationInCustomContent.play,
   render: (args) => {
-    const anchorRef = useRef<HTMLButtonElement>(null);
+    const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
     return (
       <>
-        <Button ref={anchorRef}>Target</Button>
+        <Button ref={setAnchorEl}>Target</Button>
         <Tour
           {...args}
           steps={args.steps.map((step) => ({
             ...step,
             type: "anchor" as const,
-            anchorRef,
+            anchorEl,
           }))}
         />
       </>
@@ -742,16 +742,16 @@ export const AnchorNestedEscape: Story = {
   ...NestedEscape,
   play: NestedEscape.play,
   render: (args) => {
-    const anchorRef = useRef<HTMLButtonElement>(null);
+    const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
     return (
       <>
-        <Button ref={anchorRef}>Target</Button>
+        <Button ref={setAnchorEl}>Target</Button>
         <Tour
           {...args}
           steps={args.steps.map((step) => ({
             ...step,
             type: "anchor" as const,
-            anchorRef,
+            anchorEl,
           }))}
         />
       </>
@@ -761,12 +761,12 @@ export const AnchorNestedEscape: Story = {
 
 export const MixedSteps: StoryObj = {
   render: () => {
-    const firstRef = useRef<HTMLButtonElement>(null);
-    const secondRef = useRef<HTMLButtonElement>(null);
+    const [firstEl, setFirstEl] = useState<HTMLButtonElement | null>(null);
+    const [secondEl, setSecondEl] = useState<HTMLButtonElement | null>(null);
     return (
       <>
-        <Button ref={firstRef}>First target</Button>
-        <Button ref={secondRef}>Second target</Button>
+        <Button ref={setFirstEl}>First target</Button>
+        <Button ref={setSecondEl}>Second target</Button>
         <Tour
           activeStep={null}
           onActiveStepChange={fn()}
@@ -775,13 +775,13 @@ export const MixedSteps: StoryObj = {
             {
               id: "first-anchor",
               type: "anchor",
-              anchorRef: firstRef,
+              anchorEl: firstEl,
               title: "First anchor",
             },
             {
               id: "second-anchor",
               type: "anchor",
-              anchorRef: secondRef,
+              anchorEl: secondEl,
               placement: "bottom-start",
               title: "Second anchor",
             },
@@ -851,20 +851,20 @@ export const MixedSteps: StoryObj = {
 
 export const AnchorBeaconAndArrow: StoryObj = {
   render: () => {
-    const centerRef = useRef<HTMLButtonElement>(null);
-    const topRef = useRef<HTMLButtonElement>(null);
+    const [centerEl, setCenterEl] = useState<HTMLButtonElement | null>(null);
+    const [topEl, setTopEl] = useState<HTMLButtonElement | null>(null);
     const steps: CoachStepItem[] = [
       {
         id: "right",
         type: "anchor",
-        anchorRef: centerRef,
+        anchorEl: centerEl,
         beaconPlacement: "right",
         title: "Right beacon",
       },
       {
         id: "flipped",
         type: "anchor",
-        anchorRef: topRef,
+        anchorEl: topEl,
         beaconPlacement: "top",
         title: "Flipped popup",
       },
@@ -872,13 +872,13 @@ export const AnchorBeaconAndArrow: StoryObj = {
     return (
       <>
         <Button
-          ref={centerRef}
+          ref={setCenterEl}
           style={{ position: "fixed", top: "50%", left: "30%" }}
         >
           Center target
         </Button>
         <Button
-          ref={topRef}
+          ref={setTopEl}
           style={{ position: "fixed", top: "48px", left: "50%" }}
         >
           Top target
@@ -1290,10 +1290,10 @@ export const SingleAnchorWithCustomContent: StoryObj<
     onActiveStepChange: fn(),
   },
   render: (args) => {
-    const anchorRef = useRef<HTMLButtonElement>(null);
+    const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
     return (
       <>
-        <Button ref={anchorRef}>Target</Button>
+        <Button ref={setAnchorEl}>Target</Button>
         <Tour
           activeStep={null}
           onActiveStepChange={args.onActiveStepChange}
@@ -1302,7 +1302,7 @@ export const SingleAnchorWithCustomContent: StoryObj<
             {
               id: "custom",
               type: "anchor",
-              anchorRef,
+              anchorEl,
               title: "Unused title",
               "aria-labelledby": "custom-anchor-label",
               content: (
@@ -1360,22 +1360,22 @@ async function expectBeaconOnRightEdge(
 
 export const Beacon: StoryObj = {
   render: () => {
-    const anchorRef = useRef<HTMLButtonElement>(null);
-    const customRef = useRef<HTMLButtonElement>(null);
-    const labelRef = useRef<HTMLSpanElement>(null);
+    const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
+    const [customEl, setCustomEl] = useState<HTMLButtonElement | null>(null);
+    const [labelEl, setLabelEl] = useState<HTMLSpanElement | null>(null);
     return (
       <Coach
         steps={helpSteps}
         translations={{ ...translations, openCoach: "Show help" }}
       >
-        <Button ref={anchorRef}>Target action</Button>
-        <Coach.Beacon anchorRef={anchorRef} />
-        <Button ref={customRef}>Other action</Button>
-        <Coach.Beacon anchorRef={customRef} aria-label="Custom help" />
-        <span id="beacon-label" ref={labelRef}>
+        <Button ref={setAnchorEl}>Target action</Button>
+        <Coach.Beacon anchorEl={anchorEl} />
+        <Button ref={setCustomEl}>Other action</Button>
+        <Coach.Beacon anchorEl={customEl} aria-label="Custom help" />
+        <span id="beacon-label" ref={setLabelEl}>
           Help for target action
         </span>
-        <Coach.Beacon anchorRef={labelRef} aria-labelledby="beacon-label" />
+        <Coach.Beacon anchorEl={labelEl} aria-labelledby="beacon-label" />
       </Coach>
     );
   },
@@ -1422,7 +1422,7 @@ export const ControlledBeacon: Story = {
   },
   render: (args) => {
     const [activeStep, setActiveStep] = useState<number | null>(null);
-    const anchorRef = useRef<HTMLButtonElement>(null);
+    const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
     return (
       <Coach
         {...args}
@@ -1433,8 +1433,8 @@ export const ControlledBeacon: Story = {
         }}
         translations={translations}
       >
-        <Button ref={anchorRef}>Target action</Button>
-        <Coach.Beacon anchorRef={anchorRef} aria-label="Start tour" />
+        <Button ref={setAnchorEl}>Target action</Button>
+        <Coach.Beacon anchorEl={anchorEl} aria-label="Start tour" />
       </Coach>
     );
   },
@@ -1466,7 +1466,7 @@ export const ControlledResume: Story = {
   render: (args) => {
     const [activeStep, setActiveStep] = useState<number | null>(0);
     const [resumeStep, setResumeStep] = useState(0);
-    const anchorRef = useRef<HTMLButtonElement>(null);
+    const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
     const handleActiveStepChange = (nextStep: number | null) => {
       args.onActiveStepChange?.(nextStep);
       if (nextStep === null) {
@@ -1485,8 +1485,8 @@ export const ControlledResume: Story = {
         onActiveStepChange={handleActiveStepChange}
         translations={translations}
       >
-        <Button ref={anchorRef}>Target action</Button>
-        <Coach.Beacon anchorRef={anchorRef} aria-label="Resume tour" />
+        <Button ref={setAnchorEl}>Target action</Button>
+        <Coach.Beacon anchorEl={anchorEl} aria-label="Resume tour" />
       </Coach>
     );
   },
@@ -1512,7 +1512,7 @@ ControlledResume.storyName = "Controlled resume";
 
 export const BeaconFocusFallback: StoryObj = {
   render: () => {
-    const anchorRef = useRef<HTMLButtonElement>(null);
+    const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
     const [finished, setFinished] = useState(false);
     return (
       <Coach
@@ -1520,9 +1520,9 @@ export const BeaconFocusFallback: StoryObj = {
         translations={translations}
         onFinish={() => setFinished(true)}
       >
-        <Button ref={anchorRef}>Target action</Button>
+        <Button ref={setAnchorEl}>Target action</Button>
         {!finished && (
-          <Coach.Beacon anchorRef={anchorRef} aria-label="Show help" />
+          <Coach.Beacon anchorEl={anchorEl} aria-label="Show help" />
         )}
       </Coach>
     );
@@ -1549,14 +1549,14 @@ export const BeaconFocusFallback: StoryObj = {
 
 export const BeaconWithCustomStep: StoryObj = {
   render: () => {
-    const anchorRef = useRef<HTMLButtonElement>(null);
+    const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
     return (
       <Coach
         steps={[
           {
             id: "custom",
             type: "anchor",
-            anchorRef,
+            anchorEl,
             title: "Default title",
             description: "Default description",
             content: (
@@ -1573,8 +1573,8 @@ export const BeaconWithCustomStep: StoryObj = {
           },
         ]}
       >
-        <Button ref={anchorRef}>Target</Button>
-        <Coach.Beacon anchorRef={anchorRef} aria-label="Show help" />
+        <Button ref={setAnchorEl}>Target</Button>
+        <Coach.Beacon anchorEl={anchorEl} aria-label="Show help" />
       </Coach>
     );
   },
@@ -1598,7 +1598,7 @@ export const BeaconWithCustomStep: StoryObj = {
 
 export const AnchorInsideModal: StoryObj = {
   render: () => {
-    const anchorRef = useRef<HTMLButtonElement>(null);
+    const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
     return (
       <Modal open onClose={() => {}} header={{ heading: "Outer modal" }}>
         <Modal.Body>
@@ -1607,15 +1607,15 @@ export const AnchorInsideModal: StoryObj = {
               {
                 id: "modal",
                 type: "anchor",
-                anchorRef,
+                anchorEl,
                 title: "Modal anchor",
                 description: "Anchored inside a modal",
               },
             ]}
             translations={translations}
           >
-            <Button ref={anchorRef}>Modal target</Button>
-            <Coach.Beacon anchorRef={anchorRef} aria-label="Start tour" />
+            <Button ref={setAnchorEl}>Modal target</Button>
+            <Coach.Beacon anchorEl={anchorEl} aria-label="Start tour" />
           </Coach>
         </Modal.Body>
       </Modal>
@@ -1655,8 +1655,7 @@ export const AnchorInsideModal: StoryObj = {
 
 export const MissingAnchorFallback: StoryObj = {
   render: () => {
-    const anchorRef = useRef<HTMLButtonElement>(null);
-    const missingRef = useRef<HTMLButtonElement>(null);
+    const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
 
     return (
       <Coach
@@ -1665,19 +1664,19 @@ export const MissingAnchorFallback: StoryObj = {
           {
             id: "valid",
             type: "anchor",
-            anchorRef,
+            anchorEl,
             title: "Valid anchor",
           },
           {
             id: "missing",
             type: "anchor",
-            anchorRef: missingRef,
+            anchorEl: null,
             title: "Missing anchor",
           },
         ]}
       >
-        <Button ref={anchorRef}>Target</Button>
-        <Coach.Beacon anchorRef={anchorRef} aria-label="Start tour" />
+        <Button ref={setAnchorEl}>Target</Button>
+        <Coach.Beacon anchorEl={anchorEl} aria-label="Start tour" />
       </Coach>
     );
   },
@@ -1702,28 +1701,40 @@ export const MissingAnchorFallback: StoryObj = {
   },
 };
 
+// Owns its own mount state, so Coach's owner only re-renders through the ref callback.
+const ChildOwnedTarget = React.forwardRef<
+  () => void,
+  { onAnchor: (element: HTMLButtonElement | null) => void }
+>(({ onAnchor }, toggleRef) => {
+  const [mounted, setMounted] = useState(false);
+  useImperativeHandle(toggleRef, () => () => setMounted((prev) => !prev), []);
+
+  return mounted ? <Button ref={onAnchor}>Dynamic target</Button> : null;
+});
+
 export const DynamicAnchorMountAndUnmount: StoryObj = {
   render: () => {
-    const anchorRef = useRef<HTMLButtonElement>(null);
-    const beaconAnchorRef = useRef<HTMLButtonElement>(null);
-    const [mounted, setMounted] = useState(false);
+    const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
+    const [beaconAnchorEl, setBeaconAnchorEl] =
+      useState<HTMLButtonElement | null>(null);
+    const toggleTargetRef = useRef<() => void>(null);
 
     return (
       <>
-        <Button ref={beaconAnchorRef}>Help</Button>
-        {mounted && <Button ref={anchorRef}>Dynamic target</Button>}
+        <Button ref={setBeaconAnchorEl}>Help</Button>
+        <ChildOwnedTarget ref={toggleTargetRef} onAnchor={setAnchorEl} />
         <Coach
           steps={[
             {
               id: "dynamic",
               type: "anchor",
-              anchorRef,
+              anchorEl,
               title: "Dynamic step",
               content: (
                 <>
                   <Coach.Title>Dynamic step</Coach.Title>
                   <Coach.Footer>
-                    <Button onClick={() => setMounted((prev) => !prev)}>
+                    <Button onClick={() => toggleTargetRef.current?.()}>
                       Toggle target
                     </Button>
                     <Coach.CloseTrigger>
@@ -1736,7 +1747,7 @@ export const DynamicAnchorMountAndUnmount: StoryObj = {
           ]}
           translations={translations}
         >
-          <Coach.Beacon anchorRef={beaconAnchorRef} aria-label="Start tour" />
+          <Coach.Beacon anchorEl={beaconAnchorEl} aria-label="Start tour" />
         </Coach>
       </>
     );

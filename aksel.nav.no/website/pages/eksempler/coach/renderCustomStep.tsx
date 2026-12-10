@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { Button } from "@navikt/ds-react";
 import { Coach } from "@navikt/ds-react/PREVIEW";
@@ -49,7 +49,7 @@ function CustomStep({
 }
 
 const Example = () => {
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [buttonEl, setButtonEl] = useState<HTMLButtonElement | null>(null);
 
   return (
     <Coach
@@ -71,7 +71,7 @@ const Example = () => {
         {
           id: "step-custom-format-anchor",
           type: "anchor",
-          anchorRef: buttonRef,
+          anchorEl: buttonEl,
           image: (
             <img
               src="/images/og/blogg/image-1.png"
@@ -100,14 +100,14 @@ const Example = () => {
         {
           id: "step-standard-format",
           type: "anchor",
-          anchorRef: buttonRef,
+          anchorEl: buttonEl,
           title: "Standard format",
           description: "Dette anchor-steget har standard format.",
         },
       ]}
     >
-      <Button ref={buttonRef}>Lorem ipsum</Button>
-      <Coach.Beacon anchorRef={buttonRef} />
+      <Button ref={setButtonEl}>Lorem ipsum</Button>
+      <Coach.Beacon anchorEl={buttonEl} />
     </Coach>
   );
 };

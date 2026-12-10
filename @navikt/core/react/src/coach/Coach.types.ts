@@ -78,9 +78,10 @@ interface CoachAnchorStep {
    */
   type: "anchor";
   /**
-   * Reference to the anchor element for the anchor type coach step.
+   * Element the step points to, e.g. from `ref={setAnchorEl}` with `useState`.
+   * While `null`, the step is shown as a centered dialog.
    */
-  anchorRef: React.RefObject<HTMLElement | null>;
+  anchorEl: HTMLElement | null;
   /**
    * Side of the anchor element where the beacon is shown while the step is open.
    * The popup is placed next to the beacon, with an arrow pointing to it.

@@ -1,11 +1,11 @@
-import { useRef } from "react";
+import { useState } from "react";
 import { Button, HStack } from "@navikt/ds-react";
 import { Coach } from "@navikt/ds-react/PREVIEW";
 import { withDsExample } from "@/web/examples/withDsExample";
 
 const Example = () => {
-  const mediumRef = useRef<HTMLButtonElement>(null);
-  const smallRef = useRef<HTMLButtonElement>(null);
+  const [mediumEl, setMediumEl] = useState<HTMLButtonElement | null>(null);
+  const [smallEl, setSmallEl] = useState<HTMLButtonElement | null>(null);
 
   return (
     <HStack gap="space-16">
@@ -21,15 +21,15 @@ const Example = () => {
           {
             id: "step-2",
             type: "anchor",
-            anchorRef: mediumRef,
+            anchorEl: mediumEl,
             title: "Medium bredde",
             description:
               "Standard bredde for anchor i en Coach for de fleste brukstilfeller.",
           },
         ]}
       >
-        <Button ref={mediumRef}>Medium (standard)</Button>
-        <Coach.Beacon anchorRef={mediumRef} />
+        <Button ref={setMediumEl}>Medium (standard)</Button>
+        <Coach.Beacon anchorEl={mediumEl} />
       </Coach>
       <Coach
         steps={[
@@ -44,14 +44,14 @@ const Example = () => {
             id: "step-2",
             type: "anchor",
             width: "small",
-            anchorRef: smallRef,
+            anchorEl: smallEl,
             title: "Liten bredde",
             description: "En smal bredde for anchor i en Coach.",
           },
         ]}
       >
-        <Button ref={smallRef}>Small</Button>
-        <Coach.Beacon anchorRef={smallRef} />
+        <Button ref={setSmallEl}>Small</Button>
+        <Coach.Beacon anchorEl={smallEl} />
       </Coach>
     </HStack>
   );

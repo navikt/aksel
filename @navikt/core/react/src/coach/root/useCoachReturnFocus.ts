@@ -55,7 +55,7 @@ function useCoachReturnFocus({
         const target = [
           trigger?.element,
           // oxlint-disable-next-line react-hooks/exhaustive-deps -- Read the anchor at close time, since it may have remounted while the tour was open.
-          trigger?.anchorRef?.current,
+          trigger?.anchorElRef?.current,
           previous,
         ].find(canReceiveFocus);
         (target as HTMLElement | undefined)?.focus({ preventScroll: true });

@@ -1,10 +1,10 @@
-import { useRef } from "react";
+import { useState } from "react";
 import { Button } from "@navikt/ds-react";
 import { Coach } from "@navikt/ds-react/PREVIEW";
 import { withDsExample } from "@/web/examples/withDsExample";
 
 const Example = () => {
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [buttonEl, setButtonEl] = useState<HTMLButtonElement | null>(null);
 
   return (
     <Coach
@@ -25,7 +25,7 @@ const Example = () => {
         {
           id: "step-anchor-with-image-and-close",
           type: "anchor",
-          anchorRef: buttonRef,
+          anchorEl: buttonEl,
           title: "Anchor med bilde",
           description:
             "Dette anchoret har et bilde, og en lukkeknapp øverst til høyre.",
@@ -40,7 +40,7 @@ const Example = () => {
         {
           id: "step-anchor-with-image",
           type: "anchor",
-          anchorRef: buttonRef,
+          anchorEl: buttonEl,
           title: "Anchor med bilde",
           description: "Dette anchoret har et bilde.",
           image: (
@@ -53,8 +53,8 @@ const Example = () => {
         },
       ]}
     >
-      <Button ref={buttonRef}>Opprett oppgave</Button>
-      <Coach.Beacon anchorRef={buttonRef} />
+      <Button ref={setButtonEl}>Opprett oppgave</Button>
+      <Coach.Beacon anchorEl={buttonEl} />
     </Coach>
   );
 };

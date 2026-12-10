@@ -1,10 +1,10 @@
-import { useRef } from "react";
+import { useState } from "react";
 import { Button } from "@navikt/ds-react";
 import { Coach } from "@navikt/ds-react/PREVIEW";
 import { withDsExample } from "@/web/examples/withDsExample";
 
 const Example = () => {
-  const opprettRef = useRef<HTMLButtonElement>(null);
+  const [opprettEl, setOpprettEl] = useState<HTMLButtonElement | null>(null);
 
   return (
     <Coach
@@ -18,8 +18,8 @@ const Example = () => {
         },
       ]}
     >
-      <Button ref={opprettRef}>Opprett oppgave</Button>
-      <Coach.Beacon anchorRef={opprettRef} disabled />
+      <Button ref={setOpprettEl}>Opprett oppgave</Button>
+      <Coach.Beacon anchorEl={opprettEl} disabled />
     </Coach>
   );
 };

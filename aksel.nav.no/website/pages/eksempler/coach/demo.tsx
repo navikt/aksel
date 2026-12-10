@@ -1,11 +1,11 @@
-import { useRef } from "react";
+import { useState } from "react";
 import { Button, Table, VStack } from "@navikt/ds-react";
 import { Coach } from "@navikt/ds-react/PREVIEW";
 import { withDsExample } from "@/web/examples/withDsExample";
 
 const Example = () => {
-  const opprettRef = useRef<HTMLButtonElement>(null);
-  const statusRef = useRef<HTMLSpanElement>(null);
+  const [opprettEl, setOpprettEl] = useState<HTMLButtonElement | null>(null);
+  const [statusEl, setStatusEl] = useState<HTMLSpanElement | null>(null);
 
   return (
     <VStack gap="space-16">
@@ -21,7 +21,7 @@ const Example = () => {
           {
             id: "opprett",
             type: "anchor",
-            anchorRef: opprettRef,
+            anchorEl: opprettEl,
             placement: "bottom-end",
             title: "Legg til en oppgave",
             description:
@@ -30,7 +30,7 @@ const Example = () => {
           {
             id: "filtrer",
             type: "anchor",
-            anchorRef: statusRef,
+            anchorEl: statusEl,
             placement: "bottom-start",
             title: "Se status på oppgavene",
             description:
@@ -45,8 +45,8 @@ const Example = () => {
         ]}
       >
         <div>
-          <Button ref={opprettRef}>Opprett oppgave</Button>
-          <Coach.Beacon anchorRef={opprettRef} />
+          <Button ref={setOpprettEl}>Opprett oppgave</Button>
+          <Coach.Beacon anchorEl={opprettEl} />
         </div>
       </Coach>
       <Table>
@@ -62,7 +62,7 @@ const Example = () => {
             <Table.HeaderCell scope="row">Scott, Michael</Table.HeaderCell>
             <Table.DataCell>03999265463</Table.DataCell>
             <Table.DataCell>
-              <span ref={statusRef}>Fullført</span>
+              <span ref={setStatusEl}>Fullført</span>
             </Table.DataCell>
           </Table.Row>
           <Table.Row key="2">

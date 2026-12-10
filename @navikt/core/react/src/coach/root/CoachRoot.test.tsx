@@ -37,32 +37,20 @@ describe("Coach anchor warnings", () => {
   test("warns when an active anchor step has no mounted anchor", () => {
     render(
       <Coach
-        steps={[
-          {
-            id: "missing-anchor",
-            type: "anchor",
-            anchorRef: React.createRef<HTMLButtonElement>(),
-          },
-        ]}
+        steps={[{ id: "missing-anchor", type: "anchor", anchorEl: null }]}
         activeStep={0}
       />,
     );
 
     expect(consoleWarning).toHaveBeenCalledWith(
-      'Coach step "missing-anchor" cannot find its anchor. Attach anchorRef to a mounted element before showing this step.',
+      'Coach step "missing-anchor" cannot find its anchor. Pass a mounted element as anchorEl before showing this step.',
     );
   });
 
   test("does not warn about a missing anchor while the tour is hidden", () => {
     render(
       <Coach
-        steps={[
-          {
-            id: "missing-anchor",
-            type: "anchor",
-            anchorRef: React.createRef<HTMLButtonElement>(),
-          },
-        ]}
+        steps={[{ id: "missing-anchor", type: "anchor", anchorEl: null }]}
         activeStep={null}
       />,
     );
@@ -73,42 +61,45 @@ describe("Coach anchor warnings", () => {
   test.each(["before", "after"] as const)(
     "renders anchor step when Coach is mounted %s its anchor",
     async (position) => {
-      const anchorRef = React.createRef<HTMLButtonElement>();
-      const coach = (
-        <Coach
-          activeStep={0}
-          steps={[
-            { id: "target", type: "anchor", anchorRef, title: "Anchored" },
-          ]}
-        />
-      );
-      const anchor = (
-        <button ref={anchorRef} type="button">
-          Target
-        </button>
-      );
+      function Harness() {
+        const [anchorEl, setAnchorEl] =
+          React.useState<HTMLButtonElement | null>(null);
+        const coach = (
+          <Coach
+            activeStep={0}
+            steps={[
+              { id: "target", type: "anchor", anchorEl, title: "Anchored" },
+            ]}
+          />
+        );
+        const anchor = (
+          <button ref={setAnchorEl} type="button">
+            Target
+          </button>
+        );
 
-      render(
-        <>
-          {position === "before" ? coach : anchor}
-          {position === "before" ? anchor : coach}
-        </>,
-      );
+        return (
+          <>
+            {position === "before" ? coach : anchor}
+            {position === "before" ? anchor : coach}
+          </>
+        );
+      }
+
+      render(<Harness />);
 
       expect(
         await screen.findByRole("dialog", { name: "Anchored" }),
-      ).toBeInTheDocument();
+      ).toHaveAttribute("data-side");
+      expect(consoleWarning).not.toHaveBeenCalled();
     },
   );
 
-  test("updates the anchor when only anchorRef changes on a single-step Coach", async () => {
-    const missingRef = React.createRef<HTMLButtonElement>();
+  test("updates the anchor when only anchorEl changes on a single-step Coach", async () => {
     const firstRef = React.createRef<HTMLButtonElement>();
     const secondRef = React.createRef<HTMLButtonElement>();
 
-    const withAnchor = (
-      anchorRef: React.RefObject<HTMLButtonElement | null>,
-    ) => (
+    const withAnchor = (anchorEl: HTMLButtonElement | null) => (
       <>
         <button ref={firstRef} type="button">
           First
@@ -119,12 +110,12 @@ describe("Coach anchor warnings", () => {
         <Coach
           activeStep={0}
           steps={[
-            { id: "target", type: "anchor", anchorRef, title: "Anchored" },
+            { id: "target", type: "anchor", anchorEl, title: "Anchored" },
           ]}
         />
       </>
     );
-    const { rerender } = render(withAnchor(missingRef));
+    const { rerender } = render(withAnchor(null));
 
     const fallbackDialog = await screen.findByRole("dialog", {
       name: "Anchored",
@@ -140,7 +131,7 @@ describe("Coach anchor warnings", () => {
       secondRef.current.scrollIntoView = secondScrollIntoView;
     }
 
-    rerender(withAnchor(firstRef));
+    rerender(withAnchor(firstRef.current));
 
     const firstAnchored = await screen.findByRole("dialog", {
       name: "Anchored",
@@ -149,7 +140,7 @@ describe("Coach anchor warnings", () => {
     expect(firstScrollIntoView).toHaveBeenCalledTimes(1);
     expect(secondScrollIntoView).not.toHaveBeenCalled();
 
-    rerender(withAnchor(secondRef));
+    rerender(withAnchor(secondRef.current));
 
     expect(secondScrollIntoView).toHaveBeenCalledTimes(1);
   });
@@ -258,23 +249,30 @@ describe("Coach.Beacon", () => {
     const onClick = vi.fn();
     const onAnchorClick = vi.fn();
     const ref = React.createRef<HTMLButtonElement>();
-    const anchorRef = React.createRef<HTMLButtonElement>();
 
-    render(
-      <CoachContextProvider {...createContext({ openTour, showTour: false })}>
-        <button ref={anchorRef} type="button" onClick={onAnchorClick}>
-          Target
-        </button>
-        <Coach.Beacon
-          ref={ref}
-          anchorRef={anchorRef}
-          onClick={onClick}
-          aria-label="Show help"
-        />
-      </CoachContextProvider>,
-    );
+    function BeaconWithAnchor() {
+      const [anchorEl, setAnchorEl] = React.useState<HTMLButtonElement | null>(
+        null,
+      );
+      return (
+        <CoachContextProvider {...createContext({ openTour, showTour: false })}>
+          <button ref={setAnchorEl} type="button" onClick={onAnchorClick}>
+            Target
+          </button>
+          <Coach.Beacon
+            ref={ref}
+            anchorEl={anchorEl}
+            onClick={onClick}
+            aria-label="Show help"
+          />
+        </CoachContextProvider>
+      );
+    }
 
-    await user.click(screen.getByRole("button", { name: "Target" }));
+    render(<BeaconWithAnchor />);
+
+    const anchor = screen.getByRole("button", { name: "Target" });
+    await user.click(anchor);
     expect(onAnchorClick).toHaveBeenCalledTimes(1);
     expect(openTour).not.toHaveBeenCalled();
 
@@ -284,36 +282,35 @@ describe("Coach.Beacon", () => {
     expect(beacon).toHaveAttribute("aria-haspopup", "dialog");
     await user.click(beacon);
     expect(onClick).toHaveBeenCalledTimes(1);
-    expect(openTour).toHaveBeenCalledWith({ element: beacon, anchorRef });
+    expect(openTour).toHaveBeenCalledWith({
+      element: beacon,
+      anchorElRef: expect.objectContaining({ current: anchor }),
+    });
     expect(onAnchorClick).toHaveBeenCalledTimes(1);
   });
 
   test("hides while the tour is open or its anchor is missing", () => {
-    const anchorRef = React.createRef<HTMLButtonElement>();
-    const missingRef = React.createRef<HTMLButtonElement>();
-    const beacons = (
-      <>
-        <button ref={anchorRef} type="button">
-          Target
-        </button>
-        <Coach.Beacon anchorRef={anchorRef} aria-label="Show help" />
-        <Coach.Beacon anchorRef={missingRef} aria-label="Missing" />
-      </>
-    );
-    const { rerender } = render(
-      <CoachContextProvider {...createContext({ showTour: false })}>
-        {beacons}
-      </CoachContextProvider>,
-    );
+    function Beacons({ showTour }: { showTour: boolean }) {
+      const [anchorEl, setAnchorEl] = React.useState<HTMLButtonElement | null>(
+        null,
+      );
+      return (
+        <CoachContextProvider {...createContext({ showTour })}>
+          <button ref={setAnchorEl} type="button">
+            Target
+          </button>
+          <Coach.Beacon anchorEl={anchorEl} aria-label="Show help" />
+          <Coach.Beacon anchorEl={null} aria-label="Missing" />
+        </CoachContextProvider>
+      );
+    }
+
+    const { rerender } = render(<Beacons showTour={false} />);
     const getBeacon = (label: string) => screen.getByLabelText(label);
     expect(getBeacon("Show help")).not.toHaveAttribute("hidden");
     expect(getBeacon("Missing")).toHaveAttribute("hidden");
 
-    rerender(
-      <CoachContextProvider {...createContext({ showTour: true })}>
-        {beacons}
-      </CoachContextProvider>,
-    );
+    rerender(<Beacons showTour />);
     expect(getBeacon("Show help")).toHaveAttribute("hidden");
     expect(screen.getByRole("button", { name: "Target" })).toBeVisible();
   });
@@ -323,7 +320,9 @@ describe("Coach.Beacon", () => {
 
     function ControlledCoach() {
       const [activeStep, setActiveStep] = React.useState<number | null>(null);
-      const anchorRef = React.useRef<HTMLButtonElement>(null);
+      const [anchorEl, setAnchorEl] = React.useState<HTMLButtonElement | null>(
+        null,
+      );
 
       return (
         <Coach
@@ -335,10 +334,10 @@ describe("Coach.Beacon", () => {
           }}
           steps={[{ id: "welcome", type: "dialog", title: "Welcome" }]}
         >
-          <button ref={anchorRef} type="button">
+          <button ref={setAnchorEl} type="button">
             Target
           </button>
-          <Coach.Beacon anchorRef={anchorRef} aria-label="Show help" />
+          <Coach.Beacon anchorEl={anchorEl} aria-label="Show help" />
           <button type="button" onClick={() => setActiveStep(0)}>
             Start tour
           </button>

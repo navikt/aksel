@@ -1,5 +1,5 @@
 import type { Meta, StoryFn, StoryObj } from "@storybook/react-vite";
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import {
   EnvelopeClosedIcon,
   EnvelopeOpenIcon,
@@ -39,41 +39,40 @@ export default {
 } satisfies Meta<typeof Coach>;
 
 export const CoachAnchor: StoryFn<typeof Coach> = () => {
-  const createRef = useRef<HTMLButtonElement>(null);
-  const reviewRef = useRef<HTMLButtonElement>(null);
+  const [createEl, setCreateEl] = useState<HTMLButtonElement | null>(null);
+  const [reviewEl, setReviewEl] = useState<HTMLButtonElement | null>(null);
 
   return (
     <HStack gap="space-16">
-      <Button ref={reviewRef}>Review</Button>
+      <Button ref={setReviewEl}>Review</Button>
       <Coach
         steps={[
           {
             id: "step-1",
             type: "anchor",
-            anchorRef: createRef,
+            anchorEl: createEl,
             title: "Create",
             description: "Start by creating a new item.",
           },
           {
             id: "step-2",
             type: "anchor",
-            anchorRef: reviewRef,
+            anchorEl: reviewEl,
             placement: "bottom-start",
             title: "Review",
             description: "Review your item before submitting it.",
           },
         ]}
       >
-        <Button ref={createRef}>Create</Button>
-        <Coach.Beacon anchorRef={createRef} placement="right" />
+        <Button ref={setCreateEl}>Create</Button>
+        <Coach.Beacon anchorEl={createEl} placement="right" />
       </Coach>
     </HStack>
   );
 };
 
 export const MissingAnchor: StoryFn<typeof Coach> = () => {
-  const anchorRef = useRef<HTMLButtonElement>(null);
-  const missingRef = useRef<HTMLButtonElement>(null);
+  const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
 
   return (
     <Coach
@@ -81,28 +80,28 @@ export const MissingAnchor: StoryFn<typeof Coach> = () => {
         {
           id: "step-1",
           type: "anchor",
-          anchorRef,
+          anchorEl,
           title: "Anchor",
           description: "This step has a valid anchor.",
         },
         {
           id: "step-2",
           type: "anchor",
-          anchorRef: missingRef,
+          anchorEl: null,
           placement: "bottom-start",
           title: "Missing anchor",
           description: "This step has a missing anchor.",
         },
       ]}
     >
-      <Button ref={anchorRef}>Create</Button>
-      <Coach.Beacon anchorRef={anchorRef} />
+      <Button ref={setAnchorEl}>Create</Button>
+      <Coach.Beacon anchorEl={anchorEl} />
     </Coach>
   );
 };
 
 export const CoachDialog: StoryFn<typeof Coach> = () => {
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [buttonEl, setButtonEl] = useState<HTMLButtonElement | null>(null);
   const [finished, setFinished] = useState(false);
 
   return (
@@ -124,8 +123,8 @@ export const CoachDialog: StoryFn<typeof Coach> = () => {
           },
         ]}
       >
-        <Button ref={buttonRef}>Next step</Button>
-        {!finished && <Coach.Beacon anchorRef={buttonRef} />}
+        <Button ref={setButtonEl}>Next step</Button>
+        {!finished && <Coach.Beacon anchorEl={buttonEl} />}
       </Coach>
       <BodyShort>
         {finished ? "Tour completed" : "Tour not completed"}
@@ -135,8 +134,10 @@ export const CoachDialog: StoryFn<typeof Coach> = () => {
 };
 
 export const CoachMixed: StoryFn<typeof Coach> = () => {
-  const dashboardRef = useRef<HTMLButtonElement>(null);
-  const settingsRef = useRef<HTMLButtonElement>(null);
+  const [dashboardEl, setDashboardEl] = useState<HTMLButtonElement | null>(
+    null,
+  );
+  const [settingsEl, setSettingsEl] = useState<HTMLButtonElement | null>(null);
 
   return (
     <VStack
@@ -166,7 +167,7 @@ export const CoachMixed: StoryFn<typeof Coach> = () => {
             id: "step-2",
             type: "anchor",
             size: "small",
-            anchorRef: dashboardRef,
+            anchorEl: dashboardEl,
             title: "Dashboard",
             description: "This tour takes 30 seconds.",
             image: (
@@ -179,7 +180,7 @@ export const CoachMixed: StoryFn<typeof Coach> = () => {
           {
             id: "step-3",
             type: "anchor",
-            anchorRef: settingsRef,
+            anchorEl: settingsEl,
             placement: "left",
             width: "small",
             size: "small",
@@ -188,11 +189,11 @@ export const CoachMixed: StoryFn<typeof Coach> = () => {
           },
         ]}
       >
-        <Button ref={dashboardRef}>Dashboard</Button>
-        <Coach.Beacon anchorRef={dashboardRef} />
+        <Button ref={setDashboardEl}>Dashboard</Button>
+        <Coach.Beacon anchorEl={dashboardEl} />
       </Coach>
       <HStack justify="end" width="100%">
-        <Button ref={settingsRef}>Settings</Button>
+        <Button ref={setSettingsEl}>Settings</Button>
       </HStack>
     </VStack>
   );
@@ -200,7 +201,7 @@ export const CoachMixed: StoryFn<typeof Coach> = () => {
 
 export const SizeAndWidth: StoryObj<Pick<CoachStepItem, "size" | "width">> = {
   render: (props) => {
-    const buttonRef = useRef(null);
+    const [buttonEl, setButtonEl] = useState<HTMLButtonElement | null>(null);
     return (
       <Coach
         steps={[
@@ -215,7 +216,7 @@ export const SizeAndWidth: StoryObj<Pick<CoachStepItem, "size" | "width">> = {
           {
             id: "render_step_2",
             type: "anchor",
-            anchorRef: buttonRef,
+            anchorEl: buttonEl,
             title: "This is a title",
             width: props.width,
             size: props.size,
@@ -229,8 +230,8 @@ export const SizeAndWidth: StoryObj<Pick<CoachStepItem, "size" | "width">> = {
           },
         ]}
       >
-        <Button ref={buttonRef}>Button</Button>
-        <Coach.Beacon anchorRef={buttonRef} />
+        <Button ref={setButtonEl}>Button</Button>
+        <Coach.Beacon anchorEl={buttonEl} />
       </Coach>
     );
   },
@@ -251,7 +252,7 @@ export const SizeAndWidth: StoryObj<Pick<CoachStepItem, "size" | "width">> = {
 };
 
 export const CustomStepContent: StoryFn<typeof Coach> = () => {
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [buttonEl, setButtonEl] = useState<HTMLButtonElement | null>(null);
 
   return (
     <Coach
@@ -285,7 +286,7 @@ export const CustomStepContent: StoryFn<typeof Coach> = () => {
         {
           id: "callback",
           type: "anchor",
-          anchorRef: buttonRef,
+          anchorEl: buttonEl,
           title: "Callback custom content",
           content: ({ isLast }) => (
             <>
@@ -312,8 +313,8 @@ export const CustomStepContent: StoryFn<typeof Coach> = () => {
         },
       ]}
     >
-      <Button ref={buttonRef}>Feature</Button>
-      <Coach.Beacon anchorRef={buttonRef} />
+      <Button ref={setButtonEl}>Feature</Button>
+      <Coach.Beacon anchorEl={buttonEl} />
     </Coach>
   );
 };
@@ -331,12 +332,17 @@ CustomStepContent.parameters = {
 export const Beacon: StoryObj<typeof CoachBeacon> = {
   render: (props) => {
     const [selected, setSelected] = useState(["Nittedal", "Arendal"]);
-    const toggleGroupRef = useRef<HTMLDivElement>(null);
-    const buttonRef = useRef<HTMLButtonElement>(null);
-    const chipsRef = useRef<HTMLUListElement>(null);
-    const guidePanelRef = useRef<HTMLDivElement>(null);
-    const expansionCardRef = useRef<HTMLDivElement>(null);
-    const infoCardRef = useRef<HTMLDivElement>(null);
+    const [toggleGroupEl, setToggleGroupEl] = useState<HTMLDivElement | null>(
+      null,
+    );
+    const [buttonEl, setButtonEl] = useState<HTMLButtonElement | null>(null);
+    const [chipsEl, setChipsEl] = useState<HTMLUListElement | null>(null);
+    const [guidePanelEl, setGuidePanelEl] = useState<HTMLDivElement | null>(
+      null,
+    );
+    const [expansionCardEl, setExpansionCardEl] =
+      useState<HTMLDivElement | null>(null);
+    const [infoCardEl, setInfoCardEl] = useState<HTMLDivElement | null>(null);
     const options = [
       "Lillehammer",
       "Nittedal",
@@ -354,7 +360,7 @@ export const Beacon: StoryObj<typeof CoachBeacon> = {
           steps={[{ id: "explore", type: "dialog", title: "Explore the page" }]}
         >
           <ToggleGroup
-            ref={toggleGroupRef}
+            ref={setToggleGroupEl}
             defaultValue="lest"
             onChange={console.info}
           >
@@ -374,12 +380,15 @@ export const Beacon: StoryObj<typeof CoachBeacon> = {
               label="Sendt"
             />
           </ToggleGroup>
-          <Coach.Beacon anchorRef={toggleGroupRef} {...beaconProps} />
-          <Button ref={buttonRef} onClick={() => console.log("Button clicked")}>
+          <Coach.Beacon anchorEl={toggleGroupEl} {...beaconProps} />
+          <Button
+            ref={setButtonEl}
+            onClick={() => console.log("Button clicked")}
+          >
             Click me
           </Button>
-          <Coach.Beacon anchorRef={buttonRef} {...beaconProps} />
-          <Chips ref={chipsRef}>
+          <Coach.Beacon anchorEl={buttonEl} {...beaconProps} />
+          <Chips ref={setChipsEl}>
             {options.map((option) => (
               <Chips.Toggle
                 key={option}
@@ -396,15 +405,15 @@ export const Beacon: StoryObj<typeof CoachBeacon> = {
               </Chips.Toggle>
             ))}
           </Chips>
-          <Coach.Beacon anchorRef={chipsRef} {...beaconProps} />
-          <GuidePanel ref={guidePanelRef}>
+          <Coach.Beacon anchorEl={chipsEl} {...beaconProps} />
+          <GuidePanel ref={setGuidePanelEl}>
             Saksbehandlingstiden varierer fra kommune til kommune. Hvis det går
             mer enn X måneder siden du søkte, skal du få brev om at
             saksbehandlingstiden er forlenget.
           </GuidePanel>
-          <Coach.Beacon anchorRef={guidePanelRef} {...beaconProps} />
+          <Coach.Beacon anchorEl={guidePanelEl} {...beaconProps} />
           <ExpansionCard
-            ref={expansionCardRef}
+            ref={setExpansionCardEl}
             aria-label="Demo med bare tittel"
           >
             <ExpansionCard.Header>
@@ -417,11 +426,11 @@ export const Beacon: StoryObj<typeof CoachBeacon> = {
             </ExpansionCard.Content>
           </ExpansionCard>
           <Coach.Beacon
-            anchorRef={expansionCardRef}
+            anchorEl={expansionCardEl}
             onClick={() => console.log("Coach dot clicked")}
             {...beaconProps}
           />
-          <InfoCard ref={infoCardRef} data-color="info">
+          <InfoCard ref={setInfoCardEl} data-color="info">
             <InfoCard.Header>
               <InfoCard.Title>Fremhevet informasjon</InfoCard.Title>
             </InfoCard.Header>
@@ -430,7 +439,7 @@ export const Beacon: StoryObj<typeof CoachBeacon> = {
               er like kritisk som en alert.
             </InfoCard.Content>
           </InfoCard>
-          <Coach.Beacon anchorRef={infoCardRef} {...beaconProps} />
+          <Coach.Beacon anchorEl={infoCardEl} {...beaconProps} />
         </Coach>
       </VStack>
     );
@@ -445,7 +454,7 @@ export const Beacon: StoryObj<typeof CoachBeacon> = {
 
 export const A11yDemo: StoryObj<typeof CoachBeacon> = {
   render: () => {
-    const infoCardRef = useRef<HTMLDivElement>(null);
+    const [infoCardEl, setInfoCardEl] = useState<HTMLDivElement | null>(null);
 
     return (
       <>
@@ -454,13 +463,13 @@ export const A11yDemo: StoryObj<typeof CoachBeacon> = {
             {
               id: "info",
               type: "anchor",
-              anchorRef: infoCardRef,
+              anchorEl: infoCardEl,
               title: "Viktig Coachmark-informasjon",
             },
           ]}
           defaultActiveStep={0}
         />
-        <InfoCard ref={infoCardRef} data-color="info">
+        <InfoCard ref={setInfoCardEl} data-color="info">
           <InfoCard.Header>
             <InfoCard.Title>Fremhevet informasjon</InfoCard.Title>
           </InfoCard.Header>
@@ -474,7 +483,7 @@ export const A11yDemo: StoryObj<typeof CoachBeacon> = {
 };
 
 export const Translations: StoryFn<typeof Coach> = () => {
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [buttonEl, setButtonEl] = useState<HTMLButtonElement | null>(null);
   const translations = {
     Coach: {
       currentStep: "{current}/{total}",
@@ -501,8 +510,8 @@ export const Translations: StoryFn<typeof Coach> = () => {
           },
         ]}
       >
-        <Button ref={buttonRef}>Feature</Button>
-        <Coach.Beacon anchorRef={buttonRef} />
+        <Button ref={setButtonEl}>Feature</Button>
+        <Coach.Beacon anchorEl={buttonEl} />
       </Coach>
     </Provider>
   );
@@ -518,7 +527,7 @@ type AnchorPlacementArgs = Pick<
  */
 export const AnchorPlacement: StoryObj<AnchorPlacementArgs> = {
   render: (args) => {
-    const buttonRef = useRef<HTMLButtonElement>(null);
+    const [buttonEl, setButtonEl] = useState<HTMLButtonElement | null>(null);
 
     return (
       <div
@@ -534,14 +543,14 @@ export const AnchorPlacement: StoryObj<AnchorPlacementArgs> = {
             {
               id: "plassering",
               type: "anchor",
-              anchorRef: buttonRef,
+              anchorEl: buttonEl,
               title: "Plassering",
               description: "Pilen peker alltid mot beacon.",
               ...args,
             },
           ]}
         >
-          <Button ref={buttonRef}>Anchor</Button>
+          <Button ref={setButtonEl}>Anchor</Button>
         </Coach>
       </div>
     );
@@ -580,7 +589,7 @@ export const AnchorPlacement: StoryObj<AnchorPlacementArgs> = {
 };
 
 export const SingleStepAnchor: StoryFn<typeof Coach> = () => {
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [buttonEl, setButtonEl] = useState<HTMLButtonElement | null>(null);
 
   return (
     <Coach
@@ -588,20 +597,20 @@ export const SingleStepAnchor: StoryFn<typeof Coach> = () => {
         {
           id: "enkeltsteg",
           type: "anchor",
-          anchorRef: buttonRef,
+          anchorEl: buttonEl,
           title: "Enkeltsteg",
           description: "Dette er en enkeltstående coachmark.",
         },
       ]}
     >
-      <Button ref={buttonRef}>Feature</Button>
-      <Coach.Beacon anchorRef={buttonRef} />
+      <Button ref={setButtonEl}>Feature</Button>
+      <Coach.Beacon anchorEl={buttonEl} />
     </Coach>
   );
 };
 
 export const SingleStepCustomContent: StoryFn<typeof Coach> = () => {
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [buttonEl, setButtonEl] = useState<HTMLButtonElement | null>(null);
 
   return (
     <Coach
@@ -609,7 +618,7 @@ export const SingleStepCustomContent: StoryFn<typeof Coach> = () => {
         {
           id: "opprett",
           type: "anchor",
-          anchorRef: buttonRef,
+          anchorEl: buttonEl,
           title: "Opprett ny",
           description: "Standardtekst som kan brukes eller overstyres.",
           content: (
@@ -631,20 +640,20 @@ export const SingleStepCustomContent: StoryFn<typeof Coach> = () => {
         },
       ]}
     >
-      <Button ref={buttonRef}>Feature</Button>
-      <Coach.Beacon anchorRef={buttonRef} />
+      <Button ref={setButtonEl}>Feature</Button>
+      <Coach.Beacon anchorEl={buttonEl} />
     </Coach>
   );
 };
 
 export const CoachControlled: StoryFn<typeof Coach> = () => {
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [buttonEl, setButtonEl] = useState<HTMLButtonElement | null>(null);
   const [activeStep, setActiveStep] = useState<number | null>(null);
 
   return (
     <>
       <Button
-        ref={buttonRef}
+        ref={setButtonEl}
         onClick={() =>
           setActiveStep((currentStep) => (currentStep === null ? 0 : null))
         }
@@ -658,7 +667,7 @@ export const CoachControlled: StoryFn<typeof Coach> = () => {
           {
             id: "kontrollert",
             type: "anchor",
-            anchorRef: buttonRef,
+            anchorEl: buttonEl,
             title: "Kontrollert coach",
             description: "Denne coachen styres av state.",
           },
@@ -669,7 +678,9 @@ export const CoachControlled: StoryFn<typeof Coach> = () => {
 };
 
 export const KeyboardNavigation: StoryFn<typeof Coach> = () => {
-  const dashboardRef = useRef<HTMLButtonElement>(null);
+  const [dashboardEl, setDashboardEl] = useState<HTMLButtonElement | null>(
+    null,
+  );
 
   return (
     <Coach
@@ -692,14 +703,14 @@ export const KeyboardNavigation: StoryFn<typeof Coach> = () => {
           id: "step-2",
           type: "anchor",
           size: "small",
-          anchorRef: dashboardRef,
+          anchorEl: dashboardEl,
           title: "Dashboard",
           description: <Search label="Search" />,
         },
       ]}
     >
-      <Button ref={dashboardRef}>Dashboard</Button>
-      <Coach.Beacon anchorRef={dashboardRef} />
+      <Button ref={setDashboardEl}>Dashboard</Button>
+      <Coach.Beacon anchorEl={dashboardEl} />
     </Coach>
   );
 };

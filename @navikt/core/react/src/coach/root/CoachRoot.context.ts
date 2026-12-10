@@ -8,9 +8,10 @@ interface CoachTourTrigger {
    */
   element: HTMLElement | null;
   /**
+   * Latest anchor element of the opening beacon.
    * Fallback focus target when the opening element is no longer focusable.
    */
-  anchorRef?: React.RefObject<HTMLElement | null>;
+  anchorElRef?: { readonly current: HTMLElement | null };
 }
 
 interface CoachContextProps {

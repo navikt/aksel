@@ -82,14 +82,16 @@ const CoachRoot = (props: CoachProps) => {
  * @see 🏷️ {@link CoachProps}
  * @example
  * ```tsx
+ * const [buttonEl, setButtonEl] = useState<HTMLButtonElement | null>(null);
+ *
  * <Coach
  *   steps={[
  *     { id: "welcome", type: "dialog", title: "Welcome!" },
- *     { id: "start", type: "anchor", anchorRef: buttonRef, title: "Start here." },
+ *     { id: "start", type: "anchor", anchorEl: buttonEl, title: "Start here." },
  *   ]}
  * >
- *   <Button ref={buttonRef}>Start</Button>
- *   <Coach.Beacon anchorRef={buttonRef} />
+ *   <Button ref={setButtonEl}>Start</Button>
+ *   <Coach.Beacon anchorEl={buttonEl} />
  * </Coach>
  * ```
  */

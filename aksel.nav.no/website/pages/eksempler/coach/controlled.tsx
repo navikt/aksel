@@ -1,15 +1,15 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Button } from "@navikt/ds-react";
 import { Coach } from "@navikt/ds-react/PREVIEW";
 import { withDsExample } from "@/web/examples/withDsExample";
 
 const Example = () => {
-  const opprettRef = useRef<HTMLButtonElement>(null);
+  const [opprettEl, setOpprettEl] = useState<HTMLButtonElement | null>(null);
   const [activeStep, setActiveStep] = useState<number | null>(null);
 
   return (
     <>
-      <Button onClick={() => setActiveStep(0)} ref={opprettRef}>
+      <Button onClick={() => setActiveStep(0)} ref={setOpprettEl}>
         Opprett oppgave
       </Button>
       <Coach
@@ -26,7 +26,7 @@ const Example = () => {
           {
             id: "opprett",
             type: "anchor",
-            anchorRef: opprettRef,
+            anchorEl: opprettEl,
             placement: "bottom-end",
             title: "Legg til en oppgave",
             description:
