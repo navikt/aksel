@@ -61,6 +61,7 @@
 .aksel-link-card__title {
   grid-area: title;
   color: var(--ax-text-subtle);
+  hyphens: manual;
   text-wrap: balance;
   overflow-wrap: anywhere;
 
