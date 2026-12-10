@@ -1448,10 +1448,9 @@ export const ControlledBeacon: Story = {
     await canvas.findByRole("dialog", { name: "Welcome" });
     await userEvent.keyboard("{ArrowRight}{ArrowRight}");
     const popup = await canvas.findByRole("dialog", { name: "Finished" });
-    const closeButtons = within(popup).getAllByRole("button", {
-      name: "Close",
-    });
-    await userEvent.click(closeButtons[closeButtons.length - 1]);
+    await userEvent.click(
+      within(popup).getByRole("button", { name: "Finish" }),
+    );
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
     expect(args.onActiveStepChange).toHaveBeenLastCalledWith(null);
     await userEvent.click(canvas.getByRole("button", { name: "Start tour" }));
@@ -1534,10 +1533,9 @@ export const BeaconFocusFallback: StoryObj = {
       await canvas.findByRole("button", { name: "Show help" }),
     );
     const popup = await canvas.findByRole("dialog", { name: "Help" });
-    const closeButtons = within(popup).getAllByRole("button", {
-      name: "Close",
-    });
-    await userEvent.click(closeButtons[closeButtons.length - 1]);
+    await userEvent.click(
+      within(popup).getByRole("button", { name: "Finish" }),
+    );
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
     expect(canvas.queryByRole("button", { name: "Show help" })).toBeNull();
     // Focus falls back to the anchor when the beacon is removed on finish.
@@ -1638,13 +1636,14 @@ export const AnchorInsideModal: StoryObj = {
       name: "Modal anchor",
     });
     expect(modal.contains(popup)).toBe(true);
-    const closeButtons = within(popup).getAllByRole("button", {
-      name: "Close",
-    });
     await waitFor(() =>
-      expect(closeButtons[closeButtons.length - 1]).toHaveFocus(),
+      expect(
+        within(popup).getByRole("button", { name: "Finish" }),
+      ).toHaveFocus(),
     );
-    await userEvent.click(closeButtons[closeButtons.length - 1]);
+    await userEvent.click(
+      within(popup).getByRole("button", { name: "Finish" }),
+    );
     await waitFor(() =>
       expect(
         within(modal).queryByRole("dialog", { name: "Modal anchor" }),
