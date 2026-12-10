@@ -100,6 +100,7 @@ Skip anything Oxlint, Stylelint, Prettier or TypeScript already catches. No prai
 ### Release (🟡, 🔴 if breaking)
 
 - User-facing change to a publishable package has a `.changeset/*.md` with the right bump and a `<Component>: <consumer-facing text>` summary. Website, playroom and tooling changes get none.
+- Changeset text is short, ideally one sentence. Every line becomes part of a single bullet in the changelog on aksel.nav.no. Flag implementation details, edge-case lists or reviewer-facing explanations, and suggest a shorter wording (details belong in docs or the PR).
 - Breaking change that consumers can migrate mechanically has a codemod in `@navikt/aksel/src/codemod/transforms/`, registered in `@navikt/aksel/src/migrations-config.ts`.
 
 ### Scope (🟡)
