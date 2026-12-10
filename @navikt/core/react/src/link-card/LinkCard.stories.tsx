@@ -70,7 +70,7 @@ export const TitleWordBreaking: Story = {
   render: () => (
     <HStack gap="space-16" align="start" wrap={false}>
       {breakpointCardWidths.map(({ viewport, width }) => (
-        <VStack gap="space-8" key={width} style={{ width }}>
+          <VStack gap="space-8" key={width} style={{ width, flexShrink: 0 }}>
           <p>{viewport}</p>
           {wordBreakTitles.map((title) => (
             <LinkCard key={title}>
