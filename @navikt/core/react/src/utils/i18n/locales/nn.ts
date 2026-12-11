@@ -19,6 +19,14 @@ export default {
       labelSuffix: "slett",
     },
   },
+  Coach: {
+    currentStep: "{current} av {total}",
+    next: "Neste",
+    previous: "Førre",
+    close: "Lukk",
+    finish: "Fullfør",
+    openCoach: "Opne rettleiar",
+  },
   Combobox: {
     addOption: "Legg til",
     noMatches: "Ingen søketreff",

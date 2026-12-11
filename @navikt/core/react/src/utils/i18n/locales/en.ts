@@ -19,6 +19,14 @@ export default {
       labelSuffix: "delete",
     },
   },
+  Coach: {
+    currentStep: "{current} of {total}",
+    next: "Next",
+    previous: "Previous",
+    close: "Close",
+    finish: "Finish",
+    openCoach: "Open coach",
+  },
   Combobox: {
     addOption: "Add",
     noMatches: "No search hits",
