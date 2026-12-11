@@ -124,62 +124,11 @@ function getCenter(element: Element) {
   return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
 }
 
-function CustomKeyboardStep({
-  title,
-  isFirst,
-  isLast,
-}: {
-  title: React.ReactNode;
-  isFirst: boolean;
-  isLast: boolean;
-}) {
-  return (
-    <>
-      <Coach.Title>{title}</Coach.Title>
-      <Coach.Progress />
-      <input aria-label="Name" defaultValue="Coach" />
-      <textarea aria-label="Notes" defaultValue="Notes" />
-      <select aria-label="Choice" defaultValue="first">
-        <option value="first">First</option>
-        <option value="second">Second</option>
-      </select>
-      {/* biome-ignore lint/a11y/useSemanticElements: Exercise a contenteditable editor rather than a native input. */}
-      <div
-        contentEditable
-        suppressContentEditableWarning
-        role="textbox"
-        aria-label="Editor"
-        tabIndex={0}
-      >
-        <span>Editable content</span>
-      </div>
-      <Button
-        onKeyDown={(event) => {
-          if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-            event.preventDefault();
-          }
-        }}
-      >
-        Handles arrows
-      </Button>
-      <Coach.Footer>
-        {!isFirst && (
-          <Coach.PreviousTrigger>
-            <Button variant="secondary">Previous</Button>
-          </Coach.PreviousTrigger>
-        )}
-        {isLast ? (
-          <Coach.CloseTrigger>
-            <Button>Close</Button>
-          </Coach.CloseTrigger>
-        ) : (
-          <Coach.NextTrigger>
-            <Button>Next</Button>
-          </Coach.NextTrigger>
-        )}
-      </Coach.Footer>
-    </>
-  );
+async function clickNext(canvasElement: HTMLElement, title: string) {
+  const popup = await within(canvasElement).findByRole("dialog", {
+    name: title,
+  });
+  await userEvent.click(within(popup).getByRole("button", { name: "Next" }));
 }
 
 function StatefulCustomStep({
@@ -309,7 +258,8 @@ export const UncontrolledNavigation: Story = {
         within(firstAgain).getByRole("button", { name: "Next" }),
       ).toHaveFocus(),
     );
-    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+    await clickNext(canvasElement, "Welcome");
+    await clickNext(canvasElement, "Features");
 
     const last = await canvas.findByRole("dialog", { name: "Finished" });
     expect(within(last).queryByRole("button", { name: "Next" })).toBeNull();
@@ -324,7 +274,7 @@ export const UncontrolledNavigation: Story = {
         within(secondAgain).getByRole("button", { name: "Next" }),
       ).toHaveFocus(),
     );
-    await userEvent.keyboard("{ArrowRight}");
+    await clickNext(canvasElement, "Features");
     const lastAgain = await canvas.findByRole("dialog", { name: "Finished" });
     await waitFor(() =>
       expect(
@@ -354,8 +304,8 @@ export const UncontrolledNavigation: Story = {
     expect(args.onFinish).toHaveBeenCalledTimes(1);
 
     await userEvent.click(canvas.getByRole("button", { name: "Start tour" }));
-    await canvas.findByRole("dialog", { name: "Welcome" });
-    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+    await clickNext(canvasElement, "Welcome");
+    await clickNext(canvasElement, "Features");
     const dismissedLast = await canvas.findByRole("dialog", {
       name: "Finished",
     });
@@ -513,99 +463,45 @@ export const KeyboardNavigation: Story = {
   render: (args) => <Tour {...args} />,
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Start tour" }));
-    await canvas.findByRole("dialog", { name: "Welcome" });
-    await userEvent.keyboard("{ArrowLeft}");
-    expect(args.onActiveStepChange).toHaveBeenCalledTimes(1);
-    expect(canvas.getByRole("dialog", { name: "Welcome" })).toBeVisible();
+    const expectFocusIn = async (title: string, button: string) => {
+      const popup = await canvas.findByRole("dialog", { name: title });
+      await waitFor(() =>
+        expect(
+          within(popup).getByRole("button", { name: button }),
+        ).toHaveFocus(),
+      );
+    };
 
+    await userEvent.click(canvas.getByRole("button", { name: "Start tour" }));
+    await expectFocusIn("Welcome", "Next");
+    // Arrow keys belong to the step content and don't change steps.
     await userEvent.keyboard("{ArrowRight}");
-    await canvas.findByRole("dialog", { name: "Features" });
-    await userEvent.keyboard("{ArrowLeft}");
-    await canvas.findByRole("dialog", { name: "Welcome" });
-    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
-    await canvas.findByRole("dialog", { name: "Finished" });
-    await userEvent.keyboard("{ArrowRight}");
+    expect(canvas.getByRole("dialog", { name: "Welcome" })).toBeVisible();
+    expect(args.onActiveStepChange).toHaveBeenCalledTimes(1);
+
+    await userEvent.keyboard("{Enter}");
+    await expectFocusIn("Features", "Next");
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}{Enter}");
+    await expectFocusIn("Welcome", "Next");
+    await userEvent.keyboard("{Enter}");
+    await expectFocusIn("Features", "Next");
+    await userEvent.keyboard("{Enter}");
+    await expectFocusIn("Finished", "Finish");
     expect(args.onActiveStepChange).toHaveBeenCalledTimes(5);
 
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
     expect(args.onActiveStepChange).toHaveBeenLastCalledWith(null);
     expect(args.onActiveStepChange).toHaveBeenCalledTimes(6);
-    await userEvent.keyboard("{ArrowRight}{Escape}");
+    await userEvent.keyboard("{Escape}");
     expect(args.onActiveStepChange).toHaveBeenCalledTimes(6);
     expect(args.onFinish).not.toHaveBeenCalled();
   },
 };
 
-export const KeyboardNavigationInCustomContent: Story = {
-  args: {
-    activeStep: null,
-    onActiveStepChange: fn(),
-    steps: dialogSteps.map((step) => ({
-      ...step,
-      content: ({ isFirst, isLast }: CoachStepContentContext) => (
-        <CustomKeyboardStep
-          title={step.title}
-          isFirst={isFirst}
-          isLast={isLast}
-        />
-      ),
-    })),
-  },
-  render: (args) => <Tour {...args} />,
-  play: async ({ canvasElement, args }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Start tour" }));
-    const first = await canvas.findByRole("dialog", { name: "Welcome" });
-    const name = within(first).getByRole<HTMLInputElement>("textbox", {
-      name: "Name",
-    });
-    await userEvent.click(name);
-    await userEvent.keyboard("{End}{ArrowLeft}");
-    expect(name.selectionStart).toBe(4);
-    await userEvent.keyboard("{ArrowRight}");
-    expect(name.selectionStart).toBe(5);
-
-    for (const control of [
-      within(first).getByRole("textbox", { name: "Notes" }),
-      within(first).getByRole("combobox", { name: "Choice" }),
-      within(first).getByRole("textbox", { name: "Editor" }),
-      within(first).getByRole("button", { name: "Handles arrows" }),
-    ]) {
-      await userEvent.click(control);
-      await userEvent.keyboard("{ArrowRight}{ArrowLeft}");
-      expect(first).toHaveAccessibleName("Welcome");
-    }
-
-    const next = within(first).getByRole("button", { name: "Next" });
-    await userEvent.click(
-      within(first).getByRole("heading", { name: "Welcome" }),
-    );
-    next.focus();
-    expect(next).toHaveFocus();
-    await userEvent.keyboard(
-      "{Shift>}{ArrowRight}{/Shift}{Control>}{ArrowRight}{/Control}{Alt>}{ArrowRight}{/Alt}{Meta>}{ArrowRight}{/Meta}",
-    );
-    expect(args.onActiveStepChange).toHaveBeenCalledTimes(1);
-
-    await userEvent.keyboard("{ArrowRight}");
-    const second = await canvas.findByRole("dialog", { name: "Features" });
-    within(second).getByRole("button", { name: "Previous" }).focus();
-    await userEvent.keyboard("{ArrowLeft}");
-    await canvas.findByRole("dialog", { name: "Welcome" });
-    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
-    const last = await canvas.findByRole("dialog", { name: "Finished" });
-    await userEvent.click(within(last).getByRole("textbox", { name: "Name" }));
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
-    expect(args.onActiveStepChange).toHaveBeenLastCalledWith(null);
-  },
-};
-
-export const AnchorKeyboardNavigationInCustomContent: Story = {
-  ...KeyboardNavigationInCustomContent,
-  play: KeyboardNavigationInCustomContent.play,
+export const AnchorKeyboardNavigation: Story = {
+  ...KeyboardNavigation,
+  play: KeyboardNavigation.play,
   render: (args) => {
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
     return (
@@ -1220,8 +1116,6 @@ export const DisabledNextInitialFocus: StoryObj<{ loading: boolean }> = {
         within(popup).getByRole("button", { name: "Close" }),
       ).toHaveFocus(),
     );
-    await userEvent.keyboard("{ArrowRight}");
-    expect(canvas.getByRole("dialog", { name: "Welcome" })).toBe(popup);
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
     await waitFor(() => expect(launcher).toHaveFocus());
@@ -1445,8 +1339,8 @@ export const ControlledBeacon: Story = {
     );
     expect(args.onActiveStepChange).toHaveBeenCalledTimes(1);
     expect(args.onActiveStepChange).toHaveBeenLastCalledWith(0);
-    await canvas.findByRole("dialog", { name: "Welcome" });
-    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+    await clickNext(canvasElement, "Welcome");
+    await clickNext(canvasElement, "Features");
     const popup = await canvas.findByRole("dialog", { name: "Finished" });
     await userEvent.click(
       within(popup).getByRole("button", { name: "Finish" }),
