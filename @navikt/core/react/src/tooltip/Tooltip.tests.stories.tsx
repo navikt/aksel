@@ -100,6 +100,36 @@ export const HideOnEscape: Story = {
   },
 };
 
+export const HideWhenAnchorScrollsOutOfView: Story = {
+  render: () => (
+    <div
+      role="region"
+      aria-label="Scrollable content"
+      style={{ height: 100, overflow: "auto" }}
+    >
+      <div style={{ height: 300 }}>
+        <Tooltip content="Hello World" open>
+          <button type="button">Hello World</button>
+        </Tooltip>
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const scrollRegion = canvas.getByRole("region", {
+      name: "Scrollable content",
+    });
+    const tooltip = await canvas.findByRole("tooltip");
+    await expect(tooltip).toBeVisible();
+
+    scrollRegion.scrollTop = 100;
+    await waitFor(() => expect(tooltip).not.toBeVisible());
+
+    scrollRegion.scrollTop = 0;
+    await waitFor(() => expect(tooltip).toBeVisible());
+  },
+};
+
 export const KeepOpenOnTooltipClick: Story = {
   render: () => (
     <Tooltip content="Hello World" defaultOpen>
