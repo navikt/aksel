@@ -94,8 +94,6 @@ const DataTableColumnHeader = forwardRef<
 
     const canSort = sortable && id !== undefined;
 
-    const SortIcon = canSort ? SORT_ICON[sortDirection] : null;
-
     const contentId = `th-content-${id.replace(/\s/g, "-")}`;
 
     return (
@@ -127,14 +125,19 @@ const DataTableColumnHeader = forwardRef<
             <div id={contentId} className="aksel-data-table__th-content">
               {children}
             </div>
-            {SortIcon && (
-              <SortIcon
+            {/* Keep the icons mounted to avoid replacing SVGs while rows reorder in Safari. Re-mounting the icon causes page-wrapper with overflow-y to scroll uppwards based on table-row re-ordering */}
+            {Object.entries(SORT_ICON).map(([direction, Icon]) => (
+              <Icon
+                key={direction}
                 aria-hidden
-                data-sort-direction={sortDirection}
+                data-sort-direction={direction}
                 className="aksel-data-table__th-sort-icon"
                 fontSize="1.25rem"
+                style={{
+                  display: direction === sortDirection ? undefined : "none",
+                }}
               />
-            )}
+            ))}
           </button>
         ) : (
           <div
