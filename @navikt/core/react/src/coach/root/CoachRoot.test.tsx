@@ -1,9 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, expectTypeOf, test, vi } from "vitest";
 import { consoleWarning } from "../../utils/helpers/consoleWarning";
-import type { CoachStepItem } from "../Coach.types";
+import type { CoachStepBase, CoachStepItem } from "../Coach.types";
 import { missingTriggersWarning } from "../helpers/warnings";
 import { Coach } from "../index";
 import { CoachContextProvider } from "./CoachRoot.context";
@@ -18,7 +18,7 @@ function createContext(
   return {
     showTour: true,
     onClose: vi.fn(),
-    currentStep: { id: "first", type: "dialog" as const },
+    currentStep: { id: "first", type: "dialog" as const, title: "First" },
     currentStepIndex: 0,
     totalSteps: 3,
     currentStepSize: "medium" as const,
@@ -37,7 +37,14 @@ describe("Coach anchor warnings", () => {
   test("warns when an active anchor step has no mounted anchor", () => {
     render(
       <Coach
-        steps={[{ id: "missing-anchor", type: "anchor", anchorEl: null }]}
+        steps={[
+          {
+            id: "missing-anchor",
+            type: "anchor",
+            anchorEl: null,
+            title: "Missing anchor",
+          },
+        ]}
         activeStep={0}
       />,
     );
@@ -50,7 +57,14 @@ describe("Coach anchor warnings", () => {
   test("does not warn about a missing anchor while the tour is hidden", () => {
     render(
       <Coach
-        steps={[{ id: "missing-anchor", type: "anchor", anchorEl: null }]}
+        steps={[
+          {
+            id: "missing-anchor",
+            type: "anchor",
+            anchorEl: null,
+            title: "Missing anchor",
+          },
+        ]}
         activeStep={null}
       />,
     );
@@ -147,6 +161,18 @@ describe("Coach anchor warnings", () => {
 });
 
 describe("Coach invalid steps", () => {
+  test("requires a title when content can fall back to the default layout", () => {
+    expectTypeOf<{ id: string }>().not.toMatchTypeOf<CoachStepBase>();
+    expectTypeOf<{
+      id: string;
+      content: false;
+    }>().not.toMatchTypeOf<CoachStepBase>();
+    expectTypeOf<{
+      id: string;
+      content: () => string | null;
+    }>().not.toMatchTypeOf<CoachStepBase>();
+  });
+
   test("evaluates only the active step's content while open", () => {
     const firstContent = vi.fn(() => "First");
     const secondContent = vi.fn(() => "Second");
@@ -214,7 +240,7 @@ describe("Coach invalid steps", () => {
   test("does not call content after steps shrink, and recovers when the step exists again", () => {
     const content = vi.fn(() => "SECOND");
     const steps: CoachStepItem[] = [
-      { id: "first", type: "dialog" },
+      { id: "first", type: "dialog", title: "First" },
       { id: "second", type: "dialog", content },
     ];
     const { rerender } = render(<Coach steps={steps} defaultActiveStep={1} />);
@@ -541,7 +567,11 @@ describe("missingTriggersWarning", () => {
     return screen.getByRole("dialog");
   }
 
-  const step: CoachStepItem = { id: "current", type: "dialog" };
+  const step: CoachStepItem = {
+    id: "current",
+    type: "dialog",
+    title: "Current",
+  };
 
   test.each([
     { index: 0, total: 3, triggers: ["NextTrigger"] },

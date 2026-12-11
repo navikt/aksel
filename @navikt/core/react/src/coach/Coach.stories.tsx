@@ -287,7 +287,6 @@ export const CustomStepContent: StoryFn<typeof Coach> = () => {
           id: "callback",
           type: "anchor",
           anchorEl: buttonEl,
-          title: "Callback custom content",
           content: ({ isLast }) => (
             <>
               <Coach.Title>Callback custom content</Coach.Title>

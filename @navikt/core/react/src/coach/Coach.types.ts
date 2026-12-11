@@ -18,52 +18,68 @@ interface CoachStepContentContext {
 type CoachStepContent =
   React.ReactNode | ((context: CoachStepContentContext) => React.ReactNode);
 
-interface CoachStepBase {
+type CoachStepBase = {
   /**
    * Unique identifier for the coach step.
    */
   id: string;
   /**
-   * Updates sub-component padding, Coach.Title font-size and button size.
+   * Updates sizing used internally in component-layout.
    * @default "medium"
    */
   size?: "medium" | "small";
   /**
-   * Width of the coach step
+   * Width of the coach step.
    * @default "medium"
    */
   width?: "medium" | "small";
-  /**
-   * Image content for the coach step.
-   */
-  image?: React.ReactNode;
-  /**
-   * Title content for the coach step.
-   */
-  title?: React.ReactNode;
+
   /**
    * Description content for the coach step.
    */
   description?: React.ReactNode;
   /**
-   * Replaces the default step layout with custom content.
-   * Set a React node or a callback receiving the step position (`index`,
-   * `totalSteps`, `isFirst` and `isLast`). `null`, `undefined` and boolean
-   * results use the default layout; other values, including `0` and empty
-   * strings, are custom content. Content does not close or skip the step. The
-   * standard `title`, `description` and `image` are not added automatically to
-   * a custom layout.
-   *
-   * Callback content receives the current position in the tour. Do not call
-   * hooks in the callback; put stateful UI in a component returned by it.
+   * Image content for the coach step.
    */
-  content?: CoachStepContent;
+  image?: React.ReactNode;
+
   /**
    * Overrides `aria-labelledby` on the step container.
    * If omitted, defaults to the ID of `<Coach.Title>`.
    */
   "aria-labelledby"?: string;
-}
+} & (
+  | {
+      /**
+       * Title content for the default layout. Required unless `content` always
+       * provides custom content.
+       */
+      title: React.ReactNode;
+      /**
+       * Replaces the default step layout with custom content.
+       * Set a React node or a callback receiving the step position (`index`,
+       * `totalSteps`, `isFirst` and `isLast`).
+       *
+       * `null`, `undefined` and boolean results use the default layout.
+       */
+      content?: never;
+    }
+  | {
+      /**
+       * Title content for the default layout. Required unless `content` always
+       * provides custom content.
+       */
+      title?: React.ReactNode;
+      /**
+       * Replaces the default step layout with custom content.
+       * Set a React node or a callback receiving the step position (`index`,
+       * `totalSteps`, `isFirst` and `isLast`).
+       *
+       * `null`, `undefined` and boolean results use the default layout.
+       */
+      content: CoachStepContent;
+    }
+);
 
 interface CoachDialogStep {
   /**
@@ -114,7 +130,7 @@ interface CoachProps {
   /**
    * Steps shown in sequence. For a single coachmark, pass a one-item array.
    */
-  steps: readonly CoachStepItem[];
+  steps: CoachStepItem[];
   /**
    * Zero-based index of the active step, or `null` when the tour is closed.
    * When omitted, the active step is managed internally.
