@@ -47,10 +47,10 @@ interface DataTableColumnHeaderProps extends DataTableBaseCellProps {
 }
 
 const SORT_ICONS = [
-  ["asc", SortUpIcon],
-  ["desc", SortDownIcon],
-  ["none", ArrowsUpDownIcon],
-] as const;
+  { direction: "asc", Icon: SortUpIcon },
+  { direction: "desc", Icon: SortDownIcon },
+  { direction: "none", Icon: ArrowsUpDownIcon },
+];
 
 const HIDDEN_STYLE: React.CSSProperties = { display: "none" };
 
@@ -128,7 +128,7 @@ const DataTableColumnHeader = forwardRef<
               {children}
             </div>
             {/* Keep the icons mounted to avoid replacing SVGs while rows reorder in Safari. Re-mounting the icon causes page-wrapper with overflow-y to scroll uppwards based on table-row re-ordering */}
-            {SORT_ICONS.map(([direction, Icon]) => (
+            {SORT_ICONS.map(({ direction, Icon }) => (
               <Icon
                 key={direction}
                 aria-hidden
