@@ -46,11 +46,13 @@ interface DataTableColumnHeaderProps extends DataTableBaseCellProps {
   width?: ResizeProps;
 }
 
-const SORT_ICON: Record<"asc" | "desc" | "none", React.ElementType> = {
-  asc: SortUpIcon,
-  desc: SortDownIcon,
-  none: ArrowsUpDownIcon,
-};
+const SORT_ICONS = [
+  ["asc", SortUpIcon],
+  ["desc", SortDownIcon],
+  ["none", ArrowsUpDownIcon],
+] as const;
+
+const HIDDEN_STYLE: React.CSSProperties = { display: "none" };
 
 /**
  * TODO:
@@ -94,8 +96,6 @@ const DataTableColumnHeader = forwardRef<
 
     const canSort = sortable && id !== undefined;
 
-    const SortIcon = canSort ? SORT_ICON[sortDirection] : null;
-
     const contentId = `th-content-${id.replace(/\s/g, "-")}`;
 
     return (
@@ -127,14 +127,17 @@ const DataTableColumnHeader = forwardRef<
             <div id={contentId} className="aksel-data-table__th-content">
               {children}
             </div>
-            {SortIcon && (
-              <SortIcon
+            {/* Keep the icons mounted to avoid replacing SVGs while rows reorder in Safari. Re-mounting the icon causes page-wrapper with overflow-y to scroll uppwards based on table-row re-ordering */}
+            {SORT_ICONS.map(([direction, Icon]) => (
+              <Icon
+                key={direction}
                 aria-hidden
-                data-sort-direction={sortDirection}
+                data-sort-direction={direction}
                 className="aksel-data-table__th-sort-icon"
                 fontSize="1.25rem"
+                style={direction === sortDirection ? undefined : HIDDEN_STYLE}
               />
-            )}
+            ))}
           </button>
         ) : (
           <div
