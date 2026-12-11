@@ -1,5 +1,53 @@
 # Changelog
 
+## 8.25.0
+
+### @navikt/ds-css
+
+- ExpansionCard: Show keyboard focus ring around the whole card instead of only the chevron button. ([#5664](https://github.com/navikt/aksel/pull/5664))
+
+- Button: Buttons rendered as links are now underlined when printed, matching plain links ([#5650](https://github.com/navikt/aksel/pull/5650))
+
+- DatePicker: Show six weeks by default to keep the calendar height stable when changing months. Dates from adjacent months are now visible and can be selected. With `onWeekNumberClick`, weeks that only contain dates from adjacent months can now also be selected. ([#5621](https://github.com/navikt/aksel/pull/5621))
+  Set `fixedWeeks={false}` to retain the previous behaviour: a variable number of weeks and hidden dates from adjacent months. `DatePicker.Standalone` keeps the previous behaviour by default; set `fixedWeeks` to opt in.
+
+- CSS: Standardized animation keyframe names across components. ([#5640](https://github.com/navikt/aksel/pull/5640))
+
+- LinkCard: Title no longer hyphenates words automatically. Words only break if they are too long to fit on a line. Manual hyphenation with soft hyphens is still possible. ([#5667](https://github.com/navikt/aksel/pull/5667))
+
+- ComboboxSingle: `cursor: pointer` on options ([#5635](https://github.com/navikt/aksel/pull/5635))
+
+### @navikt/ds-react
+
+- CopyButton: New prop `clipboardItem` for copying rich content, e.g. rich text (`text/html`), images (`image/png`), or prepared content. ([#5661](https://github.com/navikt/aksel/pull/5661))
+
+* DatePicker: Show six weeks by default to keep the calendar height stable when changing months. Dates from adjacent months are now visible and can be selected. With `onWeekNumberClick`, weeks that only contain dates from adjacent months can now also be selected. ([#5621](https://github.com/navikt/aksel/pull/5621))
+  Set `fixedWeeks={false}` to retain the previous behaviour: a variable number of weeks and hidden dates from adjacent months. `DatePicker.Standalone` keeps the previous behaviour by default; set `fixedWeeks` to opt in.
+
+* ComboboxSingle: Fixed clicking the trigger or label closing and immediately re-opening the popup inside Shadow DOM. ([#5622](https://github.com/navikt/aksel/pull/5622))
+
+* DatePicker: Keep inverted or out-of-bounds typed range endpoints unselected. ([#5647](https://github.com/navikt/aksel/pull/5647))
+
+* Dialog: Removed unused `"small" | "medium" | "large"` presets from `Dialog.Popup` `height` prop type. ([#5625](https://github.com/navikt/aksel/pull/5625))
+
+* DatePicker: Revalidate a selected end date when the start date changes. ([#5648](https://github.com/navikt/aksel/pull/5648))
+
+* MonthPicker: Correct `isInvalid` validation for month input. ([#5643](https://github.com/navikt/aksel/pull/5643))
+
+* ComboboxSingle: Fix issue in Firefox+VoiceOver ([#5637](https://github.com/navikt/aksel/pull/5637))
+
+* DatePicker: Correctly validate preselected range dates against date limits, disabled dates, weekends, and range order, including after `setSelected` and `reset`. ([#5649](https://github.com/navikt/aksel/pull/5649))
+
+* MonthPicker: Apply disabled day matchers to their entire month during typed input. ([#5645](https://github.com/navikt/aksel/pull/5645))
+
+* DataGrid: Prevent scrolling jumps when sorting in Safari. ([#5677](https://github.com/navikt/aksel/pull/5677))
+
+* MonthPicker: Honor both `after` and `before` in disabled month intervals. ([#5646](https://github.com/navikt/aksel/pull/5646))
+
+* Utils: Fix `debounce` running the callback twice when called with `leading = true`. ([#5669](https://github.com/navikt/aksel/pull/5669))
+
+* MonthPicker: Accept boundary months when date bounds fall mid-month. ([#5644](https://github.com/navikt/aksel/pull/5644))
+
 ## 8.24.0
 
 ### @navikt/ds-css
