@@ -82,6 +82,12 @@
   padding-block-end: var(--ax-space-8);
 }
 
+.aksel-coach__title {
+  hyphens: manual;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
 .aksel-coach__title,
 .aksel-coach__description {
   padding-block-end: var(--ax-space-8);
