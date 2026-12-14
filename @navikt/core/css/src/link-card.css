@@ -69,11 +69,6 @@
         align-self: start;
       }
     }
-
-    /* Lets the icon be hidden when the card itself is narrow */
-    &[data-align-arrow="center"] {
-      container-type: inline-size;
-    }
   }
 
   &:hover {
@@ -132,13 +127,6 @@
 
   .aksel-link-card--small.aksel-link-card--icon-top & {
     margin-block-end: var(--ax-space-12);
-  }
-}
-
-/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- Container queries require Safari 16+, older browsers keep showing the icon */
-@container (inline-size < 480px) {
-  .aksel-link-card--icon-top[data-align-arrow="center"] .aksel-link-card__icon {
-    display: none;
   }
 }
 
