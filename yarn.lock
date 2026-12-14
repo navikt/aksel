@@ -3227,10 +3227,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@figma/rest-api-spec@npm:^0.41.0":
-  version: 0.41.0
-  resolution: "@figma/rest-api-spec@npm:0.41.0"
-  checksum: 10/985766256a9d6956c522527fa1ee48eba95f51efad1a6126a6d7c260e499d31b977104e121b7bb96efd73d538755ad125995318be0f5ec43d2939215e1642c90
+"@figma/rest-api-spec@npm:^0.47.0":
+  version: 0.47.0
+  resolution: "@figma/rest-api-spec@npm:0.47.0"
+  checksum: 10/4752cb623899d2b0711b772f81e8f00fc63ea424cf988daaf9c933285f0508cd41ebb65cfc94104ef6ea5f73e135aeb45ebe65ca1a912da58f0e930ea1bef689
   languageName: node
   linkType: hard
 
@@ -5255,7 +5255,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@navikt/aksel-icons@workspace:@navikt/aksel-icons"
   dependencies:
-    "@figma/rest-api-spec": "npm:^0.41.0"
+    "@figma/rest-api-spec": "npm:^0.47.0"
     "@svgr/cli": "npm:8.1.0"
     "@types/js-yaml": "npm:^4.0.9"
     "@types/lodash": "npm:4.17.25"
