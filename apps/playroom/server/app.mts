@@ -5,7 +5,7 @@ import path from "node:path";
 type SandboxServerOptions = {
   /** Folder containing the static Playroom build. */
   root: string;
-  /** Public origin, e.g. `https://aksel-sandbox.nav.no`. HTTPS enables HSTS. */
+  /** Public origin, e.g. `https://aksel-sandbox.ansatt.nav.no`. HTTPS enables HSTS. */
   origin: string;
 };
 

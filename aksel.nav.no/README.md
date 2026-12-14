@@ -45,7 +45,7 @@ yarn build:next
 yarn serve:next
 ```
 
-Sandkassen (Playroom) ligger i `apps/playroom` og deployes som egen app til [aksel-sandbox.nav.no](https://aksel-sandbox.nav.no).
+Sandkassen (Playroom) ligger i `apps/playroom` og deployes som egen app til [aksel-sandbox.ansatt.nav.no](https://aksel-sandbox.ansatt.nav.no).
 
 **Rettigheter**
 

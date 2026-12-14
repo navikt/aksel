@@ -2,7 +2,7 @@
 
 https://github.com/seek-oss/playroom
 
-Aksel Sandbox: a code sandbox for Aksel components, deployed as a standalone Nais app to https://aksel-sandbox.nav.no.
+Aksel Sandbox: a code sandbox for Aksel components, deployed as a standalone Nais app to https://aksel-sandbox.ansatt.nav.no.
 
 It runs on its own origin so user-written examples never share an origin with aksel.nav.no. `frame.html` (the renderer that evaluates code) is additionally served with a CSP `sandbox` policy, so examples run in an opaque origin without network access.
 

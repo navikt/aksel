@@ -37,7 +37,8 @@ export async function parseCodeFile(dirPath: string, file: string) {
   const filteredCode = await filterCode(code, filePath);
 
   const encodedCode = processAndCompressForURI(filteredCode);
-  const urlBaseLength = "https://aksel-sandbox.nav.no/preview/?code=".length;
+  const urlBaseLength = "https://aksel-sandbox.ansatt.nav.no/preview/?code="
+    .length;
 
   return {
     innhold: filteredCode,

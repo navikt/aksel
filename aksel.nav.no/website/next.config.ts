@@ -84,7 +84,7 @@ const nextConfig: NextConfig = {
       {
         // Playroom now runs as its own app, isolated from aksel.nav.no
         source: "/sandbox/:path*",
-        destination: "https://aksel-sandbox.nav.no/:path*",
+        destination: "https://aksel-sandbox.ansatt.nav.no/:path*",
         permanent: false,
       },
       {

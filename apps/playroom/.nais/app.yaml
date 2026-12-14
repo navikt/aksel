@@ -9,10 +9,10 @@ spec:
   image: "{{ image }}"
   port: 8080
   ingresses:
-    - https://aksel-sandbox.nav.no
+    - https://aksel-sandbox.ansatt.nav.no
   env:
     - name: SANDBOX_ORIGIN
-      value: https://aksel-sandbox.nav.no
+      value: https://aksel-sandbox.ansatt.nav.no
   replicas:
     min: 1
     max: 1

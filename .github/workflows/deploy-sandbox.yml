@@ -1,4 +1,4 @@
-name: Deploy sandbox (aksel-sandbox.nav.no)
+name: Deploy sandbox (aksel-sandbox.ansatt.nav.no)
 
 # Version Packages commits bump @navikt/* in apps/playroom/package.json,
 # so every package release also redeploys the sandbox.
