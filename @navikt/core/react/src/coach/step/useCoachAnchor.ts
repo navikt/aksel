@@ -32,7 +32,7 @@ function useCoachAnchor(step: CoachStepItem, stepIndex: number) {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     anchorElement.scrollIntoView?.({
       block: "nearest",
-      inline: "center",
+      inline: "nearest",
       behavior: reduceMotion ? "auto" : "smooth",
     });
   }, [anchorElement]);
