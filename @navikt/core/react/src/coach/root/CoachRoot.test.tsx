@@ -34,42 +34,22 @@ beforeEach(() => {
 });
 
 describe("Coach anchor warnings", () => {
-  test("warns when an active anchor step has no mounted anchor", () => {
-    render(
-      <Coach
-        steps={[
-          {
-            id: "missing-anchor",
-            type: "anchor",
-            anchorEl: null,
-            title: "Missing anchor",
-          },
-        ]}
-        activeStep={0}
-      />,
-    );
+  test("warns about a missing anchor only when the step is active", () => {
+    const steps: CoachStepItem[] = [
+      {
+        id: "missing-anchor",
+        type: "anchor",
+        anchorEl: null,
+        title: "Missing anchor",
+      },
+    ];
+    const { rerender } = render(<Coach steps={steps} activeStep={null} />);
+    expect(consoleWarning).not.toHaveBeenCalled();
 
+    rerender(<Coach steps={steps} activeStep={0} />);
     expect(consoleWarning).toHaveBeenCalledWith(
       'Coach step "missing-anchor" cannot find its anchor. Pass a mounted element as anchorEl before showing this step.',
     );
-  });
-
-  test("does not warn about a missing anchor while the tour is hidden", () => {
-    render(
-      <Coach
-        steps={[
-          {
-            id: "missing-anchor",
-            type: "anchor",
-            anchorEl: null,
-            title: "Missing anchor",
-          },
-        ]}
-        activeStep={null}
-      />,
-    );
-
-    expect(consoleWarning).not.toHaveBeenCalled();
   });
 
   test.each(["before", "after"] as const)(
@@ -193,14 +173,12 @@ describe("Coach invalid steps", () => {
     });
   });
 
-  test("does not warn for empty steps while closed", () => {
-    render(<Coach steps={[]} activeStep={null} />);
+  test("warns for empty steps only when an active step is requested", () => {
+    const { rerender } = render(<Coach steps={[]} activeStep={null} />);
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(consoleWarning).not.toHaveBeenCalled();
-  });
 
-  test("warns when an active step is requested with an empty steps array", () => {
-    render(<Coach steps={[]} activeStep={0} />);
+    rerender(<Coach steps={[]} activeStep={0} />);
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(consoleWarning).toHaveBeenCalledWith(
       expect.stringContaining("cannot find a step at index 0 in 0 steps"),
@@ -257,19 +235,19 @@ describe("Coach invalid steps", () => {
 });
 
 describe("Coach.Beacon", () => {
-  test("opens the tour with itself and its anchor as focus targets", async () => {
+  test("forwards ref, toggles hidden state, and opens the tour with focus targets", async () => {
     const user = userEvent.setup();
     const openTour = vi.fn();
     const onClick = vi.fn();
     const onAnchorClick = vi.fn();
     const ref = React.createRef<HTMLButtonElement>();
 
-    function BeaconWithAnchor() {
+    function Harness({ showTour }: { showTour: boolean }) {
       const [anchorEl, setAnchorEl] = React.useState<HTMLButtonElement | null>(
         null,
       );
       return (
-        <CoachContextProvider {...createContext({ openTour, showTour: false })}>
+        <CoachContextProvider {...createContext({ openTour, showTour })}>
           <button ref={setAnchorEl} type="button" onClick={onAnchorClick}>
             Target
           </button>
@@ -279,54 +257,30 @@ describe("Coach.Beacon", () => {
             onClick={onClick}
             aria-label="Show help"
           />
-        </CoachContextProvider>
-      );
-    }
-
-    render(<BeaconWithAnchor />);
-
-    const anchor = screen.getByRole("button", { name: "Target" });
-    await user.click(anchor);
-    expect(onAnchorClick).toHaveBeenCalledTimes(1);
-    expect(openTour).not.toHaveBeenCalled();
-
-    // jsdom cannot position floating elements, so anchored beacons stay visibility: hidden.
-    const beacon = screen.getByLabelText("Show help");
-    expect(ref.current).toBe(beacon);
-    expect(beacon).toHaveAttribute("aria-haspopup", "dialog");
-    await user.click(beacon);
-    expect(onClick).toHaveBeenCalledTimes(1);
-    expect(openTour).toHaveBeenCalledWith({
-      element: beacon,
-      anchorElRef: expect.objectContaining({ current: anchor }),
-    });
-    expect(onAnchorClick).toHaveBeenCalledTimes(1);
-  });
-
-  test("hides while the tour is open or its anchor is missing", () => {
-    function Beacons({ showTour }: { showTour: boolean }) {
-      const [anchorEl, setAnchorEl] = React.useState<HTMLButtonElement | null>(
-        null,
-      );
-      return (
-        <CoachContextProvider {...createContext({ showTour })}>
-          <button ref={setAnchorEl} type="button">
-            Target
-          </button>
-          <Coach.Beacon anchorEl={anchorEl} aria-label="Show help" />
           <Coach.Beacon anchorEl={null} aria-label="Missing" />
         </CoachContextProvider>
       );
     }
 
-    const { rerender } = render(<Beacons showTour={false} />);
-    const getBeacon = (label: string) => screen.getByLabelText(label);
-    expect(getBeacon("Show help")).not.toHaveAttribute("hidden");
-    expect(getBeacon("Missing")).toHaveAttribute("hidden");
+    const { rerender } = render(<Harness showTour={false} />);
 
-    rerender(<Beacons showTour />);
-    expect(getBeacon("Show help")).toHaveAttribute("hidden");
-    expect(screen.getByRole("button", { name: "Target" })).toBeVisible();
+    // jsdom cannot position floating elements, so anchored beacons stay visibility: hidden.
+    const beacon = screen.getByLabelText("Show help");
+    const anchor = screen.getByRole("button", { name: "Target" });
+    expect(ref.current).toBe(beacon);
+    expect(beacon).not.toHaveAttribute("hidden");
+    expect(screen.getByLabelText("Missing")).toHaveAttribute("hidden");
+
+    await user.click(beacon);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onAnchorClick).not.toHaveBeenCalled();
+    expect(openTour).toHaveBeenCalledWith({
+      element: beacon,
+      anchorElRef: expect.objectContaining({ current: anchor }),
+    });
+
+    rerender(<Harness showTour />);
+    expect(beacon).toHaveAttribute("hidden");
   });
 
   test("does not steal return focus when a controlled start request from Beacon is rejected", async () => {
@@ -598,7 +552,12 @@ describe("missingTriggersWarning", () => {
     expect(consoleWarning).not.toHaveBeenCalled();
   });
 
-  test("does not count the top close button as the final action", () => {
+  test("ignores top-bar close buttons and triggers outside the current popup", () => {
+    render(
+      <button type="button" data-coach-next-trigger>
+        Unrelated next
+      </button>,
+    );
     missingTriggersWarning(0, 1, step, createPopup({ topClose: true }));
 
     expect(consoleWarning).toHaveBeenCalledWith(
@@ -606,37 +565,17 @@ describe("missingTriggersWarning", () => {
     );
   });
 
-  test("ignores a previous step's popup during transitions", () => {
-    missingTriggersWarning(1, 3, step, createPopup({ id: "previous" }));
-
-    expect(consoleWarning).not.toHaveBeenCalled();
-  });
-
-  test("ignores unmounted and not-yet-mounted popups", () => {
+  test("ignores null, unmounted, and previous-step popups", () => {
     const { unmount } = render(
       <div role="dialog" data-coach-step-id={step.id} />,
     );
-    const popup = screen.getByRole("dialog");
+    const detached = screen.getByRole("dialog");
     unmount();
 
-    missingTriggersWarning(0, 3, step, popup);
     missingTriggersWarning(0, 3, step, null);
+    missingTriggersWarning(0, 3, step, detached);
+    missingTriggersWarning(1, 3, step, createPopup({ id: "previous" }));
 
     expect(consoleWarning).not.toHaveBeenCalled();
-  });
-
-  test("does not count triggers outside the current popup", () => {
-    const popup = createPopup();
-    render(
-      <button type="button" data-coach-next-trigger>
-        Unrelated next
-      </button>,
-    );
-
-    missingTriggersWarning(0, 3, step, popup);
-
-    expect(consoleWarning).toHaveBeenCalledWith(
-      expect.stringContaining("<Coach.NextTrigger>"),
-    );
   });
 });

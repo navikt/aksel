@@ -11,16 +11,12 @@ function createPopup(
     previous = false,
     close = false,
     nextDisabled = false,
-    onNext,
-    onPrevious,
   }: {
     next?: boolean;
     secondNext?: boolean;
     previous?: boolean;
     close?: boolean;
     nextDisabled?: boolean;
-    onNext?: () => void;
-    onPrevious?: () => void;
   } = {},
 ) {
   render(
@@ -31,22 +27,17 @@ function createPopup(
         </button>
       )}
       {previous && (
-        <button type="button" data-coach-previous-trigger onClick={onPrevious}>
+        <button type="button" data-coach-previous-trigger>
           Previous
         </button>
       )}
       {next && (
-        <button
-          type="button"
-          data-coach-next-trigger
-          disabled={nextDisabled}
-          onClick={onNext}
-        >
+        <button type="button" data-coach-next-trigger disabled={nextDisabled}>
           Next
         </button>
       )}
       {secondNext && (
-        <button type="button" data-coach-next-trigger onClick={onNext}>
+        <button type="button" data-coach-next-trigger>
           Second next
         </button>
       )}
