@@ -3,7 +3,7 @@ function canReceiveFocus(element: Element | null | undefined) {
     !(element instanceof HTMLElement) ||
     !element.isConnected ||
     element.hidden ||
-    element.tabIndex < 0 ||
+    (element.tabIndex < 0 && !element.hasAttribute("tabindex")) ||
     element.matches(":disabled")
   ) {
     return false;

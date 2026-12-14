@@ -62,7 +62,7 @@ type CoachStepBase = {
        *
        * `null`, `undefined` and boolean results use the default layout.
        */
-      content?: never;
+      content?: CoachStepContent;
     }
   | {
       /**
@@ -74,10 +74,12 @@ type CoachStepBase = {
        * Replaces the default step layout with custom content.
        * Set a React node or a callback receiving the step position (`index`,
        * `totalSteps`, `isFirst` and `isLast`).
-       *
-       * `null`, `undefined` and boolean results use the default layout.
        */
-      content: CoachStepContent;
+      content:
+        | Exclude<React.ReactNode, null | undefined | boolean>
+        | ((
+            context: CoachStepContentContext,
+          ) => Exclude<React.ReactNode, null | undefined | boolean>);
     }
 );
 
