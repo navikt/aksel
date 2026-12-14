@@ -2,6 +2,7 @@ import {
   autoUpdate,
   arrow as flArrow,
   flip,
+  hide,
   offset,
   safePolygon,
   shift,
@@ -162,6 +163,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
         shift(),
         flip({ padding: 5, fallbackPlacements: ["bottom", "top"] }),
         flArrow({ element: arrowRef, padding: 5 }),
+        hide(),
       ],
       whileElementsMounted: modalContext
         ? (reference, floating, update) =>
