@@ -10610,7 +10610,7 @@ __metadata:
     flat: "npm:6.0.1"
     mlly: "npm:1.8.2"
     rolldown: "npm:^1.2.0"
-    tar: "npm:^8.0.5"
+    tar: "npm:^8.1.0"
     ts-morph: "npm:^28.0.0"
     tsx: "npm:^4.23.15"
     vitest: "npm:5.1.1"
@@ -23891,10 +23891,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tar@npm:^8.0.5":
-  version: 8.0.5
-  resolution: "tar@npm:8.0.5"
-  checksum: 10/1bff10675f1d84b634d4801570e924af51d0f36d786b158f1d1a1dfffd445d2c1953c5c7582ef503850629f276f13e44e5762bbd6b44af27c5cc93eed38bc0a7
+"tar@npm:^8.1.0":
+  version: 8.1.0
+  resolution: "tar@npm:8.1.0"
+  checksum: 10/3735588dd77bb6b4276ecb978ad888846fed00b1c7487fca0a7eb80e05fc8b71823e5a330b2996d17631e0ec30d1127767227762bdb8c806c0fa86d584bbd4a4
   languageName: node
   linkType: hard
 
