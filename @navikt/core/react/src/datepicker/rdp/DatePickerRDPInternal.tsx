@@ -63,7 +63,7 @@ const ReactDayPicker = ({
   disableWeekends = false,
   showWeekNumber = false,
   selected,
-  fixedWeeks = false,
+  fixedWeeks = true,
   onWeekNumberClick,
   fromDate,
   toDate,
@@ -197,7 +197,7 @@ const ReactDayPicker = ({
       autoFocus={false}
       showWeekNumber={showWeekNumber}
       fixedWeeks={fixedWeeks}
-      showOutsideDays
+      showOutsideDays={fixedWeeks}
       startMonth={fromDate}
       endMonth={toDate}
       month={clampDisplayMonth({ month, start: fromDate, end: toDate })}

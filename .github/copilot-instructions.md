@@ -85,10 +85,10 @@ Path-specific rules load automatically from `.github/instructions/` (see each `a
 
 - Small diffs. No drive-by refactors or new deps unless asked.
 - Propose the simplest maintainable solution first (explicit lists, member-name checks). No TS compiler API/AST tricks in tests (slow). Ask before escalating complexity.
-- Assume consumers use TypeScript: rely on strict TS types instead of runtime type/key validation, dev-only schema warnings, or defensive guards unless a real runtime boundary requires them. Avoid extra state/plumbing for speculative edge cases.
+- Assume consumers use TypeScript: rely on strict TS types instead of runtime type/key validation, dev-only schema warnings, or defensive guards unless a real runtime boundary requires them. Prefer tightening local types/interfaces over `as` casts or premature generics. Avoid extra state/plumbing for speculative edge cases.
 - Copy nearest existing pattern before writing new code.
 - Stable public APIs. Prefer additive props/exports. For unpublished/WIP/preview components: put translations in `@navikt/core/react/src/utils/i18n/i18n.internal.ts` (not public `locales/{nb,nn,en}.ts`), change/remove unpublished props directly without compatibility fallbacks, and keep compound sub-components flat (`Root.Sub`, never `Root.Sub.SubSub`).
 - `node:` imports for Node builtins. Never import from `esm/`/`cjs/` output.
-- Preserve JSDoc on public props/components when changing public APIs. Keep inline comments short and plain-language, explaining _why_ non-obvious workarounds or invariants exist (avoid verbose or jargon-heavy prose for simple code). Write brief descriptions on visual Storybook stories stating what the story shows, not test instructions.
+- Preserve JSDoc on public props/components when changing public APIs. Keep inline comments short and plain-language, explaining _why_ non-obvious workarounds or invariants exist (avoid verbose or jargon-heavy prose for simple code). `oxlint-disable` and `stylelint-disable` comments must explain _why_ breaking the rule is acceptable, not what the code does. Write brief descriptions on visual Storybook stories stating what the story shows, not test instructions.
 - Reuse helpers: `cl`, `composeEventHandlers`, `useId`, `omit`, `useClientLayoutEffect`, `useEventListener`.
 - No tests for trivial logic. Only tests for complex logic that has a higher risk of breaking.

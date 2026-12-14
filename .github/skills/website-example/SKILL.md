@@ -17,7 +17,7 @@ Examples are public copy-paste snippets. The code above the marker comment is sh
 
 - Component examples: `aksel.nav.no/website/pages/eksempler/<group>/<example-name>.tsx` (group = lowercase component, e.g. `lookup`).
 - Page templates: `aksel.nav.no/website/pages/templates/<name>/...`.
-- Read 1-2 sibling examples in the same group first and match their tone. Content is in Norwegian (bokmål).
+- Read 1-2 sibling examples in the same group first and match their tone. Copy and `desc` are in Norwegian (bokmål) — avoid mixing English terms (e.g. `"single select"`) and check spelling.
 
 ## 2. Write the file
 
@@ -50,6 +50,11 @@ Hard rules (enforced by `tooling/eslint` rules `aksel-local/*`):
 - The marker comment `// EXAMPLES DO NOT INCLUDE CONTENT BELOW THIS LINE` sits directly above `export default`.
 - `export const args: ExampleArgsT` with `index` (sort order within the group). Optional: `desc`, `title`, `sandbox: false`.
 - `withDsExample(Example, { variant: "static" | ... })`: see its JSDoc for layout options.
+
+Quality checks:
+
+- Keep markup minimal: avoid redundant `VStack`/`HStack`/`<div>` wrappers.
+- URL-encode dynamic query parameters (`encodeURIComponent`).
 
 ## 3. Validate
 

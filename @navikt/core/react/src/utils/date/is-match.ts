@@ -18,6 +18,11 @@ function isArrayOfDates(value: unknown): value is Date[] {
   return Array.isArray(value) && value.every(isDate);
 }
 
+/**
+ * Checks if a given day matches any of the provided matchers.
+ *
+ * **Matches based on Month, not Date**
+ */
 export function isMatch(day: Date, matchers: Matcher[]): boolean {
   return matchers.some((matcher: Matcher) => {
     if (isDateType(matcher)) {
@@ -30,6 +35,17 @@ export function isMatch(day: Date, matchers: Matcher[]): boolean {
     }
     if (isDateRange(matcher)) {
       return isDateInRange(day, matcher);
+    }
+    if (isDateAfterType(matcher) && isDateBeforeType(matcher)) {
+      const matchesAfter =
+        isSameMonth(day, matcher.after) ||
+        differenceInCalendarDays(day, matcher.after) > 0;
+      const matchesBefore =
+        isSameMonth(day, matcher.before) ||
+        differenceInCalendarDays(matcher.before, day) > 0;
+      return differenceInCalendarDays(matcher.before, matcher.after) > 0
+        ? matchesAfter && matchesBefore
+        : matchesAfter || matchesBefore;
     }
     if (isDateAfterType(matcher)) {
       return (

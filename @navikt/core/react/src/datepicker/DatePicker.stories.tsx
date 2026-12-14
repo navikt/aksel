@@ -417,6 +417,7 @@ export const WeekNumber = () => {
       <DatePicker.Standalone showWeekNumber today={new Date("2006-07-01")} />
       <DatePicker.Standalone
         showWeekNumber
+        fixedWeeks
         mode="multiple"
         onWeekNumberClick={(_, dates) => handleWeekClick(dates)}
         onSelect={(dates) => dates && setDays(dates)}
@@ -426,6 +427,7 @@ export const WeekNumber = () => {
       />
       <DatePicker.Standalone
         showWeekNumber
+        fixedWeeks
         mode="multiple"
         onWeekNumberClick={(_, dates) => handleWeekClick(dates)}
         onSelect={(dates) => dates && setDays(dates)}
@@ -631,7 +633,7 @@ export const ChromaticSmallMobile: Story = {
   },
 };
 
-export const FixedWeeks = () => {
+export const VariableWeeks = () => {
   const { datepickerProps, inputProps } = useDatepicker({
     fromDate: new Date("Aug 23 2019"),
     toDate: new Date("Apr 23 2026"),
@@ -641,7 +643,12 @@ export const FixedWeeks = () => {
   return (
     <Box minHeight="42rem">
       <div style={{ display: "flex", gap: "1rem" }}>
-        <DatePicker {...datepickerProps} dropdownCaption fixedWeeks open>
+        <DatePicker
+          {...datepickerProps}
+          dropdownCaption
+          fixedWeeks={false}
+          open
+        >
           <DatePicker.Input {...inputProps} label="Velg dato" />
         </DatePicker>
       </div>
@@ -704,6 +711,6 @@ export const Chromatic = renderStoriesForChromatic({
   Readonly,
   StandaloneOptions,
   WeekNumber,
-  FixedWeeks,
+  VariableWeeks,
   DateRangeWithCommonError,
 });

@@ -1,4 +1,9 @@
-import React, { type ButtonHTMLAttributes, forwardRef, useState } from "react";
+import React, {
+  type ButtonHTMLAttributes,
+  forwardRef,
+  useRef,
+  useState,
+} from "react";
 import { CheckmarkIcon, FilesIcon } from "@navikt/aksel-icons";
 import type { AkselStatusColorRole } from "@navikt/ds-tokens/types";
 import { Button, type ButtonProps } from "../button";
@@ -28,6 +33,33 @@ interface CopyButtonProps
    * Text to copy to clipboard.
    */
   copyText: string;
+  /**
+   * Creates a `ClipboardItem` to copy instead of `copyText`, that could be rich text (`text/html`), an image (`image/png`), or prepared content.
+   * The objects are created on click, and fall back to copying `copyText` if the browser can't write the item.
+   *
+   * - Include `text/plain`, so the content can be pasted where rich content isn't supported.
+   * - Only one item is copied. Add several formats to the same item instead.
+   * - Don't make the function `async`. Some browsers (e.g. Safari) only allow copying during the click.
+   *   For content that loads on click, pass a promise as the value instead (see the second example).
+   * - Images must be `image/png`. Convert other formats (e.g. JPEG, SVG) by drawing them on a canvas.
+   * - Sanitize untrusted HTML before passing it forward.
+   * @see [📝 ClipboardItem](https://developer.mozilla.org/en-US/docs/Web/API/ClipboardItem)
+   * @example
+   * clipboardItem={() =>
+   *   new ClipboardItem({
+   *     "text/plain": "Aksel: https://aksel.nav.no",
+   *     "text/html": '<a href="https://aksel.nav.no">Aksel</a>',
+   *   })
+   * }
+   * @example
+   * clipboardItem={() =>
+   *   new ClipboardItem({
+   *     "text/plain": "Diagram",
+   *     "image/png": fetch("/diagram.png").then((res) => res.blob()),
+   *   })
+   * }
+   */
+  clipboardItem?: () => ClipboardItem;
   /**
    *  Optional text in button.
    */
@@ -82,6 +114,7 @@ const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
     {
       className,
       copyText,
+      clipboardItem,
       text,
       activeText,
       variant,
@@ -101,9 +134,24 @@ const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(
     const [active, setActive] = useState(false);
     const translate = useI18n("CopyButton");
     const timeout = useTimeout();
+    const copying = useRef(false);
 
-    const handleClick = () => {
-      clipboardCopy(copyText);
+    const handleClick = async (event: React.MouseEvent<HTMLButtonElement>) => {
+      // ignore clicks while a copy is in progress
+      if (copying.current) {
+        return;
+      }
+      const button = event.currentTarget;
+
+      copying.current = true;
+      const copied = await clipboardCopy(copyText, clipboardItem);
+      copying.current = false;
+
+      // only confirm a successful copy while the button is visible
+      if (!copied || !button.isConnected) {
+        return;
+      }
+
       setActive(true);
       onActiveChange?.(true);
 

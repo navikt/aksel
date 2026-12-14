@@ -63,12 +63,12 @@
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
     border-radius: var(--ax-radius-12);
-    animation: akselDropzoneDragoverAnimation var(--__axc-dropzone-animation-length-short)
+    animation: aksel-dropzone-dragover-animation var(--__axc-dropzone-animation-length-short)
       var(--__axc-dropzone-animation-ease-out);
   }
 }
 
-@keyframes akselDropzoneDragoverAnimation {
+@keyframes aksel-dropzone-dragover-animation {
   0% {
     -webkit-backdrop-filter: blur(0);
     backdrop-filter: blur(0);

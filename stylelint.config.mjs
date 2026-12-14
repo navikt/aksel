@@ -53,6 +53,7 @@ export default {
         "aksel/design-token-no-global-override": null,
         "aksel/no-internal-tokens": null,
         "aksel/no-class-override": null,
+        "keyframes-name-pattern": "^aksel-[a-z0-9-]+$",
         "custom-property-pattern": "^(?:ax|__axc)-[a-zA-Z0-9-]+$",
         "csstools/value-no-unknown-custom-properties": [
           true,

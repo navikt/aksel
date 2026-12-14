@@ -15,7 +15,7 @@
   &[open] {
     display: flex;
     flex-direction: column;
-    animation: akselModalFadeIn 0.7s cubic-bezier(0.15, 1, 0.3, 1);
+    animation: aksel-modal-fade-in 0.7s cubic-bezier(0.15, 1, 0.3, 1);
   }
 }
 
@@ -99,7 +99,7 @@
    * TODO: Consider adding `::backdrop` to global token definitions.
    */
   background: rgb(12 22 39 / 0.659);
-  animation: akselModalBackdropFadeIn 0.7s cubic-bezier(0.15, 1, 0.3, 1);
+  animation: aksel-modal-backdrop-fade-in 0.7s cubic-bezier(0.15, 1, 0.3, 1);
 }
 
 .aksel-modal--polyfilled + .backdrop /* Cannot be combined with ::backdrop selector */ {
@@ -184,7 +184,7 @@
   animation: none;
 }
 
-@keyframes akselModalFadeIn {
+@keyframes aksel-modal-fade-in {
   0% {
     opacity: 0.0001; /* Safari will not set focus inside the modal when it opens if we set this to 0 */
     transform: translate3d(0, 4px, 0);
@@ -199,7 +199,7 @@
   }
 }
 
-@keyframes akselModalBackdropFadeIn {
+@keyframes aksel-modal-backdrop-fade-in {
   0% {
     opacity: 0.0001;
   }

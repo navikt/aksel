@@ -6,6 +6,7 @@ import {
   BodyLong,
   Box,
   Button,
+  CopyButton,
   DatePicker,
   HStack,
   InlineMessage,
@@ -14,10 +15,9 @@ import {
   VStack,
   useRangeDatepicker,
 } from "@navikt/ds-react";
-import { CopyForSlackButton } from "./CopyForSlackButton";
 import { PostToSlackButton } from "./PostToSlackButton";
 import type { FeedbackT } from "./feedback";
-import { formatSlackMessage } from "./format-slack-message";
+import { formatSlackMessage, toSlackHtml } from "./format-slack-message";
 import { newsletterPayloadSchema } from "./newsletter-schema";
 import {
   type QueryDateRangeT,
@@ -77,7 +77,10 @@ export const NewsletterSlackView = () => {
       <VStack gap="space-24">
         <BodyLong>
           Samler nye artikler og endringslogg-innlegg for valgt periode. Rediger
-          teksten og kopier den inn i Slack, eller legg den ut direkte.
+          teksten og kopier den inn i Slack, eller legg den ut direkte. Du kan
+          også tagge noen ved å bruke deres @slackId, for eksempel  
+          {"<@U0BQRGZENSY>"}. Du finner IDen i profilen til den du skal tagge
+          under ⋮ og Copy member ID.
         </BodyLong>
         <DatePicker {...datepickerProps}>
           <HStack wrap gap="space-16">
@@ -119,7 +122,20 @@ export const NewsletterSlackView = () => {
             disabled={status !== "ready" || !!textError}
             onFeedback={setFeedback}
           />
-          <CopyForSlackButton text={text} onFeedback={setFeedback} />
+          <CopyButton
+            copyText={text}
+            clipboardItem={() =>
+              new ClipboardItem({
+                "text/plain": text,
+                "text/html": toSlackHtml(text),
+              })
+            }
+            text="Kopier tekst"
+            size="small"
+            data-color="accent"
+            disabled={!text.trim()}
+            onClick={() => setFeedback(null)}
+          />
           <Button
             variant="secondary"
             size="small"

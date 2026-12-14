@@ -133,9 +133,12 @@
     }
   }
 
-  .rdp-day_outside {
-    visibility: hidden;
-    pointer-events: none;
+  .rdp-day:not(.rdp-day_outside) .rdp-day__inner {
+    font-weight: var(--ax-font-weight-bold);
+  }
+
+  .rdp-day_outside:not(.rdp-day_selected, .rdp-day_disabled) .rdp-day__inner {
+    color: var(--ax-text-neutral-subtle);
   }
 
   .aksel-date__modal & {

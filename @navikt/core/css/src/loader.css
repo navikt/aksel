@@ -2,7 +2,7 @@
   width: 1.5rem;
   display: inline-block;
   position: relative;
-  animation: loader-rotate 1.8s linear infinite;
+  animation: aksel-loader-rotate 1.8s linear infinite;
   stroke-width: 6;
 
   --__axc-loader-stroke-width: 5.9;
@@ -58,7 +58,7 @@
 }
 
 .aksel-loader__foreground {
-  animation: loader-dasharray 1.5s ease-in-out infinite;
+  animation: aksel-loader-dasharray 1.5s ease-in-out infinite;
   stroke-dasharray: 80px, 200px;
   stroke-dashoffset: 0;
   stroke: var(--ax-border-strong);
@@ -85,13 +85,13 @@
   }
 }
 
-@keyframes loader-rotate {
+@keyframes aksel-loader-rotate {
   100% {
     transform: rotate(360deg);
   }
 }
 
-@keyframes loader-dasharray {
+@keyframes aksel-loader-dasharray {
   0% {
     stroke-dasharray: 1px, 200px;
     stroke-dashoffset: 0;

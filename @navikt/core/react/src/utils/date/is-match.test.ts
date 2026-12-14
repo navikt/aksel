@@ -8,6 +8,24 @@ const disabled = [
 ];
 
 describe("Returns if date is disabled", () => {
+  test("matches only months inside a forward interval", () => {
+    const disabledInterval = [
+      { after: new Date(2024, 0, 1), before: new Date(2024, 5, 1) },
+    ];
+
+    expect(isMatch(new Date(2024, 2, 1), disabledInterval)).toBe(true);
+    expect(isMatch(new Date(2024, 11, 1), disabledInterval)).toBe(false);
+    expect(isMatch(new Date(2023, 11, 1), disabledInterval)).toBe(false);
+  });
+  test("matches months outside a reverse interval", () => {
+    const disabledInterval = [
+      { after: new Date(2024, 5, 1), before: new Date(2024, 0, 1) },
+    ];
+
+    expect(isMatch(new Date(2024, 2, 1), disabledInterval)).toBe(false);
+    expect(isMatch(new Date(2024, 11, 1), disabledInterval)).toBe(true);
+    expect(isMatch(new Date(2023, 11, 1), disabledInterval)).toBe(true);
+  });
   test("Date should be disabled type Date (true)", () => {
     expect(isMatch(new Date("Sep 4 2022"), disabled)).toBeTruthy();
   });
