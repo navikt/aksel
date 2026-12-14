@@ -58,7 +58,7 @@ function useCoachReturnFocus({
           trigger?.anchorElRef?.current,
           previous,
         ].find(canReceiveFocus);
-        (target as HTMLElement | undefined)?.focus({ preventScroll: true });
+        (target as HTMLElement | undefined)?.focus({ preventScroll: false });
       });
     };
   }, [open]);
