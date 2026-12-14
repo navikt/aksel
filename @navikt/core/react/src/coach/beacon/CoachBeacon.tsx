@@ -159,5 +159,10 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
   },
 );
 
+// oxlint-disable-next-line typescript/no-namespace -- namespace merges types with component export
+export namespace CoachBeacon {
+  export type Props = CoachBeaconProps;
+}
+
 export { CoachBeacon };
 export type { CoachBeaconProps };

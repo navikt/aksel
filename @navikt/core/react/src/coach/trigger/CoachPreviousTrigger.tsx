@@ -35,5 +35,10 @@ const CoachPreviousTrigger = forwardRef<
   );
 });
 
+// oxlint-disable-next-line typescript/no-namespace -- namespace merges types with component export
+export namespace CoachPreviousTrigger {
+  export type Props = CoachPreviousTriggerProps;
+}
+
 export { CoachPreviousTrigger };
 export type { CoachPreviousTriggerProps };

@@ -9,31 +9,16 @@ import type {
   CoachStepItem,
   CoachStepTarget,
 } from "../Coach.types";
-import { CoachBeacon, type CoachBeaconProps } from "../beacon/CoachBeacon";
-import {
-  CoachDescription,
-  type CoachDescriptionProps,
-} from "../description/CoachDescription";
-import { CoachFooter, type CoachFooterProps } from "../footer/CoachFooter";
-import { CoachImage, type CoachImageProps } from "../image/CoachImage";
-import {
-  CoachProgress,
-  type CoachProgressProps,
-} from "../progress/CoachProgress";
+import { CoachBeacon } from "../beacon/CoachBeacon";
+import { CoachDescription } from "../description/CoachDescription";
+import { CoachFooter } from "../footer/CoachFooter";
+import { CoachImage } from "../image/CoachImage";
+import { CoachProgress } from "../progress/CoachProgress";
 import { CoachStepRendererInternal } from "../step/CoachStepRendererInternal";
-import { CoachTitle, type CoachTitleProps } from "../title/CoachTitle";
-import {
-  CoachCloseTrigger,
-  type CoachCloseTriggerProps,
-} from "../trigger/CoachCloseTrigger";
-import {
-  CoachNextTrigger,
-  type CoachNextTriggerProps,
-} from "../trigger/CoachNextTrigger";
-import {
-  CoachPreviousTrigger,
-  type CoachPreviousTriggerProps,
-} from "../trigger/CoachPreviousTrigger";
+import { CoachTitle } from "../title/CoachTitle";
+import { CoachCloseTrigger } from "../trigger/CoachCloseTrigger";
+import { CoachNextTrigger } from "../trigger/CoachNextTrigger";
+import { CoachPreviousTrigger } from "../trigger/CoachPreviousTrigger";
 import { CoachContextProvider } from "./CoachRoot.context";
 import { useCoachReturnFocus } from "./useCoachReturnFocus";
 import { useCoachState } from "./useCoachState";
@@ -97,42 +82,108 @@ const CoachRoot = (props: CoachProps) => {
  */
 const Coach = Object.assign(CoachRoot, {
   /**
-   * @see 🏷️ {@link CoachTitleProps}
+   * @see 🏷️ {@link CoachTitle.Props}
    */
   Title: CoachTitle,
   /**
-   * @see 🏷️ {@link CoachDescriptionProps}
+   * @see 🏷️ {@link CoachDescription.Props}
    */
   Description: CoachDescription,
   /**
-   * @see 🏷️ {@link CoachCloseTriggerProps}
+   * @see 🏷️ {@link CoachCloseTrigger.Props}
    */
   CloseTrigger: CoachCloseTrigger,
   /**
-   * @see 🏷️ {@link CoachProgressProps}
+   * @see 🏷️ {@link CoachProgress.Props}
    */
   Progress: CoachProgress,
   /**
-   * @see 🏷️ {@link CoachNextTriggerProps}
+   * @see 🏷️ {@link CoachNextTrigger.Props}
    */
   NextTrigger: CoachNextTrigger,
   /**
-   * @see 🏷️ {@link CoachPreviousTriggerProps}
+   * @see 🏷️ {@link CoachPreviousTrigger.Props}
    */
   PreviousTrigger: CoachPreviousTrigger,
   /**
-   * @see 🏷️ {@link CoachFooterProps}
+   * @see 🏷️ {@link CoachFooter.Props}
    */
   Footer: CoachFooter,
   /**
-   * @see 🏷️ {@link CoachImageProps}
+   * @see 🏷️ {@link CoachImage.Props}
    */
   Image: CoachImage,
   /**
-   * @see 🏷️ {@link CoachBeaconProps}
+   * @see 🏷️ {@link CoachBeacon.Props}
    */
   Beacon: CoachBeacon,
 });
+
+// oxlint-disable-next-line typescript/no-namespace -- namespace merges types with component export
+export namespace Coach {
+  export type Props = CoachProps;
+  export type AnchorStep = CoachAnchorStep;
+  export type DialogStep = CoachDialogStep;
+  export type StepBase = CoachStepBase;
+  export type StepContent = CoachStepContent;
+  export type StepContentContext = CoachStepContentContext;
+  export type StepItem = CoachStepItem;
+  export type StepTarget = CoachStepTarget;
+
+  // oxlint-disable-next-line typescript/no-namespace -- namespace merges sub-component types with Coach
+  export namespace Title {
+    // oxlint-disable-next-line no-shadow -- intentional namespace re-export
+    export type Props = CoachTitle.Props;
+  }
+
+  // oxlint-disable-next-line typescript/no-namespace -- namespace merges sub-component types with Coach
+  export namespace Description {
+    // oxlint-disable-next-line no-shadow -- intentional namespace re-export
+    export type Props = CoachDescription.Props;
+  }
+
+  // oxlint-disable-next-line typescript/no-namespace -- namespace merges sub-component types with Coach
+  export namespace Footer {
+    // oxlint-disable-next-line no-shadow -- intentional namespace re-export
+    export type Props = CoachFooter.Props;
+  }
+
+  // oxlint-disable-next-line typescript/no-namespace -- namespace merges sub-component types with Coach
+  export namespace Image {
+    // oxlint-disable-next-line no-shadow -- intentional namespace re-export
+    export type Props = CoachImage.Props;
+  }
+
+  // oxlint-disable-next-line typescript/no-namespace -- namespace merges sub-component types with Coach
+  export namespace Progress {
+    // oxlint-disable-next-line no-shadow -- intentional namespace re-export
+    export type Props = CoachProgress.Props;
+  }
+
+  // oxlint-disable-next-line typescript/no-namespace -- namespace merges sub-component types with Coach
+  export namespace CloseTrigger {
+    // oxlint-disable-next-line no-shadow -- intentional namespace re-export
+    export type Props = CoachCloseTrigger.Props;
+  }
+
+  // oxlint-disable-next-line typescript/no-namespace -- namespace merges sub-component types with Coach
+  export namespace NextTrigger {
+    // oxlint-disable-next-line no-shadow -- intentional namespace re-export
+    export type Props = CoachNextTrigger.Props;
+  }
+
+  // oxlint-disable-next-line typescript/no-namespace -- namespace merges sub-component types with Coach
+  export namespace PreviousTrigger {
+    // oxlint-disable-next-line no-shadow -- intentional namespace re-export
+    export type Props = CoachPreviousTrigger.Props;
+  }
+
+  // oxlint-disable-next-line typescript/no-namespace -- namespace merges sub-component types with Coach
+  export namespace Beacon {
+    // oxlint-disable-next-line no-shadow -- intentional namespace re-export
+    export type Props = CoachBeacon.Props;
+  }
+}
 
 export {
   Coach,
@@ -145,24 +196,4 @@ export {
   CoachPreviousTrigger,
   CoachProgress,
   CoachTitle,
-};
-
-export type {
-  CoachAnchorStep,
-  CoachBeaconProps,
-  CoachCloseTriggerProps,
-  CoachDescriptionProps,
-  CoachDialogStep,
-  CoachFooterProps,
-  CoachImageProps,
-  CoachNextTriggerProps,
-  CoachPreviousTriggerProps,
-  CoachProgressProps,
-  CoachProps,
-  CoachStepBase,
-  CoachStepContent,
-  CoachStepContentContext,
-  CoachStepItem,
-  CoachStepTarget,
-  CoachTitleProps,
 };

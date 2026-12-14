@@ -41,5 +41,10 @@ const CoachTitle = forwardRef<HTMLHeadingElement, CoachTitleProps>(
   },
 );
 
+// oxlint-disable-next-line typescript/no-namespace -- namespace merges types with component export
+export namespace CoachTitle {
+  export type Props = CoachTitleProps;
+}
+
 export { CoachTitle };
 export type { CoachTitleProps };

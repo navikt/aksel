@@ -11,22 +11,3 @@ export {
   CoachPreviousTrigger,
   CoachBeacon,
 } from "./root/CoachRoot";
-export type {
-  CoachAnchorStep,
-  CoachDialogStep,
-  CoachStepBase,
-  CoachStepContent,
-  CoachStepContentContext,
-  CoachStepItem,
-  CoachStepTarget,
-  CoachProps,
-  CoachTitleProps,
-  CoachDescriptionProps,
-  CoachFooterProps,
-  CoachImageProps,
-  CoachProgressProps,
-  CoachCloseTriggerProps,
-  CoachPreviousTriggerProps,
-  CoachNextTriggerProps,
-  CoachBeaconProps,
-} from "./root/CoachRoot";

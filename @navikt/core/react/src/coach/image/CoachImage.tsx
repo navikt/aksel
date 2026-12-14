@@ -45,5 +45,10 @@ const CoachImage = forwardRef<HTMLDivElement, CoachImageProps>(
   },
 );
 
+// oxlint-disable-next-line typescript/no-namespace -- namespace merges types with component export
+export namespace CoachImage {
+  export type Props = CoachImageProps;
+}
+
 export { CoachImage };
 export type { CoachImageProps };

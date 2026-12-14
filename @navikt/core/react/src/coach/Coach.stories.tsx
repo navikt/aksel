@@ -16,12 +16,7 @@ import { Provider } from "../provider";
 import { ToggleGroup } from "../toggle-group";
 import { BodyShort } from "../typography";
 import { en } from "../utils/i18n/locales";
-import {
-  Coach,
-  type CoachAnchorStep,
-  type CoachBeacon,
-  type CoachStepItem,
-} from "./root/CoachRoot";
+import { Coach, type CoachBeacon } from "./index";
 
 export default {
   title: "ds-react/Coach",
@@ -199,7 +194,7 @@ export const CoachMixed: StoryFn<typeof Coach> = () => {
   );
 };
 
-export const SizeAndWidth: StoryObj<Pick<CoachStepItem, "size" | "width">> = {
+export const SizeAndWidth: StoryObj<Pick<Coach.StepItem, "size" | "width">> = {
   render: (props) => {
     const [buttonEl, setButtonEl] = useState<HTMLButtonElement | null>(null);
     return (
@@ -517,7 +512,7 @@ export const Translations: StoryFn<typeof Coach> = () => {
 };
 
 type AnchorPlacementArgs = Pick<
-  CoachAnchorStep,
+  Coach.AnchorStep,
   "beaconPlacement" | "placement" | "beaconOffset" | "offset"
 >;
 

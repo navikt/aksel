@@ -44,5 +44,10 @@ const CoachCloseTrigger = forwardRef<HTMLButtonElement, CoachCloseTriggerProps>(
   },
 );
 
+// oxlint-disable-next-line typescript/no-namespace -- namespace merges types with component export
+export namespace CoachCloseTrigger {
+  export type Props = CoachCloseTriggerProps;
+}
+
 export { CoachCloseTrigger };
 export type { CoachCloseTriggerProps };

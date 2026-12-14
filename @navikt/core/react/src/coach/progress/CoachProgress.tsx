@@ -48,5 +48,10 @@ const CoachProgress = forwardRef<HTMLParagraphElement, CoachProgressProps>(
   },
 );
 
+// oxlint-disable-next-line typescript/no-namespace -- namespace merges types with component export
+export namespace CoachProgress {
+  export type Props = CoachProgressProps;
+}
+
 export { CoachProgress };
 export type { CoachProgressProps };

@@ -24,5 +24,10 @@ const CoachDescription = forwardRef<HTMLDivElement, CoachDescriptionProps>(
   },
 );
 
+// oxlint-disable-next-line typescript/no-namespace -- namespace merges types with component export
+export namespace CoachDescription {
+  export type Props = CoachDescriptionProps;
+}
+
 export { CoachDescription };
 export type { CoachDescriptionProps };
