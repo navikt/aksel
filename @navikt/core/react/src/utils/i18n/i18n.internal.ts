@@ -8,6 +8,14 @@ const internalTranslations = {
     /** The "value" that is shown when multiple options are selected. */
     selectedCount: "{count} valgt",
   },
+  Coach: {
+    currentStep: "{current} av {total}",
+    next: "Neste",
+    previous: "Forrige",
+    close: "Lukk",
+    finish: "Fullfør",
+    openCoach: "Åpne veileder",
+  },
 } satisfies Record<string, Record<string, string | Record<string, string>>>;
 
 export { internalTranslations };
