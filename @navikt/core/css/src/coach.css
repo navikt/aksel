@@ -179,8 +179,6 @@
   @media (forced-colors: active) {
     forced-color-adjust: none;
     background: canvastext;
-    color: canvas;
-    border-color: canvas;
   }
 }
 
@@ -195,7 +193,6 @@
   @media (forced-colors: active) {
     forced-color-adjust: none;
     background: canvastext;
-    color: canvas;
   }
 }
 
