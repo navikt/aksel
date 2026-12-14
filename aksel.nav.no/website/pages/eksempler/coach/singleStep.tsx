@@ -13,7 +13,7 @@ const Example = () => {
           id: "opprett",
           type: "anchor",
           anchorEl: buttonEl,
-          title: "Et stegs coach",
+          title: "Coach med ett steg",
           description: "Denne coachen har kun ett steg.",
         },
       ]}
