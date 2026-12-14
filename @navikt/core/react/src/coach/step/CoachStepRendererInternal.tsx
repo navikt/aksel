@@ -119,7 +119,11 @@ const CoachStepRendererInternal = ({
   if (step.type === "anchor" && anchorElement) {
     return (
       // Key by step.id so FocusBoundary remounts and re-runs initialFocus when moving between anchor steps.
-      <Portal key={step.id} rootElement={modalContext?.modalRef.current}>
+      <Portal
+        key={step.id}
+        className="aksel-coach__portal"
+        rootElement={modalContext?.modalRef.current}
+      >
         <FocusGuards>
           <FocusBoundary
             loop

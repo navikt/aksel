@@ -1,5 +1,9 @@
-.aksel-coach__anchor-wrapper {
+.aksel-coach__portal {
+  position: relative;
   z-index: 2000;
+}
+
+.aksel-coach__anchor-wrapper {
   min-width: max-content;
 }
 
