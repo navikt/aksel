@@ -78,13 +78,7 @@ const TimelineRoot = forwardRef<HTMLDivElement, TimelineProps>(
     }, [childArray]);
 
     const pins = useMemo(
-      () =>
-        childArray
-          .filter((c: any) => c?.type?.componentType === "pin")
-          .map((pinChild: any) => ({
-            key: String(pinChild.key ?? pinChild.props.date?.toISOString?.()),
-            PinChild: () => pinChild,
-          })),
+      () => childArray.filter((c: any) => c?.type?.componentType === "pin"),
       [childArray],
     );
 
@@ -159,9 +153,7 @@ const TimelineRoot = forwardRef<HTMLDivElement, TimelineProps>(
             <div className="aksel-timeline">
               <TimelineAxisLabelsInternal templates={axisLabelTemplates} />
 
-              {pins.map(({ key, PinChild }) => (
-                <PinChild key={key} />
-              ))}
+              {pins}
 
               {processedRows.map((row, i) => {
                 return (
