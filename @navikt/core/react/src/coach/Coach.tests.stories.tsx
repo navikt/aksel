@@ -1173,9 +1173,18 @@ export const BeaconFocusFallback: StoryObj = {
 
 export const AnchorInsideModal: StoryObj = {
   render: () => {
+    const [modalOpen, setModalOpen] = useState(true);
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
+    const [popoverAnchor, setPopoverAnchor] =
+      useState<HTMLButtonElement | null>(null);
+    const [popoverOpen, setPopoverOpen] = useState(false);
+
     return (
-      <Modal open onClose={() => {}} header={{ heading: "Outer modal" }}>
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        header={{ heading: "Outer modal" }}
+      >
         <Modal.Body>
           <Coach
             steps={[
@@ -1185,6 +1194,34 @@ export const AnchorInsideModal: StoryObj = {
                 anchorEl,
                 title: "Modal anchor",
                 description: "Anchored inside a modal",
+              },
+              {
+                id: "modal-dialog",
+                type: "dialog",
+                title: "Modal dialog",
+                content: () => (
+                  <>
+                    <Coach.Title>Modal dialog</Coach.Title>
+                    <Button
+                      ref={setPopoverAnchor}
+                      onClick={() => setPopoverOpen(true)}
+                    >
+                      Open nested help
+                    </Button>
+                    <Popover
+                      anchorEl={popoverAnchor}
+                      open={popoverOpen}
+                      onClose={() => setPopoverOpen(false)}
+                    >
+                      <Popover.Content>Nested help content</Popover.Content>
+                    </Popover>
+                    <Coach.Footer>
+                      <Coach.NextTrigger>
+                        <Button>Finish</Button>
+                      </Coach.NextTrigger>
+                    </Coach.Footer>
+                  </>
+                ),
               },
             ]}
             translations={translations}
@@ -1206,25 +1243,119 @@ export const AnchorInsideModal: StoryObj = {
       beacon,
       within(modal).getByRole("button", { name: "Modal target" }),
     );
-    await userEvent.click(beacon);
-    const popup = await within(modal).findByRole("dialog", {
-      name: "Modal anchor",
-    });
-    expect(modal.contains(popup)).toBe(true);
-    await waitFor(() =>
+
+    // Track Escape events reaching document so we can verify both preventDefault()
+    // (which blocks native <dialog> cancel) and stopPropagation() once Coach is closed.
+    const documentEscapes: KeyboardEvent[] = [];
+    const onDocumentKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        documentEscapes.push(event);
+      }
+    };
+    document.addEventListener("keydown", onDocumentKeyDown);
+
+    try {
+      // Pressing Escape on an anchor step closes only Coach, leaving Modal open.
+      await userEvent.click(beacon);
+      const popup = await within(modal).findByRole("dialog", {
+        name: "Modal anchor",
+      });
+      expect(modal.contains(popup)).toBe(true);
+      await waitFor(() =>
+        expect(
+          within(popup).getByRole("button", { name: "Next" }),
+        ).toHaveFocus(),
+      );
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() =>
+        expect(
+          within(modal).queryByRole("dialog", { name: "Modal anchor" }),
+        ).toBeNull(),
+      );
       expect(
-        within(popup).getByRole("button", { name: "Finish" }),
-      ).toHaveFocus(),
-    );
-    await userEvent.click(
-      within(popup).getByRole("button", { name: "Finish" }),
-    );
-    await waitFor(() =>
+        documentEscapes[documentEscapes.length - 1]?.defaultPrevented,
+      ).toBe(true);
+      expect(modal).toHaveAttribute("open");
+      await waitFor(() => expect(beacon).toHaveFocus());
+
+      // Nested Popover inside a dialog step closes before Coach, which closes before Modal.
+      await userEvent.click(beacon);
+      const anchorAgain = await within(modal).findByRole("dialog", {
+        name: "Modal anchor",
+      });
+      await userEvent.click(
+        within(anchorAgain).getByRole("button", { name: "Next" }),
+      );
+      const dialogStep = await within(modal).findByRole("dialog", {
+        name: "Modal dialog",
+      });
+      expect(modal.contains(dialogStep)).toBe(true);
+
+      await userEvent.click(
+        within(dialogStep).getByRole("button", { name: "Open nested help" }),
+      );
       expect(
-        within(modal).queryByRole("dialog", { name: "Modal anchor" }),
-      ).toBeNull(),
-    );
-    await waitFor(() => expect(beacon).toHaveFocus());
+        await within(modal).findByText("Nested help content"),
+      ).toBeVisible();
+
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() =>
+        expect(
+          within(modal).queryByText("Nested help content"),
+        ).not.toBeVisible(),
+      );
+      expect(
+        documentEscapes[documentEscapes.length - 1]?.defaultPrevented,
+      ).toBe(true);
+      expect(dialogStep).toBeVisible();
+      expect(modal).toHaveAttribute("open");
+
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() =>
+        expect(
+          within(modal).queryByRole("dialog", { name: "Modal dialog" }),
+        ).toBeNull(),
+      );
+      expect(
+        documentEscapes[documentEscapes.length - 1]?.defaultPrevented,
+      ).toBe(true);
+      expect(modal).toHaveAttribute("open");
+      await waitFor(() => expect(beacon).toHaveFocus());
+
+      // Completing the tour via Finish still returns focus to the beacon.
+      await userEvent.click(beacon);
+      await userEvent.click(
+        within(
+          await within(modal).findByRole("dialog", { name: "Modal anchor" }),
+        ).getByRole("button", { name: "Next" }),
+      );
+      const dialogStepAgain = await within(modal).findByRole("dialog", {
+        name: "Modal dialog",
+      });
+      await userEvent.click(
+        within(dialogStepAgain).getByRole("button", { name: "Finish" }),
+      );
+      await waitFor(() =>
+        expect(
+          within(modal).queryByRole("dialog", { name: "Modal dialog" }),
+        ).toBeNull(),
+      );
+      await waitFor(() => expect(beacon).toHaveFocus());
+
+      // Once Coach is closed, Modal resumes stopping Escape propagation to document
+      // without preventing default, so native <dialog> cancel closes only Modal.
+      const escapesBeforeModal = documentEscapes.length;
+      const modalEscape = new KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true,
+        cancelable: true,
+      });
+      beacon.dispatchEvent(modalEscape);
+      expect(modalEscape.defaultPrevented).toBe(false);
+      expect(documentEscapes).toHaveLength(escapesBeforeModal);
+    } finally {
+      document.removeEventListener("keydown", onDocumentKeyDown);
+    }
   },
 };
 

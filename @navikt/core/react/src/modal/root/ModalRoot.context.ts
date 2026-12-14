@@ -4,6 +4,7 @@ import { createStrictContext } from "../../utils/helpers";
 interface ModalContextProps {
   closeHandler?: React.MouseEventHandler<HTMLButtonElement>;
   modalRef: React.RefObject<HTMLDialogElement | null>;
+  dismissableLayersRef: React.RefObject<Set<HTMLElement>>;
 }
 
 const { Provider: ModalContextProvider, useContext: useModalContext } =
