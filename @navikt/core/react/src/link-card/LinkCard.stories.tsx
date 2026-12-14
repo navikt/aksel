@@ -5,6 +5,7 @@ import { Box } from "../primitives/box";
 import { HGrid } from "../primitives/grid";
 import { HStack, VStack } from "../primitives/stack";
 import { Tag } from "../tag";
+import { renderStoriesForChromatic } from "../utils/renderStoriesForChromatic";
 import {
   LinkCard,
   LinkCardAnchor,
@@ -208,6 +209,63 @@ export const IconWithDescriptionAndFooter: Story = {
       </LinkCardFooter>
     </LinkCard>
   ),
+};
+
+/** Icon placed above the title with `iconPosition="top"`, in medium and small size. */
+export const IconTop: Story = {
+  render: () => (
+    <HGrid gap="space-24" columns="repeat(auto-fit, minmax(300px, 1fr))">
+      {(["medium", "small"] as const).map((size) => (
+        <LinkCard key={size} iconPosition="top" size={size}>
+          <IconDemo />
+          <LinkCardTitle>
+            <LinkCardAnchor href="/#">Sykepenger</LinkCardAnchor>
+          </LinkCardTitle>
+          <LinkCardDescription>
+            Erstatter inntekten din når du ikke kan jobbe på grunn av sykdom
+            eller skade.
+          </LinkCardDescription>
+          <LinkCardFooter>
+            <FooterContentDemo />
+          </LinkCardFooter>
+        </LinkCard>
+      ))}
+    </HGrid>
+  ),
+  parameters: {
+    layout: "padded",
+  },
+};
+
+/** Baseline and centered arrows in narrow and wide cards with the icon on top. */
+export const IconTopWithArrowPositions: Story = {
+  render: () => (
+    <VStack gap="space-24">
+      {(["baseline", "center"] as const).map((arrowPosition) => (
+        <HStack key={arrowPosition} gap="space-24" align="start">
+          {[320, 560].map((width) => (
+            <div key={width} style={{ width }}>
+              <p>
+                {arrowPosition} - {width}px wide
+              </p>
+              <LinkCard iconPosition="top" arrowPosition={arrowPosition}>
+                <IconDemo />
+                <LinkCardTitle>
+                  <LinkCardAnchor href="/#">Sykepenger</LinkCardAnchor>
+                </LinkCardTitle>
+                <LinkCardDescription>
+                  Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                </LinkCardDescription>
+              </LinkCard>
+            </div>
+          ))}
+        </HStack>
+      ))}
+    </VStack>
+  ),
+  parameters: {
+    layout: "padded",
+  },
 };
 
 export const NoArrow: Story = {
@@ -651,136 +709,40 @@ export const ColorRole: Story = {
 };
 
 /* Chromatic setup */
-export const Chromatic: Story = {
-  render: (...args) => (
-    <VStack gap="space-16">
-      <div>
-        <h2>Title</h2>
-        {Title.render?.(...args)}
-      </div>
-      <div>
-        <h2>TitleWithMutliline</h2>
-        {TitleWithMutliline.render?.(...args)}
-      </div>
-      <div>
-        <h2>Description</h2>
-        {Description.render?.(...args)}
-      </div>
-      <div>
-        <h2>DescriptionWithMultiline</h2>
-        {DescriptionWithMultiline.render?.(...args)}
-      </div>
-
-      <div>
-        <h2>Footer</h2>
-        {Footer.render?.(...args)}
-      </div>
-      <div>
-        <h2>FooterWithMultiline</h2>
-        {FooterWithMultiline.render?.(...args)}
-      </div>
-      <div>
-        <h2>DescriptionAndFooter</h2>
-        {DescriptionAndFooter.render?.(...args)}
-      </div>
-      <div>
-        <h2>Icon</h2>
-        {Icon.render?.(...args)}
-      </div>
-      <div>
-        <h2>IconWithBackground</h2>
-        {IconWithBackground.render?.(...args)}
-      </div>
-      <div>
-        <h2>IconWithDescriptionAndFooter</h2>
-        {IconWithDescriptionAndFooter.render?.(...args)}
-      </div>
-      <div>
-        <h2>NoArrow</h2>
-        {NoArrow.render?.(...args)}
-      </div>
-      <div>
-        <h2>NoArrowWithRichContent</h2>
-        {NoArrowWithRichContent.render?.(...args)}
-      </div>
-      <div>
-        <h2>CenteredArrow</h2>
-        {CenteredArrow.render?.(...args)}
-      </div>
-      <div>
-        <h2>CenteredArrowWithRichContent</h2>
-        {CenteredArrowWithRichContent.render?.(...args)}
-      </div>
-      <div>
-        <h2>SizeMedium</h2>
-        {SizeMedium.render?.(...args)}
-      </div>
-      <div>
-        <h2>SizeSmall</h2>
-        {SizeSmall.render?.(...args)}
-      </div>
-      <div>
-        <h2>Image</h2>
-        {Image.render?.(...args)}
-      </div>
-      <div>
-        <h2>ImageWithAspectRatio</h2>
-        {ImageWithAspectRatio.render?.(...args)}
-      </div>
-      <div>
-        <h2>ImageWithArbitraryAspectRatio</h2>
-        {ImageWithArbitraryAspectRatio.render?.(...args)}
-      </div>
-      <div>
-        <h2>ImageWithIcon</h2>
-        {ImageWithIcon.render?.(...args)}
-      </div>
-      <div>
-        <h2>ImageEmulatingNextjsFill</h2>
-        {ImageEmulatingNextjsFill.render?.(...args)}
-      </div>
-      <div>
-        <h2>ImageEmulatingNextjsStatic</h2>
-        {ImageEmulatingNextjsStatic.render?.(...args)}
-      </div>
-      <div>
-        <h2>GridWithTitle</h2>
-        {GridWithTitle.render?.(...args)}
-      </div>
-      <div>
-        <h2>GridWithTitleAndMultiline</h2>
-        {GridWithTitleAndMultiline.render?.(...args)}
-      </div>
-      <div>
-        <h2>GridWithDescriptionAndFooter</h2>
-        {GridWithDescriptionAndFooter.render?.(...args)}
-      </div>
-      <div>
-        <h2>GridWithDifferentHeights</h2>
-        {GridWithDifferentHeights.render?.(...args)}
-      </div>
-      <div>
-        <h2>GridWithIcon</h2>
-        {GridWithIcon.render?.(...args)}
-      </div>
-      <div>
-        <h2>GridWithImage</h2>
-        {GridWithImage.render?.(...args)}
-      </div>
-      <div>
-        <h2>GridWithIconAndDescriptionAndFooter</h2>
-        {GridWithIconAndDescriptionAndFooter.render?.(...args)}
-      </div>
-      <div>
-        <h2>ColorRole</h2>
-        {ColorRole.render?.(...args)}
-      </div>
-    </VStack>
-  ),
-  parameters: {
-    chromatic: { disable: false },
-  },
-};
+export const Chromatic = renderStoriesForChromatic({
+  Title,
+  TitleWithMutliline,
+  Description,
+  DescriptionWithMultiline,
+  Footer,
+  FooterWithMultiline,
+  DescriptionAndFooter,
+  Icon,
+  IconWithBackground,
+  IconWithDescriptionAndFooter,
+  IconTop,
+  IconTopWithArrowPositions,
+  NoArrow,
+  NoArrowWithRichContent,
+  CenteredArrow,
+  CenteredArrowWithRichContent,
+  SizeMedium,
+  SizeSmall,
+  Image,
+  ImageWithAspectRatio,
+  ImageWithArbitraryAspectRatio,
+  ImageWithIcon,
+  ImageEmulatingNextjsFill,
+  ImageEmulatingNextjsStatic,
+  GridWithTitle,
+  GridWithTitleAndMultiline,
+  GridWithDescriptionAndFooter,
+  GridWithDifferentHeights,
+  GridWithIcon,
+  GridWithImage,
+  GridWithIconAndDescriptionAndFooter,
+  ColorRole,
+});
 
 export const UUDemo: Story = {
   render: () => (
