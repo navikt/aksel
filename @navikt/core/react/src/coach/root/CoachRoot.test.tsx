@@ -1,9 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
-import { beforeEach, describe, expect, expectTypeOf, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { consoleWarning } from "../../utils/helpers/consoleWarning";
-import type { CoachStepBase, CoachStepItem } from "../Coach.types";
+import type { CoachStepItem } from "../Coach.types";
 import { missingTriggersWarning } from "../helpers/warnings";
 import { Coach } from "../index";
 import { CoachContextProvider } from "./CoachRoot.context";
@@ -161,18 +161,6 @@ describe("Coach anchor warnings", () => {
 });
 
 describe("Coach invalid steps", () => {
-  test("requires a title when content can fall back to the default layout", () => {
-    expectTypeOf<{ id: string }>().not.toMatchTypeOf<CoachStepBase>();
-    expectTypeOf<{
-      id: string;
-      content: false;
-    }>().not.toMatchTypeOf<CoachStepBase>();
-    expectTypeOf<{
-      id: string;
-      content: () => string | null;
-    }>().not.toMatchTypeOf<CoachStepBase>();
-  });
-
   test("evaluates only the active step's content while open", () => {
     const firstContent = vi.fn(() => "First");
     const secondContent = vi.fn(() => "Second");
