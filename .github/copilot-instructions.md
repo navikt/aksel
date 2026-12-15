@@ -39,7 +39,7 @@
 
 ## Definition of done
 
-- Behavior/visual change: update the implementation and closest existing story. Keep tests lean: put pure logic/hooks in Vitest or DOM/a11y/focus behavior in Storybook play tests. Don't duplicate coverage across both. Fold secondary invariants into existing stories instead of adding a dedicated story per edge case.
+- Behavior/visual change: update the implementation and closest existing story when useful. Add or update tests only for behavior that can regress or bugs that need regression coverage. Keep tests lean: put pure logic/hooks in Vitest or DOM/a11y/focus behavior in Storybook play tests. Don't duplicate coverage across both. Fold secondary invariants into existing stories instead of adding a dedicated story per edge case.
 - New public export: sync component `index.ts`, `src/index.ts` (or `src/preview.ts`) and `package.json` exports, then `corepack yarn workspace aksel-playroom sync-imports` (root `lint` fails on stale playroom imports).
 - User-facing change to a published package: add a changeset (`add-changeset` skill) unless told otherwise.
 
@@ -91,4 +91,4 @@ Path-specific rules load automatically from `.github/instructions/` (see each `a
 - `node:` imports for Node builtins. Never import from `esm/`/`cjs/` output.
 - Preserve JSDoc on public props/components when changing public APIs. Keep inline comments short and plain-language, explaining _why_ non-obvious workarounds or invariants exist (avoid verbose or jargon-heavy prose for simple code). `oxlint-disable` and `stylelint-disable` comments must explain _why_ breaking the rule is acceptable, not what the code does. Write brief descriptions on visual Storybook stories stating what the story shows, not test instructions.
 - Reuse helpers: `cl`, `composeEventHandlers`, `useId`, `omit`, `useClientLayoutEffect`, `useEventListener`.
-- Only test logic that can break by accident (branching, state, interactions). No tests for things that only change when edited on purpose: hard-coded props/values, one-to-one mappings without branching, removed attributes, native behavior, or pure CSS.
+- Skip synthetic tests when they add little or no coverage, such as documentation-only, hard-coded-value, one-to-one mapping, removed-attribute, native-behavior, and styling-only changes. Use tests or visual stories when behavior, layout, or a bug has meaningful coverage or regression value.

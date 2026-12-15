@@ -5,8 +5,8 @@ applyTo: "**/*.test.ts,**/*.test.tsx,**/*.stories.tsx"
 
 # Tests and stories
 
+- Add or update tests only when they provide useful coverage for behavior that can regress or for a bug that should be covered by a regression test. Skip synthetic tests for documentation-only, hard-coded-value, one-to-one mapping, and styling-only changes unless visual or layout behavior is complex and needs explicit coverage.
 - User flows: use a story `play` function in `<Component>.tests.stories.tsx`. Pure logic and hooks: use Vitest `*.test.ts(x)` next to the source file.
-- Only test behavior that can break by accident: logic with branching, state, or interactions between parts. Skip tests for anything that only changes when someone edits it on purpose, such as hard-coded props, constants, one-to-one mappings without branching, or removed attributes.
 - `corepack yarn storybook:test` runs every story that has a `play` function (Storybook auto-tags them `play-fn`, see root `vitest.config.mts`). To opt out, use `tags: ["skip-test"]` with a reason.
 - Play-test files set `parameters: { chromatic: { disable: true } }`. Visual stories feed Chromatic; use `renderStoriesForChromatic` from `utils/` when adding visual variants.
 - Import from `@storybook/react-vite` and `storybook/test`, not `@storybook/react` or `@storybook/test`.
