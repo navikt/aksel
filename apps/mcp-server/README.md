@@ -2,7 +2,7 @@
 
 Model Context Protocol (MCP) server for Aksel design system.
 
-It gives coding agents and assistants direct access to:
+Gives coding agents and assistants direct access to:
 
 - Aksel documentation content
 - Design token catalog and detailed token metadata
