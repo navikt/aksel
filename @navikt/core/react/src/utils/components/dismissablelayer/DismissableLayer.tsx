@@ -5,6 +5,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { useModalContext } from "../../../modal/root/ModalRoot.context";
 import { composeEventHandlers, ownerDocument } from "../../helpers";
 import { useMergeRefs } from "../../hooks";
 import type { AsChildProps } from "../../types";
@@ -116,6 +117,8 @@ const DismissableLayer = forwardRef<HTMLDivElement, DismissableLayerProps>(
     forwardedRef,
   ) => {
     const context = useContext(DismissableLayerContext);
+    const modalDismissableLayersRef =
+      useModalContext(false)?.dismissableLayersRef;
 
     const triggerPointerDownRef = useRef<boolean>(false);
 
@@ -362,6 +365,19 @@ const DismissableLayer = forwardRef<HTMLDivElement, DismissableLayerProps>(
         }
       };
     }, [node, context, enabled]);
+
+    useEffect(() => {
+      if (!node || !enabled || !modalDismissableLayersRef) {
+        return;
+      }
+
+      const modalLayers = modalDismissableLayersRef.current;
+      modalLayers.add(node);
+
+      return () => {
+        modalLayers.delete(node);
+      };
+    }, [node, enabled, modalDismissableLayersRef]);
 
     const parentBranchedLayer = useContext(BranchedLayerContext);
 

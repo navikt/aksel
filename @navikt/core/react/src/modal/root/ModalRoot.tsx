@@ -46,6 +46,7 @@ const ModalRoot = forwardRef<HTMLDialogElement, ModalProps>(
   ) => {
     const modalRef = useRef<HTMLDialogElement>(null);
     const mergedRef = useMergeRefs(modalRef, ref);
+    const dismissableLayersRef = useRef<Set<HTMLElement>>(new Set());
 
     const ariaLabelId = useId();
     const rootElement = useProvider()?.rootElement;
@@ -190,9 +191,10 @@ const ModalRoot = forwardRef<HTMLDialogElement, ModalProps>(
         aria-labelledby={mergedAriaLabelledBy}
         onKeyDown={(e) => {
           /**
-           * Stops propagation of Escape key to prevent closing parent modals/dialogs
+           * Stops propagation of Escape key to prevent closing parent modals/dialogs,
+           * unless an active DismissableLayer inside this modal should handle it first.
            */
-          if (e.key === "Escape") {
+          if (e.key === "Escape" && dismissableLayersRef.current.size === 0) {
             e.stopPropagation();
           }
         }}
@@ -200,6 +202,7 @@ const ModalRoot = forwardRef<HTMLDialogElement, ModalProps>(
         <ModalContextProvider
           closeHandler={getCloseHandler(modalRef, header, onBeforeClose)}
           modalRef={modalRef}
+          dismissableLayersRef={dismissableLayersRef}
         >
           {header && (
             <ModalHeader>
