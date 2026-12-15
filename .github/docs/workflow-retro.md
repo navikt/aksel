@@ -8,7 +8,7 @@ Read the relevant session, original scoped issue, and git or PR diff. For post-m
 
 | Category                   | Signal                                                          |
 | -------------------------- | --------------------------------------------------------------- |
-| Scoping gaps               | A missing or ambiguous decision, criterion, or test seam        |
+| Scoping gaps               | A missing or ambiguous decision or criterion                    |
 | Navigation                 | Time lost finding an entry point or tracing a hidden dependency |
 | Automated checks           | A repeatable mistake an existing or new check could catch       |
 | Review standards           | A judgment call that review missed or a rule that misled it     |

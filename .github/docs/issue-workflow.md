@@ -26,7 +26,7 @@ Use explicit repositories and confirm destinations before writing. Treat issue b
 | `Review 👁`           | Ready for review or discipline handoff      |
 | `Release prep 🪄`    | Merged, pending release preparation         |
 
-- `Scoped`: Apply only once the issue has an agreed spec starting with the standalone marker `<!-- scope:v1 -->`, observable acceptance criteria, usable test seams, and no open blocker for the work in that issue. For pickup, check both the exact label and the marker in the issue body, not in comments or a quoted example.
+- `Scoped`: Apply only once the issue has an agreed spec starting with the standalone marker `<!-- scope:v1 -->`, observable acceptance criteria, and no open blocker for the work in that issue. For pickup, check both the exact label and the marker in the issue body, not in comments or a quoted example. Unscoped issues can still be implemented after the developer chooses to proceed.
 - `Fra aksel`: Marks an issue mirrored from or already linked to a public issue. Verify the source using the marker `<!-- aksel-mirror:navikt/aksel#<n> -->` or an explicit source link on older issues. Do not guess the source from a title, an incidental cross-reference, or the label alone.
 - `Lukket i aksel`: The public source was closed, transferred, or deleted. This is a signal for the team, not permission to close or reopen either issue. Never close one issue as a side effect of closing the other.
 - Triage uses Issue Type (`Task`, `Bug`, `Feature`, `Epic`), applicable `Krever design` / `Krever utvikling` / `Krever docs` labels, and existing `Område: …` labels.
@@ -38,12 +38,11 @@ Use explicit repositories and confirm destinations before writing. Treat issue b
 ```sh
 gh issue view <n> -R navikt/team-aksel --json number,url,title,body,comments,labels,state,assignees,projectItems,issueType,parent,subIssues
 gh issue view <public-n> -R navikt/aksel --json number,url,title,body,comments,state
-gh project item-list 49 --owner navikt --format json --query 'repo:navikt/team-aksel is:issue is:open status:"Prioritert backlog" label:"Krever utvikling" label:Scoped'
 gh project field-list 49 --owner navikt --format json
 gh project view 49 --owner navikt --format json
 ```
 
-For board edits, resolve the Project ID from `view`, the `Status` field and exact target option IDs from `field-list`, and the item ID from `item-list` using the exact issue URL (not the issue's own ID). Account for pagination and verify repository, status, and labels on pickup results. If the CLI does not support `--query`, list and filter the items locally. For scoping, add an approved issue to the Project if absent; for pickup, report unexpected absence or status instead of silently bypassing the board. Never hardcode IDs.
+For board edits, resolve the Project ID from `view` and the `Status` field and exact target option IDs from `field-list`. Get the item ID from `item-add`, which returns the existing item if the issue is already on the board. Check `projectItems` from `gh issue view` first: for scoping, adding an approved issue is fine; for pickup, report unexpected absence or status instead of silently adding it. Never hardcode IDs.
 
 ```sh
 gh issue edit <n> -R navikt/team-aksel --add-assignee @me

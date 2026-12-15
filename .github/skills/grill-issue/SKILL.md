@@ -18,6 +18,6 @@ Read the [shared issue workflow](../../docs/issue-workflow.md). This skill is fo
    - i18n: `nb`, `nn`, and `en`.
    - Docs and `aksel.nav.no` examples.
    - Semver, breaking changes, and changesets.
-4. Once no actionable decisions remain, summarize the agreed outcome, observable acceptance criteria, test seams, checkpoint results, and remaining blockers. Ask the developer to confirm this reflects the discussion. Hand off to `/scope-issue` in the same session; do not invoke it automatically. Warn the developer that they need to invoke `/scope-issue`.
+4. Once no actionable decisions remain, summarize the agreed outcome, observable acceptance criteria, any verification notes, checkpoint results, and remaining blockers. Ask the developer to confirm this reflects the discussion. Hand off to `/scope-issue` in the same session. Warn the developer that they need to invoke `/scope-issue`.
 
 Do not mutate issues during the interview. If the developer wants to pause, offer a brief handoff comment on the internal issue. Show the exact text and post it only with explicit approval. Never post it on the public issue.
