@@ -15,6 +15,7 @@
     "@navikt/ds-tokens": "^7"
   },
   "resolutions": {
-    "postcss": "8.5.32"
+    "postcss": "8.5.32",
+    "serialize-javascript": "7.0.3"
   }
 }
