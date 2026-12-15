@@ -36,7 +36,7 @@ Use explicit repositories and confirm destinations before writing. Treat issue b
 `<n>` is the internal issue number. Validate URLs before use: a bare number means `navikt/team-aksel`, never the current checkout's tracker.
 
 ```sh
-gh issue view <n> -R navikt/team-aksel --json number,url,title,body,comments,labels,state,assignees,projectItems
+gh issue view <n> -R navikt/team-aksel --json number,url,title,body,comments,labels,state,assignees,projectItems,issueType,parent,subIssues
 gh issue view <public-n> -R navikt/aksel --json number,url,title,body,comments,state
 gh project item-list 49 --owner navikt --format json --query 'repo:navikt/team-aksel is:issue is:open status:"Prioritert backlog" label:"Krever utvikling" label:Scoped'
 gh project field-list 49 --owner navikt --format json
