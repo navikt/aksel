@@ -55,7 +55,7 @@ Use `gh issue edit <n> -R navikt/team-aksel` with `--body-file`, `--type`, `--ad
 
 ## Slicing work
 
-Keep small, single-discipline, single-PR work in one issue. For a shared outcome spanning multiple disciplines or PRs, use a `[Feature]` or `[Epic]` parent and `[Design]`, `[Kode]`, or `[Docs]` sub-issues as applicable. Give each sub-issue its own outcome, acceptance criteria, and handoff or test evidence. A child is ready only on its own merits, not because its parent is scoped. Coordinate handoffs in comments and `Review 👁`; do not add formal `blockedBy` links◊.
+Keep small, single-discipline, single-PR work in one issue. For a shared outcome spanning multiple disciplines or PRs, use a `[Feature]` or `[Epic]` parent and `[Design]`, `[Kode]`, or `[Docs]` sub-issues as applicable. Give each sub-issue its own outcome, acceptance criteria, and handoff or test evidence. A child is ready only on its own merits, not because its parent is scoped. Coordinate handoffs in comments and `Review 👁`; do not add formal `blockedBy` links.
 
 Prefer **vertical tracer bullets**: each slice delivers a thin, independently verifiable outcome through the relevant layers and fits into one fresh context window. Avoid dividing by implementation layer. For wide mechanical changes (tokens, CSS classes, APIs), use **expand–contract** instead: add the replacement alongside the old form, migrate in green batches, then remove the old form once consumers have migrated and the agreed compatibility policy allows it.
 
