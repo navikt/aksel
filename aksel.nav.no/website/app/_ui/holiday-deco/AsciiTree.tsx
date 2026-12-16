@@ -1,14 +1,15 @@
 "use client";
 
-import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import tiny_color from "tinycolor2";
+import { useShouldStopAnimation } from "@/app/(routes)/(root)/_ui/useShouldStopAnimation";
 import { cl } from "@/ui-utils/className";
 import styles from "./Holiday.module.css";
 
 /* https://github.com/importre/xmas-tree/blob/b3ccb8de7f4f9cd271f3e41ad9a1780bfbcb8ced/index.js */
 
 const DEFAULT_SIZE = 15;
+const TREE_SIZE = 21;
 const DECO_CANDIDATES = "      *.-'o+@";
 const COLOR_CANDIDATES = [
   "blue",
@@ -25,83 +26,91 @@ const EYE_EXPRESSIONS = [
   "^ ^", // happy
   "o o", // surprised
   "> <", // squint
-  "• •",
-  "♥ ♥",
 ] as const;
 
 type ColorName = (typeof COLOR_CANDIDATES)[number];
 
-type TreeOptions = {
-  color?: boolean;
-  size?: number;
-  eyes?: string;
-};
-
 function AsciiTree({ right = false }: { right?: boolean }) {
+  const { shouldStopAnimation } = useShouldStopAnimation();
   const [eyes, setEyes] = useState("' '");
-  const [lines, updateLines] = useState(() =>
-    xmasTree({ color: true, size: 21, eyes: "' '" }),
+  const [bodyLines, setBodyLines] = useState(() =>
+    makeTreeBody({ color: true, size: TREE_SIZE }),
   );
 
-  const { resolvedTheme } = useTheme();
-
   useEffect(() => {
-    if (resolvedTheme === "light") {
+    if (shouldStopAnimation) {
       return;
     }
+
     const interval = setInterval(() => {
-      updateLines(xmasTree({ color: true, size: 21, eyes }));
+      setBodyLines(makeTreeBody({ color: true, size: TREE_SIZE }));
     }, 1500);
 
     return () => clearInterval(interval);
-  }, [resolvedTheme, eyes]);
+  }, [shouldStopAnimation]);
 
   useEffect(() => {
-    if (resolvedTheme === "light") {
+    if (shouldStopAnimation) {
       return;
     }
 
+    let timeoutId: ReturnType<typeof setTimeout>;
+    let revertId: ReturnType<typeof setTimeout> | undefined;
+
     const scheduleNextBlink = () => {
       const delay = 2500 + Math.random() * 4100; // 2-6 seconds
-      return setTimeout(() => {
+      timeoutId = setTimeout(() => {
         const newEyes = EYE_EXPRESSIONS[randomInt(EYE_EXPRESSIONS.length)];
         setEyes(newEyes);
 
-        // If it's a blink, revert quickly
         if (newEyes === "- -") {
-          setTimeout(() => setEyes("' '"), 150);
+          revertId = setTimeout(() => setEyes("' '"), 150);
         }
+
+        scheduleNextBlink();
       }, delay);
     };
 
-    const timeoutId = scheduleNextBlink();
-    const intervalId = setInterval(() => {
-      scheduleNextBlink();
-    }, 3200);
+    scheduleNextBlink();
 
     return () => {
       clearTimeout(timeoutId);
-      clearInterval(intervalId);
+      if (revertId) {
+        clearTimeout(revertId);
+      }
     };
-  }, [resolvedTheme]);
+  }, [shouldStopAnimation]);
 
-  if (resolvedTheme === "light") {
-    return null;
-  }
+  const starLines = makeStarLines(TREE_SIZE, eyes);
+  const potLines = makePot(TREE_SIZE, true);
 
   return (
     <div
       aria-hidden
-      className={cl(styles.tree, {
+      className={cl(styles.deco, {
         [styles.right]: right,
+        "animation-stop": shouldStopAnimation,
       })}
       suppressHydrationWarning
     >
-      <pre style={{ lineHeight: "8px", fontSize: "8px" }}>
-        {lines.map((line, idx) => (
-          // oxlint-disable-next-line react/no-array-index-key -- Handle more gracefully in the future
+      <pre className={styles.decoPre}>
+        {starLines.map((line, idx) => (
+          // oxlint-disable-next-line react/no-array-index-key -- Fixed 4-line ASCII star header
           <span key={idx}>
-            {"    "}
+            {line}
+            {"\n"}
+          </span>
+        ))}
+        {bodyLines.map((line, idx) => (
+          // oxlint-disable-next-line react/no-array-index-key -- Fixed static line count in ASCII art
+          <span key={idx}>
+            {line}
+            {"\n"}
+          </span>
+        ))}
+        {potLines.map((line, idx) => (
+          // oxlint-disable-next-line react/no-array-index-key -- Fixed 2-line ASCII pot footer
+          <span key={idx}>
             {line}
             {"\n"}
           </span>
@@ -111,42 +120,27 @@ function AsciiTree({ right = false }: { right?: boolean }) {
   );
 }
 
-function xmasTree({
-  color = false,
-  size = DEFAULT_SIZE,
-  eyes = "' '",
-}: TreeOptions) {
+function makeStarLines(size: number, eyes: string) {
   const validSize = Math.max(size, DEFAULT_SIZE);
+  const patterns = ["*", "_/ \\_", "\\     /", `/_${eyes}_\\`];
 
-  const treeLines = Array.from({ length: validSize }, (_, index) =>
-    makeTreeLine(index, validSize, color, eyes),
-  ).filter((line) => line !== null);
-
-  const potLines = makePot(validSize, color);
-
-  return [...treeLines, ...potLines];
+  return patterns.map((pattern, index) =>
+    applyColor(centerText(pattern, validSize), "yellow", index),
+  );
 }
 
-function makeTreeLine(
-  index: number,
-  size: number,
-  hasColor: boolean,
-  eyes: string,
-) {
-  const topPatterns: Record<number, { pattern: string; color: ColorName }> = {
-    0: { pattern: "*", color: "yellow" },
-    1: { pattern: "_/ \\_", color: "yellow" },
-    2: { pattern: "\\     /", color: "yellow" },
-    3: { pattern: `/_${eyes}_\\`, color: "yellow" },
-  };
+function makeTreeBody({
+  color = false,
+  size = DEFAULT_SIZE,
+}: {
+  color?: boolean;
+  size?: number;
+}) {
+  const validSize = Math.max(size, DEFAULT_SIZE);
 
-  const top = topPatterns[index];
-  if (top) {
-    const line = centerText(top.pattern, size);
-    return hasColor ? applyColor(line, top.color) : line;
-  }
-
-  return makeBodyLine(index, size, hasColor);
+  return Array.from({ length: validSize - 4 }, (_, offset) =>
+    makeBodyLine(offset + 4, validSize, color),
+  ).filter((line) => line !== null);
 }
 
 function makePot(size: number, hasColor: boolean) {
@@ -154,9 +148,8 @@ function makePot(size: number, hasColor: boolean) {
   const topLine = centerText(`*${repeat(size - 2, "-")}*`, size);
 
   return [
-    hasColor ? applyColor(topLine, "green") : topLine,
+    hasColor ? applyColor(topLine, "green", "pot-top") : topLine,
     centerText(`\\${repeat(1 * scale, "_")}/`, size),
-    "",
   ];
 }
 
@@ -171,10 +164,10 @@ function makeBodyLine(index: number, size: number, hasColor: boolean) {
 
   return line.split("").map((char, i) => {
     if (char === "/" || char === "\\") {
-      return hasColor ? applyColor(char, "green") : char;
+      return hasColor ? applyColor(char, "green", i) : char;
     }
     if (char === " " && i > slashIndex) {
-      return randomDeco(hasColor);
+      return randomDeco(hasColor, i);
     }
     return char;
   });
@@ -185,9 +178,9 @@ function centerText(text: string, width: number) {
   return padding + text;
 }
 
-function randomDeco(hasColor: boolean) {
+function randomDeco(hasColor: boolean, key: number) {
   const char = DECO_CANDIDATES[randomInt(DECO_CANDIDATES.length)];
-  return hasColor ? applyColor(char, randomColor()) : char;
+  return hasColor ? applyColor(char, randomColor(), key) : char;
 }
 
 function repeat(count: number, char: string) {
@@ -202,14 +195,14 @@ function randomColor(): ColorName {
   return COLOR_CANDIDATES[randomInt(COLOR_CANDIDATES.length)];
 }
 
-function applyColor(text: string, color: ColorName) {
+function applyColor(text: string, color: ColorName, key: number | string) {
   const hex = tiny_color(color).toHexString();
 
   return (
     <span
       style={{ color: hex }}
       className={cl({ [styles.glow]: color === "yellow" })}
-      key={Math.random()}
+      key={key}
     >
       {text}
     </span>
