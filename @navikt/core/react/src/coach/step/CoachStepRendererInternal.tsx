@@ -58,22 +58,23 @@ const CoachStepRendererInternal = ({
     [step.id],
   );
 
-  const defaultStepContent = <CoachDefaultStepInternal step={step} />;
-
   const contentContext: CoachStepContentContext = {
     index: stepIndex,
     totalSteps,
     isFirst: stepIndex === 0,
     isLast: stepIndex === totalSteps - 1,
   };
+
   const renderedContent =
     typeof step.content === "function"
       ? step.content(contentContext)
       : step.content;
   const stepContent =
-    renderedContent == null || typeof renderedContent === "boolean"
-      ? defaultStepContent
-      : renderedContent;
+    renderedContent == null || typeof renderedContent === "boolean" ? (
+      <CoachDefaultStepInternal step={step} />
+    ) : (
+      renderedContent
+    );
 
   const stepWidth = step.width ?? "medium";
   const labelledBy = step["aria-labelledby"] ?? titleId;

@@ -137,6 +137,7 @@ interface CoachProps {
    * Zero-based index of the active step, or `null` when the tour is closed.
    * When omitted, the active step is managed internally.
    */
+  /* TODO: Consider activeStepIndex */
   activeStep?: number | null;
   /**
    * Initial active step when uncontrolled. Use `null` to start closed.

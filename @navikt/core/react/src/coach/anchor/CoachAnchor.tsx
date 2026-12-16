@@ -1,4 +1,5 @@
 import {
+  type Coords,
   type Placement,
   type VirtualElement,
   autoUpdate,
@@ -141,8 +142,7 @@ const CoachAnchor = forwardRef<HTMLDivElement, CoachAnchorProps>(
 
     const [placedSide, placedAlign] =
       getSideAndAlignFromPlacement(placedPlacement);
-    const beacon = middlewareData.beaconPosition as
-      { x: number; y: number } | undefined;
+    const beacon = middlewareData.beaconPosition as Coords | undefined;
 
     return (
       <div

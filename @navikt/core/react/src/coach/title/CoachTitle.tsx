@@ -4,7 +4,12 @@ import { useClientLayoutEffect, useId } from "../../utils-external";
 import { cl } from "../../utils/helpers";
 import { useCoachContext } from "../root/CoachRoot.context";
 
-type CoachTitleProps = React.HTMLAttributes<HTMLHeadingElement>;
+type CoachTitleProps = React.HTMLAttributes<HTMLHeadingElement> & {
+  /**
+   * If true, the title will be visually hidden but still accessible to screen readers.
+   */
+  visuallyHidden?: boolean;
+};
 
 /**
  * @see 🏷️ {@link CoachTitleProps}
@@ -14,7 +19,7 @@ type CoachTitleProps = React.HTMLAttributes<HTMLHeadingElement>;
  * ```
  */
 const CoachTitle = forwardRef<HTMLHeadingElement, CoachTitleProps>(
-  ({ className, id, children, ...restProps }, forwardedRef) => {
+  ({ className, id, children, visuallyHidden, ...restProps }, forwardedRef) => {
     const { currentStepSize, setTitleId } = useCoachContext();
     const titleId = useId(id);
 
@@ -34,6 +39,7 @@ const CoachTitle = forwardRef<HTMLHeadingElement, CoachTitleProps>(
         className={cl("aksel-coach__title", className)}
         size={currentStepSize === "medium" ? "small" : "xsmall"}
         level="1"
+        visuallyHidden={visuallyHidden}
       >
         {children}
       </Heading>
