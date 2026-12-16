@@ -53,7 +53,7 @@ interface FocusBoundaryProps extends React.HTMLAttributes<HTMLDivElement> {
    */
   initialFocus?:
     | boolean
-    | React.MutableRefObject<HTMLElement | null>
+    | React.RefObject<HTMLElement | null>
     | (() => boolean | HTMLElement | null | undefined);
   /**
    * Will try to focus the given element on unmount.
@@ -65,7 +65,7 @@ interface FocusBoundaryProps extends React.HTMLAttributes<HTMLDivElement> {
    */
   returnFocus?:
     | boolean
-    | React.MutableRefObject<HTMLElement | null>
+    | React.RefObject<HTMLElement | null>
     | (() => boolean | HTMLElement | null | undefined);
   /**
    * Hides all outside content from screen readers when true.

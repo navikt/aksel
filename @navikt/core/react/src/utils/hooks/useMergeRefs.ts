@@ -123,7 +123,7 @@ function update<I>(forkRef: ForkRef<I>, refs: InputRef<I>[]) {
             break;
           }
           case "object": {
-            (ref as React.MutableRefObject<I | null>).current = instance;
+            (ref as React.RefObject<I | null>).current = instance;
             break;
           }
           default:
@@ -147,7 +147,7 @@ function update<I>(forkRef: ForkRef<I>, refs: InputRef<I>[]) {
               break;
             }
             case "object": {
-              (ref as React.MutableRefObject<I | null>).current = null;
+              (ref as React.RefObject<I | null>).current = null;
               break;
             }
             default:
