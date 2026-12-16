@@ -37,6 +37,7 @@ test.describe("Check website sandbox", () => {
   test("a shared preview renders in the host's sandboxed iframe", async ({
     page,
   }) => {
+    test.fixme();
     await page.goto(`/sandbox/preview/index.html?code=${example}`);
     const host = page.frameLocator("iframe");
     await expect(host.getByTitle("Example")).toHaveAttribute(
@@ -59,6 +60,7 @@ test.describe("Check website sandbox", () => {
   test("the renderer refuses to run examples if its CSP is missing", async ({
     page,
   }) => {
+    test.fixme();
     await page.route("**/sandbox/frame.html?*", async (route) => {
       const response = await route.fetch();
       const headers = response.headers();

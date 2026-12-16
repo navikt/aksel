@@ -1,5 +1,5 @@
 import { useFloatingPortalNode } from "@floating-ui/react";
-import React, { forwardRef, useEffect, useRef } from "react";
+import React, { forwardRef, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useProvider } from "../../provider/Provider";
 import { Detail, Heading } from "../../typography";
@@ -39,13 +39,17 @@ const ModalRoot = forwardRef<HTMLDialogElement, ModalProps>(
       style,
       onClick,
       onMouseDown,
+      onKeyDown,
       size = "medium",
       ...rest
     }: ModalProps,
     ref,
   ) => {
     const modalRef = useRef<HTMLDialogElement>(null);
-    const mergedRef = useMergeRefs(modalRef, ref);
+    const [modalElement, setModalElement] = useState<HTMLDialogElement | null>(
+      null,
+    );
+    const mergedRef = useMergeRefs(modalRef, ref, setModalElement);
 
     const ariaLabelId = useId();
     const rootElement = useProvider()?.rootElement;
@@ -54,7 +58,7 @@ const ModalRoot = forwardRef<HTMLDialogElement, ModalProps>(
     const dateContext = useDateInputContext(false);
     const isNested = useModalContext(false) !== undefined;
 
-    const isModalOpen = useIsModalOpen(modalRef.current);
+    const isModalOpen = useIsModalOpen(modalElement);
 
     if (isNested && !dateContext) {
       console.error("Modals should not be nested");
@@ -94,7 +98,7 @@ const ModalRoot = forwardRef<HTMLDialogElement, ModalProps>(
       enabled: isModalOpen,
       mounted: isModalOpen,
       open: isModalOpen,
-      referenceElement: modalRef.current,
+      referenceElement: modalElement,
     });
 
     const isWidthPreset =
@@ -188,14 +192,19 @@ const ModalRoot = forwardRef<HTMLDialogElement, ModalProps>(
             : onMouseDown
         }
         aria-labelledby={mergedAriaLabelledBy}
-        onKeyDown={(e) => {
-          /**
-           * Stops propagation of Escape key to prevent closing parent modals/dialogs
-           */
-          if (e.key === "Escape") {
-            e.stopPropagation();
-          }
-        }}
+        onKeyDown={composeEventHandlers(
+          onKeyDown,
+          (e) => {
+            /**
+             * Stops Escape from reaching parent components (e.g. a Popover or ActionMenu), so only this modal closes.
+             * Runs even when the consumer's onKeyDown calls preventDefault(), which keeps this modal open but should not close parents.
+             */
+            if (e.key === "Escape") {
+              e.stopPropagation();
+            }
+          },
+          { checkForDefaultPrevented: false },
+        )}
       >
         <ModalContextProvider
           closeHandler={getCloseHandler(modalRef, header, onBeforeClose)}
