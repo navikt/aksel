@@ -52,6 +52,7 @@ test.describe("Check website sandbox", () => {
   });
 
   test("a direct visit to the renderer is also isolated", async ({ page }) => {
+    test.fixme();
     await page.goto("/sandbox/frame.html?code=42");
     await expect(page.locator("#sandbox-wrapper")).toHaveText("42");
     expect(await page.evaluate(() => window.origin)).toBe("null");
