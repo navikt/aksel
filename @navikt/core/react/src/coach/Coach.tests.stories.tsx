@@ -1228,8 +1228,17 @@ export const BeaconFocusFallback: StoryObj = {
   render: () => {
     const targetRef = useRef<HTMLButtonElement>(null);
     const [finished, setFinished] = useState(false);
+    const [activeStepIndex, setActiveStepIndex] = useState<number | null>(null);
     return (
       <Coach
+        activeStepIndex={activeStepIndex}
+        onActiveStepIndexChange={(stepIndex) => {
+          if (stepIndex === 0) {
+            setTimeout(() => setActiveStepIndex(stepIndex), 50);
+          } else {
+            setActiveStepIndex(stepIndex);
+          }
+        }}
         steps={[
           {
             id: "help",

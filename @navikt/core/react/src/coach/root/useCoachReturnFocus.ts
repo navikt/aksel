@@ -15,19 +15,40 @@ function useCoachReturnFocus({
 }) {
   const pendingTriggerRef = useRef<CoachTourTrigger | null>(null);
 
+  // Keep the Beacon opener for delayed controlled starts, but drop it if the user moves on before the tour opens.
+  useClientLayoutEffect(() => {
+    const clearPendingTrigger = (event: Event) => {
+      const trigger = pendingTriggerRef.current;
+      const target = event.target;
+      if (!trigger || trigger.element?.hidden) {
+        return;
+      }
+
+      if (
+        trigger.element &&
+        target instanceof HTMLElement &&
+        trigger.element.contains(target)
+      ) {
+        return;
+      }
+
+      pendingTriggerRef.current = null;
+    };
+
+    document.addEventListener("pointerdown", clearPendingTrigger, true);
+    document.addEventListener("focusin", clearPendingTrigger, true);
+
+    return () => {
+      document.removeEventListener("pointerdown", clearPendingTrigger, true);
+      document.removeEventListener("focusin", clearPendingTrigger, true);
+    };
+  }, []);
+
   const openTour = useCallback(
     (trigger?: CoachTourTrigger) => {
       const nextTrigger = trigger ?? null;
       pendingTriggerRef.current = nextTrigger;
       setActiveStepIndex(0);
-
-      // If a controlled owner ignores the request to start the tour,
-      // clear the pending beacon after this event so a later "Start tour" button won't restore focus to it.
-      queueMicrotask(() => {
-        if (pendingTriggerRef.current === nextTrigger) {
-          pendingTriggerRef.current = null;
-        }
-      });
     },
     [setActiveStepIndex],
   );
