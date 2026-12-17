@@ -106,7 +106,7 @@ interface CopyButtonProps
  *
  * @example
  * ```jsx
-      <CopyButton copyText="3.14" />
+ * <CopyButton copyText="3.14" />
  * ```
  */
 const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(

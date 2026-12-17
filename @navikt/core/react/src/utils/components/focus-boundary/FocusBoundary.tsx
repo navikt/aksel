@@ -34,13 +34,13 @@ interface FocusBoundaryProps extends React.HTMLAttributes<HTMLDivElement> {
    * - Hidden inputs (i.e. `<input type="hidden">`) are not considered tabbable.
    * - Elements that are `display: none` or `visibility: hidden` are not considered tabbable.
    * - Elements with `tabIndex < 0` are not considered tabbable.
-   * @defaultValue false
+   * @default false
    */
   loop?: boolean;
   /**
    * When `true`, focus cannot escape the focus boundary via keyboard,
    * pointer, or a programmatic focus.
-   * @defaultValue false
+   * @default false
    */
   trapped?: boolean;
   /**

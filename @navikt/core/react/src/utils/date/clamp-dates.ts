@@ -5,7 +5,8 @@ import { startOfYear } from "date-fns/startOfYear";
 
 /**
  * Makes sure the month is within the min and max daterange to avoid showing disabled months
- * @note We do not warn the user if start > end now
+ *
+ * **NB:** We do not warn the user if start > end now
  */
 const clampDisplayMonth = ({
   month,
@@ -35,7 +36,8 @@ const clampDisplayMonth = ({
 
 /**
  * Makes sure the month is within the min and max daterange to avoid showing disabled months
- * @note We do not warn the user if start > end now
+ *
+ * **NB:** We do not warn the user if start > end now
  */
 const clampDisplayYear = ({
   month,

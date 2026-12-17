@@ -36,14 +36,13 @@ interface ConfirmationPanelProps extends Omit<
  *
  * @example
  * ```jsx
-      <ConfirmationPanel
-        checked={state}
-        label="Ja, jeg samtykker."
-        onChange={() => setState((x) => !x)}
-      >
-        For å komme videre må du gi oss lov til å hente inn og bruke opplysninger
-        om deg.
-      </ConfirmationPanel>
+ * <ConfirmationPanel
+ *   checked={state}
+ *   label="Ja, jeg samtykker."
+ *   onChange={() => setState((x) => !x)}
+ * >
+ *   For å komme videre må du gi oss lov til å hente inn og bruke opplysninger om deg.
+ * </ConfirmationPanel>
  * ```
  */
 const ConfirmationPanel = forwardRef<HTMLInputElement, ConfirmationPanelProps>(
