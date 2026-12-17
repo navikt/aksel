@@ -12,10 +12,8 @@ import { Search } from "../form/search";
 import { GuidePanel } from "../guide-panel";
 import { InfoCard } from "../info-card";
 import { HStack, VStack } from "../primitives/stack";
-import { Provider } from "../provider";
 import { ToggleGroup } from "../toggle-group";
 import { BodyShort } from "../typography";
-import { en } from "../utils/i18n/locales";
 import { Coach, type CoachBeacon } from "./index";
 
 export default {
@@ -25,11 +23,16 @@ export default {
     chromatic: { disable: true },
   },
   decorators: [
-    (Story) => (
-      <div style={{ minHeight: "5000px" }}>
-        <Story />
-      </div>
-    ),
+    (Story, { parameters }) =>
+      parameters.layout === "fullscreen" ? (
+        <div style={{ display: "grid", placeItems: "center", minHeight: 560 }}>
+          <Story />
+        </div>
+      ) : (
+        <div style={{ minHeight: "5000px" }}>
+          <Story />
+        </div>
+      ),
   ],
 } satisfies Meta<typeof Coach>;
 
@@ -476,41 +479,6 @@ export const A11yDemo: StoryObj<typeof CoachBeacon> = {
   },
 };
 
-export const Translations: StoryFn<typeof Coach> = () => {
-  const [buttonEl, setButtonEl] = useState<HTMLButtonElement | null>(null);
-  const translations = {
-    Coach: {
-      currentStep: "{current}/{total}",
-      next: "Next",
-      previous: "Previous",
-      close: "Close",
-    },
-  };
-  return (
-    <Provider locale={en} translations={translations}>
-      <Coach
-        steps={[
-          {
-            id: "progress_translation",
-            type: "dialog",
-            title: "Progress Translations",
-            description: "This step demonstrates translations.",
-          },
-          {
-            id: "progress_translation_2",
-            type: "dialog",
-            title: "Translation Test",
-            description: "See the translation above and on the buttons.",
-          },
-        ]}
-      >
-        <Button ref={setButtonEl}>Feature</Button>
-        <Coach.Beacon anchorEl={buttonEl} />
-      </Coach>
-    </Provider>
-  );
-};
-
 type AnchorPlacementArgs = Pick<
   Coach.AnchorStep,
   "beaconPlacement" | "placement" | "beaconOffset" | "offset"
@@ -707,4 +675,103 @@ export const KeyboardNavigation: StoryFn<typeof Coach> = () => {
       <Coach.Beacon anchorEl={dashboardEl} />
     </Coach>
   );
+};
+
+type BeaconArgs = Pick<Coach.Beacon.Props, "placement">;
+type TourArgs = Pick<Coach.Props, "defaultActiveStep">;
+
+const snapshotParameters = {
+  layout: "fullscreen",
+  chromatic: { disable: false },
+};
+
+function TourPreview({ defaultActiveStep, placement }: TourArgs & BeaconArgs) {
+  const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
+
+  return (
+    <Coach
+      defaultActiveStep={defaultActiveStep}
+      steps={[
+        {
+          id: "welcome",
+          type: "dialog",
+          title: "Welcome to the dashboard",
+          description: "Take a quick tour to see what you can do here.",
+        },
+        {
+          id: "create",
+          type: "anchor",
+          anchorEl,
+          placement: "bottom",
+          title: "Create an item",
+          description: "Use this button to add an item to your dashboard.",
+        },
+        {
+          id: "finish",
+          type: "dialog",
+          title: "You’re ready to go",
+          description: "Finish the tour to return to your dashboard.",
+        },
+      ]}
+    >
+      <Button ref={setAnchorEl}>Create item</Button>
+      <Coach.Beacon anchorEl={anchorEl} placement={placement} />
+    </Coach>
+  );
+}
+
+/** The tour is closed, with a beacon next to the button that it highlights. */
+export const BeaconSnapshot: StoryObj<BeaconArgs> = {
+  render: (args) => <TourPreview {...args} />,
+  args: { placement: "right" },
+  parameters: { ...snapshotParameters, controls: { disable: true } },
+};
+
+/** An anchored step shows a beacon and an arrow pointing to it. */
+export const Anchor: StoryObj<TourArgs> = {
+  render: (args) => <TourPreview {...args} />,
+  args: { defaultActiveStep: 1 },
+  parameters: snapshotParameters,
+};
+
+/** A single-step tour opens in a centered dialog without a progress indicator. */
+export const Dialog: StoryObj = {
+  render: () => (
+    <Coach
+      defaultActiveStep={0}
+      steps={[
+        {
+          id: "overview",
+          type: "dialog",
+          title: "Your dashboard",
+          description: "Find your saved items and recent changes in one place.",
+        },
+      ]}
+    />
+  ),
+  parameters: snapshotParameters,
+};
+
+/** The first step shows progress and a Next button, but no Previous button. */
+export const FirstStep: StoryObj<TourArgs> = {
+  ...Anchor,
+  args: { defaultActiveStep: 0 },
+};
+
+/** The last step shows Previous and Finish buttons. */
+export const LastStep: StoryObj<TourArgs> = {
+  ...Anchor,
+  args: { defaultActiveStep: 2 },
+};
+
+/** Change which side of the button the beacon appears on before the tour opens. */
+export const BeaconPlacement: StoryObj<BeaconArgs> = {
+  ...BeaconSnapshot,
+  argTypes: {
+    placement: {
+      control: { type: "select" },
+      options: ["top", "right", "bottom", "left"],
+    },
+  },
+  parameters: { layout: "fullscreen", chromatic: { disable: true } },
 };
