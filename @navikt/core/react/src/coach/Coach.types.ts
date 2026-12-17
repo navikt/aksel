@@ -19,7 +19,37 @@ interface CoachStepContentContext {
 type CoachStepContent =
   React.ReactNode | ((context: CoachStepContentContext) => React.ReactNode);
 
-type CoachStepBase = {
+interface CoachStepAnchor {
+  /**
+   * Element the step points to, or a getter such as `() => targetRef.current`.
+   */
+  element: CoachAnchorElement;
+
+  /**
+   * Side of the anchor element where the beacon is shown while the step is open.
+   * The popup is placed next to the beacon, with an arrow pointing to it.
+   * Defaults to the side of `placement`, or `"right"`.
+   */
+  beaconPlacement?: CoachBeaconPlacement;
+  /**
+   * Distance in pixels to move the beacon outwards from the anchor's edge.
+   * @default 0
+   */
+  beaconOffset?: number;
+  /**
+   * Placement of the popup relative to the beacon.
+   * Flips to another side of the beacon when there is not enough space.
+   * Defaults to `beaconPlacement`.
+   */
+  placement?: Placement;
+  /**
+   * Distance in pixels between the beacon and the tip of the popup arrow.
+   * @default 4
+   */
+  offset?: number;
+}
+
+interface CoachStepItem {
   /**
    * Optional identifier for the coach step. Provide a unique id when the steps
    * array can change while the tour is open to preserve focus behavior.
@@ -63,54 +93,14 @@ type CoachStepBase = {
    * `null`, `undefined` and boolean results use the default layout.
    */
   content?: CoachStepContent;
-};
-
-interface CoachDialogStep {
   /**
-   * Dialog type coach step.
+   * Element the step points to, a getter such as `() => targetRef.current`,
+   * or an object with `element` and optional positioning settings.
+   * Getters run after commit when the step becomes active or the getter changes.
+   * The step is shown as a centered dialog if omitted or the element resolves to `null`.
    */
-  type: "dialog";
+  anchor?: CoachAnchorElement | CoachStepAnchor;
 }
-
-interface CoachAnchorStep {
-  /**
-   * Anchor type coach step.
-   */
-  type: "anchor";
-  /**
-   * Element the step points to, or a getter such as `() => targetRef.current`.
-   * A getter is evaluated after commit when the step becomes active or the
-   * getter changes. While the result is `null`, the step is shown as a centered dialog.
-   */
-  anchorEl: CoachAnchorElement;
-
-  /**
-   * Side of the anchor element where the beacon is shown while the step is open.
-   * The popup is placed next to the beacon, with an arrow pointing to it.
-   * Defaults to the side of `placement`, or `"right"`.
-   */
-  beaconPlacement?: CoachBeaconPlacement;
-  /**
-   * Distance in pixels to move the beacon outwards from the anchor's edge.
-   * @default 0
-   */
-  beaconOffset?: number;
-  /**
-   * Placement of the popup relative to the beacon.
-   * Flips to another side of the beacon when there is not enough space.
-   * Defaults to `beaconPlacement`.
-   */
-  placement?: Placement;
-  /**
-   * Distance in pixels between the beacon and the tip of the popup arrow.
-   * @default 4
-   */
-  offset?: number;
-}
-
-type CoachStepTarget = CoachDialogStep | CoachAnchorStep;
-
-type CoachStepItem = CoachStepBase & CoachStepTarget;
 
 interface CoachProps {
   /**
@@ -152,13 +142,10 @@ interface CoachProps {
 
 export type {
   CoachAnchorElement,
-  CoachAnchorStep,
   CoachBeaconPlacement,
-  CoachDialogStep,
   CoachProps,
-  CoachStepBase,
+  CoachStepAnchor,
   CoachStepContent,
   CoachStepContentContext,
   CoachStepItem,
-  CoachStepTarget,
 };

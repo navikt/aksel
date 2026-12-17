@@ -34,8 +34,14 @@ const CoachStepRendererInternal = ({
   } = useCoachContext();
   const stepId = step.id === undefined ? `index:${stepIndex}` : `id:${step.id}`;
   const modalContext = useModalContext(false);
+  const { anchor } = step;
+  // `nodeType` also recognizes elements from another window.
+  //  `anchor: buttonEl` → has nodeType, so it’s treated as a DOM element.
+  const hasAnchorOptions =
+    anchor !== null && typeof anchor === "object" && !("nodeType" in anchor);
+  const anchorOptions = hasAnchorOptions ? anchor : undefined;
   const { anchorElement, isAnchorResolved } = useCoachAnchor(
-    step,
+    hasAnchorOptions ? anchor.element : anchor,
     stepIndex,
     stepId,
   );
@@ -89,7 +95,7 @@ const CoachStepRendererInternal = ({
 
   // Anchor steps fall back to a centered Dialog if the ref is still empty after commit (so the tour isn't stuck).
   // While `!isAnchorResolved` (first render of an anchor step, e.g. <Coach> before its anchor), we return null below to avoid flashing a Dialog.
-  if (step.type === "dialog" || (isAnchorResolved && !anchorElement)) {
+  if (anchor === undefined || (isAnchorResolved && !anchorElement)) {
     return (
       <Dialog
         open={true}
@@ -126,7 +132,7 @@ const CoachStepRendererInternal = ({
     );
   }
 
-  if (step.type === "anchor" && anchorElement) {
+  if (anchorElement) {
     return (
       // Key by step identity so FocusBoundary remounts and re-runs initialFocus when moving between anchor steps.
       <Portal
@@ -150,9 +156,9 @@ const CoachStepRendererInternal = ({
               <CoachAnchor
                 ref={mergedStepRef}
                 anchor={anchorElement}
-                {...resolveAnchorPlacements(step)}
-                beaconOffset={step.beaconOffset ?? 0}
-                offset={step.offset ?? 4}
+                {...resolveAnchorPlacements(anchorOptions ?? {})}
+                beaconOffset={anchorOptions?.beaconOffset ?? 0}
+                offset={anchorOptions?.offset ?? 4}
                 data-coach-step-id={stepId}
                 role="dialog"
                 aria-labelledby={labelledBy}

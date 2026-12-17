@@ -49,12 +49,12 @@ const translations = {
 };
 
 const dialogSteps: CoachStepItem[] = [
-  { type: "dialog", title: "Welcome" },
-  { type: "dialog", title: "Features" },
-  { type: "dialog", title: "Finished" },
+  { title: "Welcome" },
+  { title: "Features" },
+  { title: "Finished" },
 ];
 
-const helpSteps: CoachStepItem[] = [{ type: "dialog", title: "Help" }];
+const helpSteps: CoachStepItem[] = [{ title: "Help" }];
 
 function Tour({
   steps,
@@ -365,8 +365,8 @@ export const KeyboardNavigation: Story = {
           {...args}
           steps={[
             dialogSteps[0],
-            { ...dialogSteps[1], type: "anchor", anchorEl },
-            { ...dialogSteps[2], type: "anchor", anchorEl },
+            { ...dialogSteps[1], anchor: anchorEl },
+            { ...dialogSteps[2], anchor: anchorEl },
           ]}
         />
       </>
@@ -490,8 +490,7 @@ export const NestedEscape: Story = {
             },
             {
               ...dialogSteps[2],
-              type: "anchor",
-              anchorEl,
+              anchor: anchorEl,
               content: makeContent(dialogSteps[2].title),
             },
           ]}
@@ -555,15 +554,17 @@ export const MixedSteps: StoryObj = {
             dialogSteps[0],
             {
               id: "first-anchor",
-              type: "anchor",
-              anchorEl: firstEl,
+              anchor: firstEl,
               title: "First anchor",
             },
             {
               id: "second-anchor",
-              type: "anchor",
-              anchorEl: secondEl,
-              placement: "bottom-start",
+              anchor: {
+                element: secondEl,
+                placement: "bottom-start",
+                beaconOffset: 6,
+                offset: 10,
+              },
               title: "Second anchor",
             },
             dialogSteps[2],
@@ -578,6 +579,7 @@ export const MixedSteps: StoryObj = {
     await clickNext(canvasElement, "Welcome");
 
     const anchor = await canvas.findByRole("dialog", { name: "First anchor" });
+    expect(anchor).toHaveAttribute("data-side");
     await waitFor(() =>
       expect(
         within(anchor).getByRole("button", { name: "Next" }),
@@ -588,6 +590,7 @@ export const MixedSteps: StoryObj = {
     await userEvent.click(within(anchor).getByRole("button", { name: "Next" }));
 
     const second = await canvas.findByRole("dialog", { name: "Second anchor" });
+    const secondTarget = getTargetButton(canvasElement, "Second target");
     expectLabelledByTitle(second, "Second anchor");
     await waitFor(() => {
       expect(second).toHaveAttribute("data-side", "bottom");
@@ -596,11 +599,12 @@ export const MixedSteps: StoryObj = {
         second,
         "beacon",
       ).getBoundingClientRect();
-      // Default offset (4) + arrow height (8) between beacon and popup.
-      expect(second.getBoundingClientRect().top).toBeCloseTo(
-        beaconRect.bottom + 12,
-        0,
+      expectNear(
+        beaconRect.top,
+        secondTarget.getBoundingClientRect().bottom + 6,
       );
+      // Configured offset (10) + arrow height (8) between beacon and popup.
+      expectNear(second.getBoundingClientRect().top, beaconRect.bottom + 18);
     });
 
     await userEvent.tab();
@@ -631,16 +635,18 @@ export const AnchorBeaconAndArrow: StoryObj = {
     const steps: CoachStepItem[] = [
       {
         id: "right",
-        type: "anchor",
-        anchorEl: centerEl,
-        beaconPlacement: "right",
+        anchor: {
+          element: centerEl,
+          beaconPlacement: "right",
+        },
         title: "Right beacon",
       },
       {
         id: "flipped",
-        type: "anchor",
-        anchorEl: topEl,
-        beaconPlacement: "top",
+        anchor: {
+          element: topEl,
+          beaconPlacement: "top",
+        },
         title: "Flipped popup",
       },
     ];
@@ -711,7 +717,6 @@ export const SingleStep: Story = {
     steps: [
       {
         id: "announcement",
-        type: "dialog",
         title: "Announcement",
         description: "This tour has one step.",
       },
@@ -821,7 +826,6 @@ export const CustomStepContent: StoryObj<
           steps={[
             {
               id: "direct",
-              type: "dialog",
               title: "Default title",
               description: "Default description",
               image: <svg role="img" aria-label="Illustration" />,
@@ -844,7 +848,6 @@ export const CustomStepContent: StoryObj<
             },
             {
               id: "callback",
-              type: "dialog",
               title: "Callback fallback title",
               content: ({ index }: CoachStepContentContext) => (
                 <>
@@ -868,20 +871,17 @@ export const CustomStepContent: StoryObj<
             },
             {
               id: "null-fallback",
-              type: "dialog",
               title: "Null fallback",
               content: null,
             },
             {
               id: "boolean-callback-fallback",
-              type: "dialog",
               title: "Boolean fallback",
               content: () => false,
             },
             {
               id: "anchor-custom",
-              type: "anchor",
-              anchorEl,
+              anchor: anchorEl,
               title: "Unused title",
               "aria-labelledby": "custom-anchor-label",
               content: (
@@ -1022,7 +1022,6 @@ export const CustomContentDynamicUpdates: StoryObj = {
       .slice(0, includeLastStep ? 3 : 2)
       .map((index) => ({
         id: `step-${index}`,
-        type: "dialog" as const,
         title: `Step ${index + 1}`,
         content: (context: CoachStepContentContext) => (
           <DynamicCustomStep
@@ -1145,8 +1144,7 @@ export const BeaconFocusFallback: StoryObj = {
         steps={[
           {
             id: "help",
-            type: "anchor",
-            anchorEl: () => targetRef.current,
+            anchor: () => targetRef.current,
             title: "Help",
           },
         ]}
@@ -1203,14 +1201,12 @@ export const AnchorInsideModal: StoryObj = {
             steps={[
               {
                 id: "modal",
-                type: "anchor",
-                anchorEl,
+                anchor: anchorEl,
                 title: "Modal anchor",
                 description: "Anchored inside a modal",
               },
               {
                 id: "modal-dialog",
-                type: "dialog",
                 title: "Modal dialog",
                 content: () => (
                   <>
@@ -1398,14 +1394,12 @@ export const AnchorFallback: StoryObj = {
           steps={[
             {
               id: "valid",
-              type: "anchor",
-              anchorEl: validEl,
+              anchor: validEl,
               title: "Valid anchor",
             },
             {
               id: "dynamic",
-              type: "anchor",
-              anchorEl: dynamicEl,
+              anchor: dynamicEl,
               title: "Dynamic step",
               content: (
                 <>

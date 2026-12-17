@@ -1,13 +1,10 @@
 import React, { useState } from "react";
 import type {
-  CoachAnchorStep,
-  CoachDialogStep,
   CoachProps,
-  CoachStepBase,
+  CoachStepAnchor,
   CoachStepContent,
   CoachStepContentContext,
   CoachStepItem,
-  CoachStepTarget,
 } from "../Coach.types";
 import { CoachBeacon } from "../beacon/CoachBeacon";
 import { CoachDescription } from "../description/CoachDescription";
@@ -71,8 +68,8 @@ const CoachRoot = (props: CoachProps) => {
  *
  * <Coach
  *   steps={[
- *     { type: "dialog", title: "Welcome!" },
- *     { type: "anchor", anchorEl: buttonEl, title: "Start here." },
+ *     { title: "Welcome!" },
+ *     { anchor: buttonEl, title: "Start here." },
  *   ]}
  * >
  *   <Button ref={setButtonEl}>Start</Button>
@@ -122,13 +119,10 @@ const Coach = Object.assign(CoachRoot, {
 // oxlint-disable-next-line typescript/no-namespace -- namespace merges types with component export
 export namespace Coach {
   export type Props = CoachProps;
-  export type AnchorStep = CoachAnchorStep;
-  export type DialogStep = CoachDialogStep;
-  export type StepBase = CoachStepBase;
+  export type StepAnchor = CoachStepAnchor;
   export type StepContent = CoachStepContent;
   export type StepContentContext = CoachStepContentContext;
   export type StepItem = CoachStepItem;
-  export type StepTarget = CoachStepTarget;
 
   // oxlint-disable-next-line typescript/no-namespace -- namespace merges sub-component types with Coach
   export namespace Title {

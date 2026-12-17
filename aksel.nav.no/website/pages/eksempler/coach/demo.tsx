@@ -13,32 +13,32 @@ const Example = () => {
         steps={[
           {
             id: "velkommen",
-            type: "dialog",
             title: "Velkommen til oppgavelisten!",
             description:
               "Her får du oversikt over oppgavene dine. Vi viser deg hvordan du legger til oppgaver og finner dem som gjenstår.",
           },
           {
             id: "opprett",
-            type: "anchor",
-            anchorEl: opprettEl,
-            placement: "bottom-end",
+            anchor: {
+              element: opprettEl,
+              placement: "bottom-end",
+            },
             title: "Legg til en oppgave",
             description:
               "Bruk denne knappen når du har noe nytt å gjøre. Etter omvisningen kan du prøve å legge til en oppgave selv.",
           },
           {
             id: "filtrer",
-            type: "anchor",
-            anchorEl: statusEl,
-            placement: "bottom-start",
+            anchor: {
+              element: statusEl,
+              placement: "bottom-start",
+            },
             title: "Se status på oppgavene",
             description:
               "I denne kolonnen kan du se statusen på oppgavene dine.",
           },
           {
             id: "ferdig",
-            type: "dialog",
             title: "Nå er du klar!",
             description: "Prøv å legge til en oppgave.",
           },

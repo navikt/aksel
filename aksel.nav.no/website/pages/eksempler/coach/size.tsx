@@ -13,15 +13,13 @@ const Example = () => {
         steps={[
           {
             id: "step-1",
-            type: "dialog",
             title: "Medium størrelse",
             description:
               "Dette er standard størrelse for dialogen i en Coach med normal padding og tekststørrelse.",
           },
           {
             id: "step-2",
-            type: "anchor",
-            anchorEl: mediumEl,
+            anchor: mediumEl,
             title: "Medium størrelse",
             description:
               "Dette er standard størrelse for anchor i en Coach med normal padding og tekststørrelse.",
@@ -35,7 +33,6 @@ const Example = () => {
         steps={[
           {
             id: "step-1",
-            type: "dialog",
             size: "small",
             title: "Liten størrelse",
             description:
@@ -43,9 +40,8 @@ const Example = () => {
           },
           {
             id: "step-2",
-            type: "anchor",
             size: "small",
-            anchorEl: smallEl,
+            anchor: smallEl,
             title: "Liten størrelse",
             description:
               "Dette er liten størrelse for anchor i en Coach med mindre padding og tekststørrelse.",

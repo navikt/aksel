@@ -56,7 +56,6 @@ const Example = () => {
       steps={[
         {
           id: "step-custom-format-dialog",
-          type: "dialog",
           title: "Ulikt format",
           description: "Denne dialogen har ulikt format fra standard.",
           content: ({ isFirst, isLast }) => (
@@ -70,8 +69,7 @@ const Example = () => {
         },
         {
           id: "step-custom-format-anchor",
-          type: "anchor",
-          anchorEl: buttonEl,
+          anchor: buttonEl,
           image: (
             <img
               src="/images/og/blogg/image-1.png"
@@ -99,8 +97,7 @@ const Example = () => {
         },
         {
           id: "step-standard-format",
-          type: "anchor",
-          anchorEl: buttonEl,
+          anchor: buttonEl,
           title: "Standard format",
           description: "Dette anchor-steget har standard format.",
         },

@@ -1,18 +1,17 @@
 import { useEffect, useState } from "react";
 import { useClientLayoutEffect } from "../../utils-external";
-import type { CoachAnchorElement, CoachStepItem } from "../Coach.types";
+import type { CoachAnchorElement } from "../Coach.types";
 
 /**
- * Resolves the active step's anchor element, scrolls it into view, and warns if missing.
+ * Resolves the active step's anchor element and scrolls it into view.
  */
 function useCoachAnchor(
-  step: CoachStepItem,
+  anchor: CoachAnchorElement | undefined,
   stepIndex: number,
   stepId: string,
 ) {
-  const isAnchorStep = step.type === "anchor";
-  const anchorEl = isAnchorStep ? step.anchorEl : null;
-  const key = isAnchorStep ? `${stepIndex}:${stepId}` : null;
+  const anchorEl = anchor ?? null;
+  const key = anchor !== undefined ? `${stepIndex}:${stepId}` : null;
 
   const [resolvedAnchor, setResolvedAnchor] = useState<{
     key: string;

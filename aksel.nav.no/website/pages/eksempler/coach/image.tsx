@@ -11,7 +11,6 @@ const Example = () => {
       steps={[
         {
           id: "step-dialog-with-image",
-          type: "dialog",
           title: "Dialog med bilde",
           description: "Denne dialogen har et bilde.",
           image: (
@@ -24,8 +23,7 @@ const Example = () => {
         },
         {
           id: "step-anchor-with-image-and-close",
-          type: "anchor",
-          anchorEl: buttonEl,
+          anchor: buttonEl,
           title: "Anchor med bilde",
           description:
             "Dette anchoret har et bilde, og en lukkeknapp øverst til høyre.",
@@ -39,8 +37,7 @@ const Example = () => {
         },
         {
           id: "step-anchor-with-image",
-          type: "anchor",
-          anchorEl: buttonEl,
+          anchor: buttonEl,
           title: "Anchor med bilde",
           description: "Dette anchoret har et bilde.",
           image: (

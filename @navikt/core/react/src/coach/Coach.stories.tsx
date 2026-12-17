@@ -46,15 +46,15 @@ export const CoachAnchor: StoryFn<typeof Coach> = () => {
       <Coach
         steps={[
           {
-            type: "anchor",
-            anchorEl: createEl,
+            anchor: createEl,
             title: "Create",
             description: "Start by creating a new item.",
           },
           {
-            type: "anchor",
-            anchorEl: reviewEl,
-            placement: "bottom-start",
+            anchor: {
+              element: reviewEl,
+              placement: "bottom-start",
+            },
             title: "Review",
             description: "Review your item before submitting it.",
           },
@@ -74,15 +74,12 @@ export const MissingAnchor: StoryFn<typeof Coach> = () => {
     <Coach
       steps={[
         {
-          type: "anchor",
-          anchorEl,
+          anchor: anchorEl,
           title: "Anchor",
           description: "This step has a valid anchor.",
         },
         {
-          type: "anchor",
-          anchorEl: null,
-          placement: "bottom-start",
+          anchor: null,
           title: "Missing anchor",
           description: "This step has a missing anchor.",
         },
@@ -104,12 +101,10 @@ export const CoachDialog: StoryFn<typeof Coach> = () => {
         onFinish={() => setFinished(true)}
         steps={[
           {
-            type: "dialog",
             title: "Welcome",
             description: "Welcome to the new experience.",
           },
           {
-            type: "dialog",
             title: "Changes",
             description: "Here is what changed since last time.",
           },
@@ -142,7 +137,6 @@ export const CoachMixed: StoryFn<typeof Coach> = () => {
       <Coach
         steps={[
           {
-            type: "dialog",
             size: "small",
             width: "small",
             image: (
@@ -155,9 +149,8 @@ export const CoachMixed: StoryFn<typeof Coach> = () => {
             description: "This tour takes 30 seconds.",
           },
           {
-            type: "anchor",
             size: "small",
-            anchorEl: dashboardEl,
+            anchor: dashboardEl,
             title: "Dashboard",
             description: "This tour takes 30 seconds.",
             image: (
@@ -168,9 +161,10 @@ export const CoachMixed: StoryFn<typeof Coach> = () => {
             ),
           },
           {
-            type: "anchor",
-            anchorEl: settingsEl,
-            placement: "left",
+            anchor: {
+              element: settingsEl,
+              placement: "left",
+            },
             width: "small",
             size: "small",
             title: "Settings",
@@ -195,15 +189,13 @@ export const SizeAndWidth: StoryObj<Pick<Coach.StepItem, "size" | "width">> = {
       <Coach
         steps={[
           {
-            type: "dialog",
             title: "This is a title",
             description: "This is some text",
             width: props.width,
             size: props.size,
           },
           {
-            type: "anchor",
-            anchorEl: buttonEl,
+            anchor: buttonEl,
             title: "This is a title",
             width: props.width,
             size: props.size,
@@ -245,12 +237,10 @@ export const CustomStepContent: StoryFn<typeof Coach> = () => {
     <Coach
       steps={[
         {
-          type: "dialog",
           title: "Default layout",
           description: "This step uses the standard layout.",
         },
         {
-          type: "dialog",
           title: "Direct custom content",
           content: (
             <>
@@ -270,8 +260,7 @@ export const CustomStepContent: StoryFn<typeof Coach> = () => {
           ),
         },
         {
-          type: "anchor",
-          anchorEl: buttonEl,
+          anchor: buttonEl,
           title: "Callback custom content",
           content: ({ isLast }) => (
             <>
@@ -340,7 +329,7 @@ export const Beacon: StoryObj<typeof CoachBeacon> = {
 
     return (
       <VStack padding="space-40" gap="space-64" align="start">
-        <Coach steps={[{ type: "dialog", title: "Explore the page" }]}>
+        <Coach steps={[{ title: "Explore the page" }]}>
           <ToggleGroup
             ref={setToggleGroupEl}
             defaultValue="lest"
@@ -444,8 +433,7 @@ export const A11yDemo: StoryObj<typeof CoachBeacon> = {
           steps={[
             {
               id: "info",
-              type: "anchor",
-              anchorEl: infoCardEl,
+              anchor: infoCardEl,
               title: "Viktig Coachmark-informasjon",
             },
           ]}
@@ -465,7 +453,7 @@ export const A11yDemo: StoryObj<typeof CoachBeacon> = {
 };
 
 type AnchorPlacementArgs = Pick<
-  Coach.AnchorStep,
+  Coach.StepAnchor,
   "beaconPlacement" | "placement" | "beaconOffset" | "offset"
 >;
 
@@ -489,11 +477,12 @@ export const AnchorPlacement: StoryObj<AnchorPlacementArgs> = {
           steps={[
             {
               id: "plassering",
-              type: "anchor",
-              anchorEl: buttonEl,
+              anchor: {
+                element: buttonEl,
+                ...args,
+              },
               title: "Plassering",
               description: "Pilen peker alltid mot beacon.",
-              ...args,
             },
           ]}
         >
@@ -543,8 +532,7 @@ export const SingleStepAnchor: StoryFn<typeof Coach> = () => {
       steps={[
         {
           id: "enkeltsteg",
-          type: "anchor",
-          anchorEl: buttonEl,
+          anchor: buttonEl,
           title: "Enkeltsteg",
           description: "Dette er en enkeltstående coachmark.",
         },
@@ -564,8 +552,7 @@ export const SingleStepCustomContent: StoryFn<typeof Coach> = () => {
       steps={[
         {
           id: "opprett",
-          type: "anchor",
-          anchorEl: buttonEl,
+          anchor: buttonEl,
           title: "Opprett ny",
           description: "Standardtekst som kan brukes eller overstyres.",
           content: (
@@ -613,8 +600,7 @@ export const CoachControlled: StoryFn<typeof Coach> = () => {
         steps={[
           {
             id: "kontrollert",
-            type: "anchor",
-            anchorEl: buttonEl,
+            anchor: buttonEl,
             title: "Kontrollert coach",
             description: "Denne coachen styres av state.",
           },
@@ -634,7 +620,6 @@ export const KeyboardNavigation: StoryFn<typeof Coach> = () => {
       steps={[
         {
           id: "step-1",
-          type: "dialog",
           size: "small",
           width: "small",
           image: (
@@ -648,9 +633,8 @@ export const KeyboardNavigation: StoryFn<typeof Coach> = () => {
         },
         {
           id: "step-2",
-          type: "anchor",
           size: "small",
-          anchorEl: dashboardEl,
+          anchor: dashboardEl,
           title: "Dashboard",
           description: <Search label="Search" />,
         },
@@ -679,21 +663,20 @@ function TourPreview({ defaultActiveStep, placement }: TourArgs & BeaconArgs) {
       steps={[
         {
           id: "welcome",
-          type: "dialog",
           title: "Welcome to the dashboard",
           description: "Take a quick tour to see what you can do here.",
         },
         {
           id: "create",
-          type: "anchor",
-          anchorEl,
-          placement: "bottom",
+          anchor: {
+            element: anchorEl,
+            placement: "bottom",
+          },
           title: "Create an item",
           description: "Use this button to add an item to your dashboard.",
         },
         {
           id: "finish",
-          type: "dialog",
           title: "You’re ready to go",
           description: "Finish the tour to return to your dashboard.",
         },
@@ -727,7 +710,6 @@ export const Dialog: StoryObj = {
       steps={[
         {
           id: "overview",
-          type: "dialog",
           title: "Your dashboard",
           description: "Find your saved items and recent changes in one place.",
         },

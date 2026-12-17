@@ -18,7 +18,7 @@ function createContext(
   return {
     showTour: true,
     onClose: vi.fn(),
-    currentStep: { id: "first", type: "dialog" as const, title: "First" },
+    currentStep: { id: "first", title: "First" },
     currentStepIndex: 0,
     totalSteps: 3,
     currentStepSize: "medium" as const,
@@ -33,44 +33,42 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe("Coach anchor warnings", () => {
-  test("does not evaluate a missing anchor getter until its step is active", () => {
+describe("Coach anchor fallback", () => {
+  test("does not evaluate an anchor getter until its step is active", async () => {
     const getAnchor = vi.fn(() => null);
     const steps: CoachStepItem[] = [
       {
         id: "missing-anchor",
-        type: "anchor",
-        anchorEl: getAnchor,
+        anchor: getAnchor,
         title: "Missing anchor",
       },
     ];
     const { rerender } = render(<Coach steps={steps} activeStep={null} />);
     expect(getAnchor).not.toHaveBeenCalled();
-    expect(consoleWarning).not.toHaveBeenCalled();
 
     rerender(<Coach steps={steps} activeStep={0} />);
     expect(getAnchor).toHaveBeenCalled();
-    expect(consoleWarning).toHaveBeenCalledWith(
-      'Coach step "missing-anchor" cannot find its anchor. Pass a mounted element as anchorEl before showing this step.',
-    );
+    const fallbackDialog = await screen.findByRole("dialog", {
+      name: "Missing anchor",
+    });
+    expect(fallbackDialog).not.toHaveAttribute("data-side");
   });
 
-  test("warns about a missing anchor only when the step is active", () => {
+  test("shows the fallback dialog for a null anchor", async () => {
     const steps: CoachStepItem[] = [
       {
         id: "missing-anchor",
-        type: "anchor",
-        anchorEl: null,
+        anchor: null,
         title: "Missing anchor",
       },
     ];
     const { rerender } = render(<Coach steps={steps} activeStep={null} />);
-    expect(consoleWarning).not.toHaveBeenCalled();
 
     rerender(<Coach steps={steps} activeStep={0} />);
-    expect(consoleWarning).toHaveBeenCalledWith(
-      'Coach step "missing-anchor" cannot find its anchor. Pass a mounted element as anchorEl before showing this step.',
-    );
+    const fallbackDialog = await screen.findByRole("dialog", {
+      name: "Missing anchor",
+    });
+    expect(fallbackDialog).not.toHaveAttribute("data-side");
   });
 
   test.each(["before", "after"] as const)(
@@ -82,9 +80,7 @@ describe("Coach anchor warnings", () => {
         const coach = (
           <Coach
             activeStep={0}
-            steps={[
-              { id: "target", type: "anchor", anchorEl, title: "Anchored" },
-            ]}
+            steps={[{ id: "target", anchor: anchorEl, title: "Anchored" }]}
           />
         );
         const anchor = (
@@ -123,8 +119,7 @@ describe("Coach anchor warnings", () => {
             steps={[
               {
                 id: "target",
-                type: "anchor",
-                anchorEl: getAnchor,
+                anchor: getAnchor,
                 title: "Anchored",
               },
             ]}
@@ -154,7 +149,7 @@ describe("Coach anchor warnings", () => {
     },
   );
 
-  test("updates the anchor when only anchorEl changes on a single-step Coach", async () => {
+  test("updates the anchor when its element changes", async () => {
     const firstRef = React.createRef<HTMLButtonElement>();
     const secondRef = React.createRef<HTMLButtonElement>();
 
@@ -168,9 +163,7 @@ describe("Coach anchor warnings", () => {
         </button>
         <Coach
           activeStep={0}
-          steps={[
-            { id: "target", type: "anchor", anchorEl, title: "Anchored" },
-          ]}
+          steps={[{ id: "target", anchor: anchorEl, title: "Anchored" }]}
         />
       </>
     );
@@ -233,8 +226,9 @@ describe("Coach anchor warnings", () => {
             steps={[
               {
                 id: "target",
-                type: "anchor",
-                anchorEl: getAnchor,
+                anchor: {
+                  element: getAnchor,
+                },
                 title: "Anchored",
               },
             ]}
@@ -288,8 +282,7 @@ describe("Coach anchor warnings", () => {
             steps={[
               {
                 id: "target",
-                type: "anchor",
-                anchorEl: () => targetRef.current,
+                anchor: () => targetRef.current,
                 title: "Anchored",
                 description,
               },
@@ -333,14 +326,12 @@ describe("Coach anchor warnings", () => {
           steps={[
             {
               id: "first",
-              type: "anchor",
-              anchorEl: getAnchor,
+              anchor: getAnchor,
               title: "First",
             },
             {
               id: "second",
-              type: "anchor",
-              anchorEl: getAnchor,
+              anchor: getAnchor,
               title: "Second",
             },
           ]}
@@ -361,8 +352,8 @@ describe("Coach invalid steps", () => {
     const firstContent = vi.fn(() => "First");
     const secondContent = vi.fn(() => "Second");
     const steps: CoachStepItem[] = [
-      { id: "first", type: "dialog", title: "First", content: firstContent },
-      { id: "second", type: "dialog", title: "Second", content: secondContent },
+      { id: "first", title: "First", content: firstContent },
+      { id: "second", title: "Second", content: secondContent },
     ];
     const { rerender } = render(<Coach steps={steps} activeStep={null} />);
 
@@ -407,7 +398,7 @@ describe("Coach invalid steps", () => {
       const content = vi.fn(() => "Custom content");
       render(
         <Coach
-          steps={[{ id: "first", type: "dialog", title: "First", content }]}
+          steps={[{ id: "first", title: "First", content }]}
           activeStep={step}
         />,
       );
@@ -422,8 +413,8 @@ describe("Coach invalid steps", () => {
   test("does not call content after steps shrink, and recovers when the step exists again", () => {
     const content = vi.fn(() => "SECOND");
     const steps: CoachStepItem[] = [
-      { id: "first", type: "dialog", title: "First" },
-      { id: "second", type: "dialog", title: "Second", content },
+      { id: "first", title: "First" },
+      { id: "second", title: "Second", content },
     ];
     const { rerender } = render(<Coach steps={steps} defaultActiveStep={1} />);
     expect(content).toHaveBeenCalledWith({
@@ -567,7 +558,7 @@ describe("Coach.Beacon", () => {
               setActiveStep(nextStep);
             }
           }}
-          steps={[{ id: "welcome", type: "dialog", title: "Welcome" }]}
+          steps={[{ id: "welcome", title: "Welcome" }]}
         >
           <button ref={setAnchorEl} type="button">
             Target
@@ -750,7 +741,6 @@ describe("missingTriggersWarning", () => {
 
   const step: CoachStepItem = {
     id: "current",
-    type: "dialog",
     title: "Current",
   };
 

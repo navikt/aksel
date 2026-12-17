@@ -13,15 +13,13 @@ const Example = () => {
         steps={[
           {
             id: "step-1",
-            type: "dialog",
             title: "Medium bredde",
             description:
               "Standard bredde for dialogen i en Coach for de fleste brukstilfeller.",
           },
           {
             id: "step-2",
-            type: "anchor",
-            anchorEl: mediumEl,
+            anchor: mediumEl,
             title: "Medium bredde",
             description:
               "Standard bredde for anchor i en Coach for de fleste brukstilfeller.",
@@ -35,16 +33,14 @@ const Example = () => {
         steps={[
           {
             id: "step-1",
-            type: "dialog",
             width: "small",
             title: "Liten bredde",
             description: "En smal bredde for dialogen i en Coach.",
           },
           {
             id: "step-2",
-            type: "anchor",
             width: "small",
-            anchorEl: smallEl,
+            anchor: smallEl,
             title: "Liten bredde",
             description: "En smal bredde for anchor i en Coach.",
           },

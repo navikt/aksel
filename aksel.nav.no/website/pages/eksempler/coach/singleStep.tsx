@@ -11,8 +11,7 @@ const Example = () => {
       steps={[
         {
           id: "opprett",
-          type: "anchor",
-          anchorEl: buttonEl,
+          anchor: buttonEl,
           title: "Coach med ett steg",
           description: "Denne coachen har kun ett steg.",
         },
