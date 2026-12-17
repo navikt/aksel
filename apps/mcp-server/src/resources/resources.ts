@@ -1,4 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp";
+import { performance } from "node:perf_hooks";
+import { logError } from "../helpers/log.js";
+import { recordResourceRead } from "../helpers/metrics.js";
 import type { McpResource } from "../types.js";
 import { docsIndexResource } from "./docs-index.js";
 import { iconsCatalogResource } from "./icons-catalog.js";
@@ -18,7 +21,30 @@ function setupResources(server: McpServer) {
       resource.name,
       resource.uri,
       { description: resource.description, mimeType: resource.mimeType },
-      resource.callback,
+      async (uri) => {
+        const started = performance.now();
+
+        try {
+          const result = await resource.callback(uri);
+          recordResourceRead(
+            resource.uri,
+            "ok",
+            (performance.now() - started) / 1000,
+          );
+          return result;
+        } catch (error) {
+          recordResourceRead(
+            resource.uri,
+            "error",
+            (performance.now() - started) / 1000,
+          );
+          logError("Resource read failed", {
+            resource: resource.uri,
+            error: error instanceof Error ? error.message : String(error),
+          });
+          throw error;
+        }
+      },
     );
   }
 }

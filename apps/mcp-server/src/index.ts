@@ -5,7 +5,14 @@ import express from "express";
 import { performance } from "node:perf_hooks";
 import pkg from "../package.json" with { type: "json" };
 import { logError, logInfo, logWarn } from "./helpers/log.js";
-import { recordHttpRequest, register } from "./helpers/metrics.js";
+import {
+  extractMcpMethods,
+  normalizeClientBucket,
+  recordHttpRequest,
+  recordMcpMethod,
+  recordSessionInitialized,
+  register,
+} from "./helpers/metrics.js";
 import { setupPrompts } from "./prompts/prompts.js";
 import { setupResources } from "./resources/resources.js";
 import { setupTools } from "./tools/tools.js";
@@ -84,6 +91,10 @@ app.all("/mcp", async (req, res) => {
     return;
   }
 
+  for (const method of extractMcpMethods(req.body)) {
+    recordMcpMethod(method);
+  }
+
   try {
     const transport = new StreamableHTTPServerTransport({
       /* Server is stateless */
@@ -106,6 +117,14 @@ app.all("/mcp", async (req, res) => {
 
     await server.connect(transport);
     await transport.handleRequest(req, res, req.body);
+
+    /* Only count handshakes accepted by the SDK; invalid initialize returns HTTP 200 with a JSON-RPC error. */
+    const clientVersion = server.server.getClientVersion();
+    if (clientVersion && res.statusCode < 400) {
+      recordSessionInitialized(
+        normalizeClientBucket(clientVersion.name, req.headers["user-agent"]),
+      );
+    }
   } catch (error) {
     logError("MCP request failed", {
       path: req.path,
