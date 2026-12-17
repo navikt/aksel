@@ -47,7 +47,7 @@ const MonthPickerTable = () => {
   };
 
   const [tabRoot, setTabRoot] = useState(
-    hasSelected ? selected : getRootFallback(),
+    hasSelected ? selected : getRootFallback,
   );
 
   // Track the year instead of comparing tabRoot, since tabRoot is undefined
