@@ -178,7 +178,6 @@ async function CachedArticle({
     pageData?.updateInfo?.lastVerified ??
     pageData?.publishedAt ??
     pageData?._updatedAt;
-  // oxlint-disable-next-line react/purity -- Server Component, rendered once per request.
   const diffInDays = differenceInDays(new Date(), new Date(verifiedDate));
   const outdated = diffInDays >= DEFAULT_OUTDATED_THRESHOLD;
 

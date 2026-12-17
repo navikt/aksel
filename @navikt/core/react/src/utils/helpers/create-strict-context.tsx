@@ -65,7 +65,7 @@ function createStrictContext<T>(options: {
   Context.displayName = name;
 
   function Provider({ children, ...context }: ProviderProps<T>) {
-    const value = React.useMemo(() => context, Object.values(context)) as T; // oxlint-disable-line react/exhaustive-deps, react/use-memo
+    const value = React.useMemo(() => context, Object.values(context)) as T; // oxlint-disable-line react/exhaustive-deps
 
     return <Context.Provider value={value}>{children}</Context.Provider>;
   }

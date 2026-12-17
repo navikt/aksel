@@ -1,4 +1,4 @@
-/* oxlint-disable react/exhaustive-deps -- Explained bellow */
+// oxlint-disable react/exhaustive-deps, react/globals react/immutability react/set-state-in-effect -- Explained below
 /**
  * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
