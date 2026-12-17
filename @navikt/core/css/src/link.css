@@ -54,3 +54,11 @@
     color: var(--ax-text-default);
   }
 }
+
+@media print {
+  .aksel-link {
+    display: inline;
+    padding: unset;
+    text-decoration: underline;
+  }
+}

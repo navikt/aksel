@@ -278,3 +278,11 @@
     stroke: canvastext;
   }
 }
+
+@media print {
+  .aksel-button[href] {
+    display: inline;
+    padding: unset;
+    text-decoration: underline;
+  }
+}
