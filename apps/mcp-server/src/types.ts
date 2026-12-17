@@ -22,6 +22,8 @@ type McpPrompt<T extends ZodInputSchema = ZodInputSchema> = {
 
 type ResourceResult = {
   contents: { uri: string; mimeType?: string; text: string }[];
+  /** Internal outcome for metrics; omitted from the MCP response. */
+  isError?: boolean;
 };
 
 type McpResource = {

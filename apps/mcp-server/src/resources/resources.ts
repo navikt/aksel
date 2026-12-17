@@ -25,10 +25,10 @@ function setupResources(server: McpServer) {
         const started = performance.now();
 
         try {
-          const result = await resource.callback(uri);
+          const { isError, ...result } = await resource.callback(uri);
           recordResourceRead(
             resource.uri,
-            "ok",
+            isError ? "error" : "ok",
             (performance.now() - started) / 1000,
           );
           return result;
