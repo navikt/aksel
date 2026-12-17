@@ -2,7 +2,7 @@ import { consoleWarning } from "../../utils/helpers/consoleWarning";
 import type { CoachStepItem } from "../Coach.types";
 
 function missingTriggersWarning(
-  activeStep: number,
+  activeStepIndex: number,
   stepsLength: number,
   currentStep: CoachStepItem,
   container: HTMLElement | null,
@@ -28,11 +28,11 @@ function missingTriggersWarning(
     ),
   );
 
-  const isFirstStep = activeStep === 0;
-  const isLastStep = activeStep === stepsLength - 1;
+  const isFirstStep = activeStepIndex === 0;
+  const isLastStep = activeStepIndex === stepsLength - 1;
   const stepLabel =
     currentStep.id === undefined
-      ? `Step ${activeStep + 1}`
+      ? `Step ${activeStepIndex + 1}`
       : `Step "${currentStep.id}"`;
 
   if (!isLastStep && !hasNextTrigger) {

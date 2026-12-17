@@ -58,28 +58,30 @@ const helpSteps: CoachStepItem[] = [{ title: "Help" }];
 
 function Tour({
   steps,
-  activeStep: initialStep = null,
-  onActiveStepChange,
+  activeStepIndex: initialStep = null,
+  onActiveStepIndexChange,
   onFinish,
 }: Pick<
   CoachProps,
-  "steps" | "activeStep" | "onActiveStepChange" | "onFinish"
+  "steps" | "activeStepIndex" | "onActiveStepIndexChange" | "onFinish"
 >) {
-  const [activeStep, setActiveStep] = useState<number | null>(initialStep);
+  const [activeStepIndex, setActiveStepIndex] = useState<number | null>(
+    initialStep,
+  );
 
-  const handleActiveStepChange = (nextStep: number | null) => {
-    setActiveStep(nextStep);
-    onActiveStepChange?.(nextStep);
+  const handleActiveStepIndexChange = (nextStep: number | null) => {
+    setActiveStepIndex(nextStep);
+    onActiveStepIndexChange?.(nextStep);
   };
 
   return (
     <>
-      <Button onClick={() => handleActiveStepChange(0)}>Start tour</Button>
+      <Button onClick={() => handleActiveStepIndexChange(0)}>Start tour</Button>
       <Coach
         steps={steps}
-        activeStep={activeStep}
+        activeStepIndex={activeStepIndex}
         translations={translations}
-        onActiveStepChange={handleActiveStepChange}
+        onActiveStepIndexChange={handleActiveStepIndexChange}
         onFinish={onFinish}
       />
     </>
@@ -132,7 +134,7 @@ async function clickNext(canvasElement: HTMLElement, title: string) {
 export const UncontrolledNavigation: Story = {
   args: {
     onFinish: fn(),
-    onActiveStepChange: fn(),
+    onActiveStepIndexChange: fn(),
     steps: dialogSteps,
   },
   render: (args) => {
@@ -140,8 +142,8 @@ export const UncontrolledNavigation: Story = {
     return (
       <Coach
         {...args}
-        activeStep={undefined}
-        defaultActiveStep={null}
+        activeStepIndex={undefined}
+        defaultActiveStepIndex={null}
         translations={translations}
       >
         <Button ref={setAnchorEl}>Target action</Button>
@@ -198,7 +200,7 @@ export const UncontrolledNavigation: Story = {
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
     await waitFor(() => expect(beacon).toHaveFocus());
     expect(args.onFinish).toHaveBeenCalledTimes(1);
-    expect(args.onActiveStepChange).toHaveBeenLastCalledWith(null);
+    expect(args.onActiveStepIndexChange).toHaveBeenLastCalledWith(null);
 
     // Dismissing on the last step via Close does not call onFinish.
     await userEvent.click(beacon);
@@ -218,25 +220,25 @@ export const UncontrolledNavigation: Story = {
 export const ControlledState: Story = {
   args: {
     steps: dialogSteps,
-    onActiveStepChange: fn(),
+    onActiveStepIndexChange: fn(),
     onFinish: fn(),
   },
   render: (args) => {
-    const [activeStep, setActiveStep] = useState<number | null>(null);
+    const [activeStepIndex, setActiveStepIndex] = useState<number | null>(null);
     const [rejectChanges, setRejectChanges] = useState(false);
     const [rejectClose, setRejectClose] = useState(false);
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
 
-    const handleActiveStepChange = (nextStep: number | null) => {
-      args.onActiveStepChange?.(nextStep);
+    const handleActiveStepIndexChange = (nextStep: number | null) => {
+      args.onActiveStepIndexChange?.(nextStep);
       if (nextStep === null) {
         if (!rejectClose) {
-          setActiveStep(null);
+          setActiveStepIndex(null);
         }
         return;
       }
-      if (!rejectChanges || activeStep === null) {
-        setActiveStep(nextStep);
+      if (!rejectChanges || activeStepIndex === null) {
+        setActiveStepIndex(nextStep);
       }
     };
 
@@ -260,8 +262,8 @@ export const ControlledState: Story = {
         </label>
         <Coach
           {...args}
-          activeStep={activeStep}
-          onActiveStepChange={handleActiveStepChange}
+          activeStepIndex={activeStepIndex}
+          onActiveStepIndexChange={handleActiveStepIndexChange}
           translations={translations}
         >
           <Button ref={setAnchorEl}>Target action</Button>
@@ -276,7 +278,7 @@ export const ControlledState: Story = {
 
     // Controlled open, Next, Previous, and Finish.
     await userEvent.click(beacon);
-    expect(args.onActiveStepChange).toHaveBeenLastCalledWith(0);
+    expect(args.onActiveStepIndexChange).toHaveBeenLastCalledWith(0);
     await clickNext(canvasElement, "Welcome");
     const second = await canvas.findByRole("dialog", { name: "Features" });
     await userEvent.click(
@@ -288,7 +290,7 @@ export const ControlledState: Story = {
     await userEvent.click(within(last).getByRole("button", { name: "Finish" }));
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
     expect(args.onFinish).toHaveBeenCalledTimes(1);
-    expect(args.onActiveStepChange).toHaveBeenLastCalledWith(null);
+    expect(args.onActiveStepIndexChange).toHaveBeenLastCalledWith(null);
 
     // Rejected step change stays on current step.
     await userEvent.click(
@@ -296,7 +298,7 @@ export const ControlledState: Story = {
     );
     await userEvent.click(beacon);
     await clickNext(canvasElement, "Welcome");
-    expect(args.onActiveStepChange).toHaveBeenLastCalledWith(1);
+    expect(args.onActiveStepIndexChange).toHaveBeenLastCalledWith(1);
     expect(canvas.getByRole("dialog", { name: "Welcome" })).toBeVisible();
     expect(canvas.queryByRole("dialog", { name: "Features" })).toBeNull();
     await userEvent.keyboard("{Escape}");
@@ -317,15 +319,15 @@ export const ControlledState: Story = {
       within(lockedLast).getByRole("button", { name: "Finish" }),
     );
     expect(args.onFinish).toHaveBeenCalledTimes(2);
-    expect(args.onActiveStepChange).toHaveBeenLastCalledWith(null);
+    expect(args.onActiveStepIndexChange).toHaveBeenLastCalledWith(null);
     expect(canvas.getByRole("dialog", { name: "Finished" })).toBe(lockedLast);
   },
 };
 
-export const DefaultActiveStep: Story = {
+export const DefaultActiveStepIndex: Story = {
   args: {
     steps: dialogSteps,
-    defaultActiveStep: 1,
+    defaultActiveStepIndex: 1,
   },
   render: (args) => {
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
@@ -351,8 +353,8 @@ export const DefaultActiveStep: Story = {
 
 export const KeyboardNavigation: Story = {
   args: {
-    activeStep: null,
-    onActiveStepChange: fn(),
+    activeStepIndex: null,
+    onActiveStepIndexChange: fn(),
     onFinish: fn(),
     steps: dialogSteps,
   },
@@ -389,7 +391,7 @@ export const KeyboardNavigation: Story = {
     // Arrow keys belong to step content and do not change steps.
     await userEvent.keyboard("{ArrowRight}");
     expect(canvas.getByRole("dialog", { name: "Welcome" })).toBeVisible();
-    expect(args.onActiveStepChange).toHaveBeenCalledTimes(1);
+    expect(args.onActiveStepIndexChange).toHaveBeenCalledTimes(1);
 
     await userEvent.keyboard("{Enter}");
     await expectFocusIn("Features", "Next");
@@ -399,14 +401,14 @@ export const KeyboardNavigation: Story = {
     await expectFocusIn("Features", "Next");
     await userEvent.keyboard("{Enter}");
     await expectFocusIn("Finished", "Finish");
-    expect(args.onActiveStepChange).toHaveBeenCalledTimes(5);
+    expect(args.onActiveStepIndexChange).toHaveBeenCalledTimes(5);
 
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
-    expect(args.onActiveStepChange).toHaveBeenLastCalledWith(null);
-    expect(args.onActiveStepChange).toHaveBeenCalledTimes(6);
+    expect(args.onActiveStepIndexChange).toHaveBeenLastCalledWith(null);
+    expect(args.onActiveStepIndexChange).toHaveBeenCalledTimes(6);
     await userEvent.keyboard("{Escape}");
-    expect(args.onActiveStepChange).toHaveBeenCalledTimes(6);
+    expect(args.onActiveStepIndexChange).toHaveBeenCalledTimes(6);
     expect(args.onFinish).not.toHaveBeenCalled();
   },
 };
@@ -465,8 +467,8 @@ function NestedEscapeContent({
 
 export const NestedEscape: Story = {
   args: {
-    activeStep: null,
-    onActiveStepChange: fn(),
+    activeStepIndex: null,
+    onActiveStepIndexChange: fn(),
     onFinish: fn(),
     steps: [],
   },
@@ -513,14 +515,14 @@ export const NestedEscape: Story = {
         expect(canvas.queryByText("Nested help content")).not.toBeVisible(),
       );
       expect(popup).toBeVisible();
-      expect(args.onActiveStepChange).toHaveBeenCalledTimes(stepIndex + 1);
+      expect(args.onActiveStepIndexChange).toHaveBeenCalledTimes(stepIndex + 1);
 
       await userEvent.click(
         within(popup).getByRole("textbox", { name: "Handles Escape" }),
       );
       await userEvent.keyboard("{Escape}");
       expect(popup).toBeVisible();
-      expect(args.onActiveStepChange).toHaveBeenCalledTimes(stepIndex + 1);
+      expect(args.onActiveStepIndexChange).toHaveBeenCalledTimes(stepIndex + 1);
 
       if (stepIndex === 0) {
         await userEvent.click(
@@ -533,8 +535,8 @@ export const NestedEscape: Story = {
     }
 
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
-    expect(args.onActiveStepChange).toHaveBeenCalledTimes(3);
-    expect(args.onActiveStepChange).toHaveBeenLastCalledWith(null);
+    expect(args.onActiveStepIndexChange).toHaveBeenCalledTimes(3);
+    expect(args.onActiveStepIndexChange).toHaveBeenLastCalledWith(null);
     expect(args.onFinish).not.toHaveBeenCalled();
   },
 };
@@ -548,8 +550,8 @@ export const MixedSteps: StoryObj = {
         <Button ref={setFirstEl}>First target</Button>
         <Button ref={setSecondEl}>Second target</Button>
         <Tour
-          activeStep={null}
-          onActiveStepChange={fn()}
+          activeStepIndex={null}
+          onActiveStepIndexChange={fn()}
           steps={[
             dialogSteps[0],
             {
@@ -665,7 +667,7 @@ export const AnchorBeaconAndArrow: StoryObj = {
           Top target
         </Button>
         <Coach
-          defaultActiveStep={0}
+          defaultActiveStepIndex={0}
           steps={steps}
           translations={translations}
         />
@@ -721,8 +723,8 @@ export const SingleStep: Story = {
         description: "This tour has one step.",
       },
     ],
-    activeStep: null,
-    onActiveStepChange: fn(),
+    activeStepIndex: null,
+    onActiveStepIndexChange: fn(),
     onFinish: fn(),
   },
   render: (args) => <Tour {...args} />,
@@ -807,11 +809,11 @@ export const DisabledNextInitialFocus: StoryObj = {
 };
 
 export const CustomStepContent: StoryObj<
-  Pick<CoachProps, "onFinish" | "onActiveStepChange">
+  Pick<CoachProps, "onFinish" | "onActiveStepIndexChange">
 > = {
   args: {
     onFinish: fn(),
-    onActiveStepChange: fn(),
+    onActiveStepIndexChange: fn(),
   },
   render: (args) => {
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
@@ -820,8 +822,8 @@ export const CustomStepContent: StoryObj<
       <>
         <Button ref={setAnchorEl}>Target</Button>
         <Tour
-          activeStep={null}
-          onActiveStepChange={args.onActiveStepChange}
+          activeStepIndex={null}
+          onActiveStepIndexChange={args.onActiveStepIndexChange}
           onFinish={args.onFinish}
           steps={[
             {
@@ -957,7 +959,7 @@ export const CustomStepContent: StoryObj<
     await userEvent.click(within(fifth).getByRole("button", { name: "Done" }));
     await waitFor(() => expect(canvas.queryByRole("dialog")).toBeNull());
     expect(args.onFinish).toHaveBeenCalledTimes(1);
-    expect(args.onActiveStepChange).toHaveBeenLastCalledWith(null);
+    expect(args.onActiveStepIndexChange).toHaveBeenLastCalledWith(null);
   },
 };
 
@@ -1033,7 +1035,9 @@ export const CustomContentDynamicUpdates: StoryObj = {
         ),
       }));
 
-    return <Coach activeStep={1} steps={steps} translations={translations} />;
+    return (
+      <Coach activeStepIndex={1} steps={steps} translations={translations} />
+    );
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

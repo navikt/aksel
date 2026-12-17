@@ -43,10 +43,10 @@ describe("Coach anchor fallback", () => {
         title: "Missing anchor",
       },
     ];
-    const { rerender } = render(<Coach steps={steps} activeStep={null} />);
+    const { rerender } = render(<Coach steps={steps} activeStepIndex={null} />);
     expect(getAnchor).not.toHaveBeenCalled();
 
-    rerender(<Coach steps={steps} activeStep={0} />);
+    rerender(<Coach steps={steps} activeStepIndex={0} />);
     expect(getAnchor).toHaveBeenCalled();
     const fallbackDialog = await screen.findByRole("dialog", {
       name: "Missing anchor",
@@ -62,9 +62,9 @@ describe("Coach anchor fallback", () => {
         title: "Missing anchor",
       },
     ];
-    const { rerender } = render(<Coach steps={steps} activeStep={null} />);
+    const { rerender } = render(<Coach steps={steps} activeStepIndex={null} />);
 
-    rerender(<Coach steps={steps} activeStep={0} />);
+    rerender(<Coach steps={steps} activeStepIndex={0} />);
     const fallbackDialog = await screen.findByRole("dialog", {
       name: "Missing anchor",
     });
@@ -79,7 +79,7 @@ describe("Coach anchor fallback", () => {
           React.useState<HTMLButtonElement | null>(null);
         const coach = (
           <Coach
-            activeStep={0}
+            activeStepIndex={0}
             steps={[{ id: "target", anchor: anchorEl, title: "Anchored" }]}
           />
         );
@@ -115,7 +115,7 @@ describe("Coach anchor fallback", () => {
       function Harness() {
         const coach = (
           <Coach
-            activeStep={0}
+            activeStepIndex={0}
             steps={[
               {
                 id: "target",
@@ -162,7 +162,7 @@ describe("Coach anchor fallback", () => {
           Second
         </button>
         <Coach
-          activeStep={0}
+          activeStepIndex={0}
           steps={[{ id: "target", anchor: anchorEl, title: "Anchored" }]}
         />
       </>
@@ -222,7 +222,7 @@ describe("Coach anchor fallback", () => {
             Second
           </button>
           <Coach
-            activeStep={0}
+            activeStepIndex={0}
             steps={[
               {
                 id: "target",
@@ -278,7 +278,7 @@ describe("Coach anchor fallback", () => {
             Target
           </button>
           <Coach
-            activeStep={0}
+            activeStepIndex={0}
             steps={[
               {
                 id: "target",
@@ -308,7 +308,7 @@ describe("Coach anchor fallback", () => {
     };
     const getAnchor = vi.fn(() => anchorRef.current);
 
-    const renderCoach = (activeStep: number) => (
+    const renderCoach = (activeStepIndex: number) => (
       <>
         <button
           ref={(element) => {
@@ -322,7 +322,7 @@ describe("Coach anchor fallback", () => {
           Target
         </button>
         <Coach
-          activeStep={activeStep}
+          activeStepIndex={activeStepIndex}
           steps={[
             {
               id: "first",
@@ -355,12 +355,12 @@ describe("Coach invalid steps", () => {
       { id: "first", title: "First", content: firstContent },
       { id: "second", title: "Second", content: secondContent },
     ];
-    const { rerender } = render(<Coach steps={steps} activeStep={null} />);
+    const { rerender } = render(<Coach steps={steps} activeStepIndex={null} />);
 
     expect(firstContent).not.toHaveBeenCalled();
     expect(secondContent).not.toHaveBeenCalled();
 
-    rerender(<Coach steps={steps} activeStep={0} />);
+    rerender(<Coach steps={steps} activeStepIndex={0} />);
     expect(firstContent).toHaveBeenCalledWith({
       index: 0,
       totalSteps: 2,
@@ -370,7 +370,7 @@ describe("Coach invalid steps", () => {
     expect(secondContent).not.toHaveBeenCalled();
 
     firstContent.mockClear();
-    rerender(<Coach steps={steps} activeStep={1} />);
+    rerender(<Coach steps={steps} activeStepIndex={1} />);
     expect(firstContent).not.toHaveBeenCalled();
     expect(secondContent).toHaveBeenCalledWith({
       index: 1,
@@ -381,11 +381,11 @@ describe("Coach invalid steps", () => {
   });
 
   test("warns for empty steps only when an active step is requested", () => {
-    const { rerender } = render(<Coach steps={[]} activeStep={null} />);
+    const { rerender } = render(<Coach steps={[]} activeStepIndex={null} />);
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(consoleWarning).not.toHaveBeenCalled();
 
-    rerender(<Coach steps={[]} activeStep={0} />);
+    rerender(<Coach steps={[]} activeStepIndex={0} />);
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(consoleWarning).toHaveBeenCalledWith(
       expect.stringContaining("cannot find a step at index 0 in 0 steps"),
@@ -399,7 +399,7 @@ describe("Coach invalid steps", () => {
       render(
         <Coach
           steps={[{ id: "first", title: "First", content }]}
-          activeStep={step}
+          activeStepIndex={step}
         />,
       );
       expect(content).not.toHaveBeenCalled();
@@ -416,7 +416,9 @@ describe("Coach invalid steps", () => {
       { id: "first", title: "First" },
       { id: "second", title: "Second", content },
     ];
-    const { rerender } = render(<Coach steps={steps} defaultActiveStep={1} />);
+    const { rerender } = render(
+      <Coach steps={steps} defaultActiveStepIndex={1} />,
+    );
     expect(content).toHaveBeenCalledWith({
       index: 1,
       totalSteps: 2,
@@ -425,13 +427,13 @@ describe("Coach invalid steps", () => {
     });
     content.mockClear();
 
-    rerender(<Coach steps={steps.slice(0, 1)} defaultActiveStep={1} />);
+    rerender(<Coach steps={steps.slice(0, 1)} defaultActiveStepIndex={1} />);
     expect(content).not.toHaveBeenCalled();
     expect(consoleWarning).toHaveBeenCalledWith(
       expect.stringContaining("index 1 in 1 steps"),
     );
 
-    rerender(<Coach steps={steps} defaultActiveStep={1} />);
+    rerender(<Coach steps={steps} defaultActiveStepIndex={1} />);
     expect(content).toHaveBeenCalledWith({
       index: 1,
       totalSteps: 2,
@@ -545,17 +547,19 @@ describe("Coach.Beacon", () => {
     const user = userEvent.setup();
 
     function ControlledCoach() {
-      const [activeStep, setActiveStep] = React.useState<number | null>(null);
+      const [activeStepIndex, setActiveStepIndex] = React.useState<
+        number | null
+      >(null);
       const [anchorEl, setAnchorEl] = React.useState<HTMLButtonElement | null>(
         null,
       );
 
       return (
         <Coach
-          activeStep={activeStep}
-          onActiveStepChange={(nextStep) => {
+          activeStepIndex={activeStepIndex}
+          onActiveStepIndexChange={(nextStep) => {
             if (nextStep !== 0) {
-              setActiveStep(nextStep);
+              setActiveStepIndex(nextStep);
             }
           }}
           steps={[{ id: "welcome", title: "Welcome" }]}
@@ -564,7 +568,7 @@ describe("Coach.Beacon", () => {
             Target
           </button>
           <Coach.Beacon anchorEl={anchorEl} aria-label="Show help" />
-          <button type="button" onClick={() => setActiveStep(0)}>
+          <button type="button" onClick={() => setActiveStepIndex(0)}>
             Start tour
           </button>
         </Coach>
@@ -573,7 +577,7 @@ describe("Coach.Beacon", () => {
 
     render(<ControlledCoach />);
 
-    // Beacon click is rejected by onActiveStepChange.
+    // Beacon click is rejected by onActiveStepIndexChange.
     await user.click(screen.getByLabelText("Show help"));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 

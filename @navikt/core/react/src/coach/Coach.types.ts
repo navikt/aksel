@@ -111,21 +111,21 @@ interface CoachProps {
    * Zero-based index of the active step, or `null` when the tour is closed.
    * When omitted, the active step is managed internally.
    */
-  /* TODO: Consider activeStepIndex */
-  activeStep?: number | null;
+  activeStepIndex?: number | null;
   /**
-   * Initial active step when uncontrolled. Use `null` to start closed.
+   * Zero-based index of the initial active step when uncontrolled. Use `null` to start closed.
    * @default null
    */
-  defaultActiveStep?: number | null;
+  defaultActiveStepIndex?: number | null;
   /**
-   * Called when the active step changes, or when the tour opens or closes.
+   * Called with the requested zero-based step index when the active step changes,
+   * or when the tour opens or closes.
    * Requests `0` when Coach.Beacon opens the tour and `null` when it closes.
    */
-  onActiveStepChange?: (step: number | null) => void;
+  onActiveStepIndexChange?: (stepIndex: number | null) => void;
   /**
    * Called when the final primary button or Coach.NextTrigger on the last step is activated.
-   * Not called when dismissed with Escape, Coach.CloseTrigger or by changing activeStep externally.
+   * Not called when dismissed with Escape, Coach.CloseTrigger or by changing activeStepIndex externally.
    */
   onFinish?: () => void;
   /**

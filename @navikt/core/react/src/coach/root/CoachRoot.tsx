@@ -22,8 +22,8 @@ import { useCoachState } from "./useCoachState";
 
 const CoachRoot = (props: CoachProps) => {
   const {
-    activeStep,
-    setActiveStep,
+    activeStepIndex,
+    setActiveStepIndex,
     currentStep,
     endTour,
     goToNextStep,
@@ -34,7 +34,7 @@ const CoachRoot = (props: CoachProps) => {
    * Of currentStep does not resolve, we treat the tour as closed.
    */
   const open = currentStep !== undefined;
-  const openTour = useCoachReturnFocus({ open, setActiveStep });
+  const openTour = useCoachReturnFocus({ open, setActiveStepIndex });
   const [titleId, setTitleId] = useState<string>();
 
   return (
@@ -44,7 +44,7 @@ const CoachRoot = (props: CoachProps) => {
       currentStepSize={currentStep?.size ?? "medium"}
       onClose={endTour}
       currentStep={currentStep ?? null}
-      currentStepIndex={activeStep ?? 0}
+      currentStepIndex={activeStepIndex ?? 0}
       totalSteps={props.steps.length}
       goToNextStep={goToNextStep}
       goToPreviousStep={goToPreviousStep}

@@ -5,16 +5,16 @@ import { withDsExample } from "@/web/examples/withDsExample";
 
 const Example = () => {
   const [opprettEl, setOpprettEl] = useState<HTMLButtonElement | null>(null);
-  const [activeStep, setActiveStep] = useState<number | null>(null);
+  const [activeStepIndex, setActiveStepIndex] = useState<number | null>(null);
 
   return (
     <>
-      <Button onClick={() => setActiveStep(0)} ref={setOpprettEl}>
+      <Button onClick={() => setActiveStepIndex(0)} ref={setOpprettEl}>
         Opprett oppgave
       </Button>
       <Coach
-        activeStep={activeStep}
-        onActiveStepChange={setActiveStep}
+        activeStepIndex={activeStepIndex}
+        onActiveStepIndexChange={setActiveStepIndex}
         steps={[
           {
             id: "velkommen",
@@ -48,5 +48,5 @@ export const Demo = {
 
 export const args: ExampleArgsT = {
   index: 7,
-  desc: "Du kan kontrollere aktivt steg ved å bruke `activeStep`- og `onActiveStepChange`-props på Coach-komponenten. Sett `activeStep` til et steg for å åpne omvisningen, eller til `null` for å lukke den.",
+  desc: "Du kan kontrollere aktivt steg ved å bruke `activeStepIndex` og `onActiveStepIndexChange`-props på Coach-komponenten. Sett `activeStepIndex` til indeksen til et steg (første steg er `0`) for å åpne omvisningen, eller til `null` for å lukke den.",
 };

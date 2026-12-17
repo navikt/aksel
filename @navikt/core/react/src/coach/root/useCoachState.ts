@@ -8,51 +8,52 @@ import type { CoachProps } from "../Coach.types";
  */
 function useCoachState({
   steps,
-  activeStep: activeStepProp,
-  defaultActiveStep = null,
-  onActiveStepChange,
+  activeStepIndex: activeStepIndexProp,
+  defaultActiveStepIndex = null,
+  onActiveStepIndexChange,
   onFinish,
 }: CoachProps) {
-  const [activeStep, setActiveStep] = useControllableState({
-    value: activeStepProp,
-    defaultValue: defaultActiveStep,
-    onChange: onActiveStepChange,
+  const [activeStepIndex, setActiveStepIndex] = useControllableState({
+    value: activeStepIndexProp,
+    defaultValue: defaultActiveStepIndex,
+    onChange: onActiveStepIndexChange,
   });
-  const currentStep = activeStep === null ? undefined : steps[activeStep];
+  const currentStep =
+    activeStepIndex === null ? undefined : steps[activeStepIndex];
 
   useEffect(() => {
-    if (activeStep !== null && !currentStep) {
+    if (activeStepIndex !== null && !currentStep) {
       consoleWarning(
-        `Coach cannot find a step at index ${activeStep} in ${steps.length} steps. Provide a non-empty steps array and a valid activeStep or defaultActiveStep index.`,
+        `Coach cannot find a step at index ${activeStepIndex} in ${steps.length} steps. Provide a non-empty steps array and a valid activeStepIndex or defaultActiveStepIndex.`,
       );
     }
-  }, [activeStep, currentStep, steps.length]);
+  }, [activeStepIndex, currentStep, steps.length]);
 
   const endTour = useCallback(() => {
-    setActiveStep(null);
-  }, [setActiveStep]);
+    setActiveStepIndex(null);
+  }, [setActiveStepIndex]);
 
   const goToNextStep = useCallback(() => {
-    if (activeStep === null) {
+    if (activeStepIndex === null) {
       return;
     }
-    if (activeStep === steps.length - 1) {
+    if (activeStepIndex === steps.length - 1) {
       onFinish?.();
       endTour();
       return;
     }
-    setActiveStep(activeStep + 1);
-  }, [activeStep, endTour, onFinish, setActiveStep, steps.length]);
+    setActiveStepIndex(activeStepIndex + 1);
+  }, [activeStepIndex, endTour, onFinish, setActiveStepIndex, steps.length]);
 
   const goToPreviousStep = useCallback(() => {
-    if (activeStep !== null && activeStep > 0) {
-      setActiveStep(activeStep - 1);
+    if (activeStepIndex !== null && activeStepIndex > 0) {
+      setActiveStepIndex(activeStepIndex - 1);
     }
-  }, [activeStep, setActiveStep]);
+  }, [activeStepIndex, setActiveStepIndex]);
 
   return {
-    activeStep,
-    setActiveStep,
+    activeStepIndex,
+    setActiveStepIndex,
     currentStep,
     endTour,
     goToNextStep,

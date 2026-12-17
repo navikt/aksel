@@ -437,7 +437,7 @@ export const A11yDemo: StoryObj<typeof CoachBeacon> = {
               title: "Viktig Coachmark-informasjon",
             },
           ]}
-          defaultActiveStep={0}
+          defaultActiveStepIndex={0}
         />
         <InfoCard ref={setInfoCardEl} data-color="info">
           <InfoCard.Header>
@@ -473,7 +473,7 @@ export const AnchorPlacement: StoryObj<AnchorPlacementArgs> = {
         }}
       >
         <Coach
-          defaultActiveStep={0}
+          defaultActiveStepIndex={0}
           steps={[
             {
               id: "plassering",
@@ -582,21 +582,21 @@ export const SingleStepCustomContent: StoryFn<typeof Coach> = () => {
 
 export const CoachControlled: StoryFn<typeof Coach> = () => {
   const [buttonEl, setButtonEl] = useState<HTMLButtonElement | null>(null);
-  const [activeStep, setActiveStep] = useState<number | null>(null);
+  const [activeStepIndex, setActiveStepIndex] = useState<number | null>(null);
 
   return (
     <>
       <Button
         ref={setButtonEl}
         onClick={() =>
-          setActiveStep((currentStep) => (currentStep === null ? 0 : null))
+          setActiveStepIndex((currentStep) => (currentStep === null ? 0 : null))
         }
       >
         Toggle tour
       </Button>
       <Coach
-        activeStep={activeStep}
-        onActiveStepChange={setActiveStep}
+        activeStepIndex={activeStepIndex}
+        onActiveStepIndexChange={setActiveStepIndex}
         steps={[
           {
             id: "kontrollert",
@@ -647,19 +647,22 @@ export const KeyboardNavigation: StoryFn<typeof Coach> = () => {
 };
 
 type BeaconArgs = Pick<Coach.Beacon.Props, "placement">;
-type TourArgs = Pick<Coach.Props, "defaultActiveStep">;
+type TourArgs = Pick<Coach.Props, "defaultActiveStepIndex">;
 
 const snapshotParameters = {
   layout: "fullscreen",
   chromatic: { disable: false },
 };
 
-function TourPreview({ defaultActiveStep, placement }: TourArgs & BeaconArgs) {
+function TourPreview({
+  defaultActiveStepIndex,
+  placement,
+}: TourArgs & BeaconArgs) {
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
 
   return (
     <Coach
-      defaultActiveStep={defaultActiveStep}
+      defaultActiveStepIndex={defaultActiveStepIndex}
       steps={[
         {
           id: "welcome",
@@ -698,7 +701,7 @@ export const BeaconSnapshot: StoryObj<BeaconArgs> = {
 /** An anchored step shows a beacon and an arrow pointing to it. */
 export const Anchor: StoryObj<TourArgs> = {
   render: (args) => <TourPreview {...args} />,
-  args: { defaultActiveStep: 1 },
+  args: { defaultActiveStepIndex: 1 },
   parameters: snapshotParameters,
 };
 
@@ -706,7 +709,7 @@ export const Anchor: StoryObj<TourArgs> = {
 export const Dialog: StoryObj = {
   render: () => (
     <Coach
-      defaultActiveStep={0}
+      defaultActiveStepIndex={0}
       steps={[
         {
           id: "overview",
@@ -722,13 +725,13 @@ export const Dialog: StoryObj = {
 /** The first step shows progress and a Next button, but no Previous button. */
 export const FirstStep: StoryObj<TourArgs> = {
   ...Anchor,
-  args: { defaultActiveStep: 0 },
+  args: { defaultActiveStepIndex: 0 },
 };
 
 /** The last step shows Previous and Finish buttons. */
 export const LastStep: StoryObj<TourArgs> = {
   ...Anchor,
-  args: { defaultActiveStep: 2 },
+  args: { defaultActiveStepIndex: 2 },
 };
 
 /** Change which side of the button the beacon appears on before the tour opens. */
