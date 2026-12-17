@@ -165,6 +165,7 @@ const CoachStepRendererInternal = ({
               asChild
               onEscapeKeyDown={handleEscapeKeyDown}
               safeZone={{ anchor: anchorElement }}
+              onDismiss={() => onClose()}
             >
               <CoachAnchor
                 ref={mergedStepRef}
