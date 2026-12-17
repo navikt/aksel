@@ -47,6 +47,22 @@
   animation-delay: 0s, var(--__axc-progress-bar-simulated);
 }
 
+@media print {
+  .aksel-progress-bar {
+    height: auto;
+    min-width: 0;
+    overflow: visible;
+  }
+
+  .aksel-progress-bar__foreground {
+    display: none;
+  }
+
+  .aksel-progress-bar:not([aria-hidden="true"])::after {
+    content: attr(aria-valuetext);
+  }
+}
+
 /* aksel-progress-bar-indeterminate wave animation */
 @keyframes aksel-progress-bar-indeterminate {
   0% {

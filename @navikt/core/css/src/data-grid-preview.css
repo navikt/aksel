@@ -173,6 +173,16 @@
   }
 }
 
+@media print {
+  .aksel-data-table__border-wrapper {
+    border: 1px solid var(--ax-border-neutral-subtle);
+
+    &::after {
+      content: none;
+    }
+  }
+}
+
 .aksel-data-table {
   border-collapse: collapse;
   border-spacing: 0;
