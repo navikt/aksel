@@ -71,8 +71,8 @@ const CoachRoot = (props: CoachProps) => {
  *
  * <Coach
  *   steps={[
- *     { id: "welcome", type: "dialog", title: "Welcome!" },
- *     { id: "start", type: "anchor", anchorEl: buttonEl, title: "Start here." },
+ *     { type: "dialog", title: "Welcome!" },
+ *     { type: "anchor", anchorEl: buttonEl, title: "Start here." },
  *   ]}
  * >
  *   <Button ref={setButtonEl}>Start</Button>

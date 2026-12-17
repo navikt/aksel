@@ -46,14 +46,12 @@ export const CoachAnchor: StoryFn<typeof Coach> = () => {
       <Coach
         steps={[
           {
-            id: "step-1",
             type: "anchor",
             anchorEl: createEl,
             title: "Create",
             description: "Start by creating a new item.",
           },
           {
-            id: "step-2",
             type: "anchor",
             anchorEl: reviewEl,
             placement: "bottom-start",
@@ -76,14 +74,12 @@ export const MissingAnchor: StoryFn<typeof Coach> = () => {
     <Coach
       steps={[
         {
-          id: "step-1",
           type: "anchor",
           anchorEl,
           title: "Anchor",
           description: "This step has a valid anchor.",
         },
         {
-          id: "step-2",
           type: "anchor",
           anchorEl: null,
           placement: "bottom-start",
@@ -108,13 +104,11 @@ export const CoachDialog: StoryFn<typeof Coach> = () => {
         onFinish={() => setFinished(true)}
         steps={[
           {
-            id: "step-1",
             type: "dialog",
             title: "Welcome",
             description: "Welcome to the new experience.",
           },
           {
-            id: "step-2",
             type: "dialog",
             title: "Changes",
             description: "Here is what changed since last time.",
@@ -148,7 +142,6 @@ export const CoachMixed: StoryFn<typeof Coach> = () => {
       <Coach
         steps={[
           {
-            id: "step-1",
             type: "dialog",
             size: "small",
             width: "small",
@@ -162,7 +155,6 @@ export const CoachMixed: StoryFn<typeof Coach> = () => {
             description: "This tour takes 30 seconds.",
           },
           {
-            id: "step-2",
             type: "anchor",
             size: "small",
             anchorEl: dashboardEl,
@@ -176,7 +168,6 @@ export const CoachMixed: StoryFn<typeof Coach> = () => {
             ),
           },
           {
-            id: "step-3",
             type: "anchor",
             anchorEl: settingsEl,
             placement: "left",
@@ -204,7 +195,6 @@ export const SizeAndWidth: StoryObj<Pick<Coach.StepItem, "size" | "width">> = {
       <Coach
         steps={[
           {
-            id: "render_step",
             type: "dialog",
             title: "This is a title",
             description: "This is some text",
@@ -212,7 +202,6 @@ export const SizeAndWidth: StoryObj<Pick<Coach.StepItem, "size" | "width">> = {
             size: props.size,
           },
           {
-            id: "render_step_2",
             type: "anchor",
             anchorEl: buttonEl,
             title: "This is a title",
@@ -256,13 +245,11 @@ export const CustomStepContent: StoryFn<typeof Coach> = () => {
     <Coach
       steps={[
         {
-          id: "default",
           type: "dialog",
           title: "Default layout",
           description: "This step uses the standard layout.",
         },
         {
-          id: "direct",
           type: "dialog",
           content: (
             <>
@@ -282,7 +269,6 @@ export const CustomStepContent: StoryFn<typeof Coach> = () => {
           ),
         },
         {
-          id: "callback",
           type: "anchor",
           anchorEl: buttonEl,
           content: ({ isLast }) => (
@@ -353,9 +339,7 @@ export const Beacon: StoryObj<typeof CoachBeacon> = {
 
     return (
       <VStack padding="space-40" gap="space-64" align="start">
-        <Coach
-          steps={[{ id: "explore", type: "dialog", title: "Explore the page" }]}
-        >
+        <Coach steps={[{ type: "dialog", title: "Explore the page" }]}>
           <ToggleGroup
             ref={setToggleGroupEl}
             defaultValue="lest"

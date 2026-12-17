@@ -49,14 +49,12 @@ const translations = {
 };
 
 const dialogSteps: CoachStepItem[] = [
-  { id: "welcome", type: "dialog", title: "Welcome" },
-  { id: "features", type: "dialog", title: "Features" },
-  { id: "finished", type: "dialog", title: "Finished" },
+  { type: "dialog", title: "Welcome" },
+  { type: "dialog", title: "Features" },
+  { type: "dialog", title: "Finished" },
 ];
 
-const helpSteps: CoachStepItem[] = [
-  { id: "help", type: "dialog", title: "Help" },
-];
+const helpSteps: CoachStepItem[] = [{ type: "dialog", title: "Help" }];
 
 function Tour({
   steps,

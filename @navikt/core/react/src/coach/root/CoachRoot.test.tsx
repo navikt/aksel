@@ -739,7 +739,7 @@ describe("Coach.Progress", () => {
 
 describe("missingTriggersWarning", () => {
   function createPopup({
-    id = "current",
+    id = "id:current",
     next = false,
     previous = false,
     close = false,
@@ -790,7 +790,7 @@ describe("missingTriggersWarning", () => {
   ])(
     "requires $triggers on step $index of $total",
     ({ index, total, triggers }) => {
-      missingTriggersWarning(index, total, step, createPopup());
+      missingTriggersWarning(index, total, step, createPopup(), "id:current");
 
       expect(consoleWarning).toHaveBeenCalledTimes(triggers.length);
       for (const trigger of triggers) {
@@ -814,6 +814,7 @@ describe("missingTriggersWarning", () => {
       configuration.total,
       step,
       createPopup(configuration),
+      "id:current",
     );
 
     expect(consoleWarning).not.toHaveBeenCalled();
@@ -825,7 +826,13 @@ describe("missingTriggersWarning", () => {
         Unrelated next
       </button>,
     );
-    missingTriggersWarning(0, 1, step, createPopup({ topClose: true }));
+    missingTriggersWarning(
+      0,
+      1,
+      step,
+      createPopup({ topClose: true }),
+      "id:current",
+    );
 
     expect(consoleWarning).toHaveBeenCalledWith(
       expect.stringContaining("<Coach.CloseTrigger>"),
@@ -834,14 +841,20 @@ describe("missingTriggersWarning", () => {
 
   test("ignores null, unmounted, and previous-step popups", () => {
     const { unmount } = render(
-      <div role="dialog" data-coach-step-id={step.id} />,
+      <div role="dialog" data-coach-step-id="id:current" />,
     );
     const detached = screen.getByRole("dialog");
     unmount();
 
-    missingTriggersWarning(0, 3, step, null);
-    missingTriggersWarning(0, 3, step, detached);
-    missingTriggersWarning(1, 3, step, createPopup({ id: "previous" }));
+    missingTriggersWarning(0, 3, step, null, "id:current");
+    missingTriggersWarning(0, 3, step, detached, "id:current");
+    missingTriggersWarning(
+      1,
+      3,
+      step,
+      createPopup({ id: "id:previous" }),
+      "id:current",
+    );
 
     expect(consoleWarning).not.toHaveBeenCalled();
   });

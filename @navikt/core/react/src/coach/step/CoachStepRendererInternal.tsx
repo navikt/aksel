@@ -32,8 +32,13 @@ const CoachStepRendererInternal = ({
     titleId,
     onClose,
   } = useCoachContext();
+  const stepId = step.id === undefined ? `index:${stepIndex}` : `id:${step.id}`;
   const modalContext = useModalContext(false);
-  const { anchorElement, isAnchorResolved } = useCoachAnchor(step, stepIndex);
+  const { anchorElement, isAnchorResolved } = useCoachAnchor(
+    step,
+    stepIndex,
+    stepId,
+  );
 
   // Keep both a ref (for synchronous focus/key callbacks during mount) and state (so the warning effect re-runs when attached).
   const [stepElement, setStepElement] = useState<HTMLElement | null>(null);
@@ -41,8 +46,8 @@ const CoachStepRendererInternal = ({
   const mergedStepRef = useMergeRefs(stepRef, setStepElement);
 
   useEffect(() => {
-    missingTriggersWarning(stepIndex, totalSteps, step, stepElement);
-  }, [stepIndex, totalSteps, step, stepElement]);
+    missingTriggersWarning(stepIndex, totalSteps, step, stepElement, stepId);
+  }, [stepIndex, totalSteps, step, stepElement, stepId]);
 
   const handleEscapeKeyDown = (event: Event) => {
     if (event.defaultPrevented) {
@@ -54,8 +59,8 @@ const CoachStepRendererInternal = ({
   };
 
   const getInitialFocus = useCallback(
-    () => focusInitialStepTrigger(stepRef.current, step.id),
-    [step.id],
+    () => focusInitialStepTrigger(stepRef.current, stepId),
+    [stepId],
   );
 
   const contentContext: CoachStepContentContext = {
@@ -93,13 +98,13 @@ const CoachStepRendererInternal = ({
         }}
       >
         <Dialog.Popup
-          // Key by step.id so the focus boundary remounts and moves initial focus on each step change.
-          key={step.id}
+          // Key by step identity so the focus boundary remounts on each step change.
+          key={stepId}
           // Keep focus trapped without locking scroll, so dialog-to-anchor transitions can scroll freely.
           modal="trap-focus"
           withBackdrop
           ref={mergedStepRef}
-          data-coach-step-id={step.id}
+          data-coach-step-id={stepId}
           initialFocusTo={getInitialFocus}
           returnFocusTo={disableReturnFocus}
           width={stepWidth}
@@ -119,9 +124,9 @@ const CoachStepRendererInternal = ({
 
   if (step.type === "anchor" && anchorElement) {
     return (
-      // Key by step.id so FocusBoundary remounts and re-runs initialFocus when moving between anchor steps.
+      // Key by step identity so FocusBoundary remounts and re-runs initialFocus when moving between anchor steps.
       <Portal
-        key={step.id}
+        key={stepId}
         className="aksel-coach__portal"
         rootElement={modalContext?.modalRef.current}
       >
@@ -144,7 +149,7 @@ const CoachStepRendererInternal = ({
                 {...resolveAnchorPlacements(step)}
                 beaconOffset={step.beaconOffset ?? 0}
                 offset={step.offset ?? 4}
-                data-coach-step-id={step.id}
+                data-coach-step-id={stepId}
                 role="dialog"
                 aria-labelledby={labelledBy}
                 aria-modal={true}

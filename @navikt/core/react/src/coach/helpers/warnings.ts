@@ -6,11 +6,12 @@ function missingTriggersWarning(
   stepsLength: number,
   currentStep: CoachStepItem,
   container: HTMLElement | null,
+  stepId: string,
 ) {
   // Ignore detached popups and the previous step's popup during transitions.
   if (
     !container?.isConnected ||
-    container.getAttribute("data-coach-step-id") !== currentStep.id
+    container.getAttribute("data-coach-step-id") !== stepId
   ) {
     return;
   }
@@ -29,22 +30,26 @@ function missingTriggersWarning(
 
   const isFirstStep = activeStep === 0;
   const isLastStep = activeStep === stepsLength - 1;
+  const stepLabel =
+    currentStep.id === undefined
+      ? `Step ${activeStep + 1}`
+      : `Step "${currentStep.id}"`;
 
   if (!isLastStep && !hasNextTrigger) {
     consoleWarning(
-      `Step "${currentStep.id}" is missing a <Coach.NextTrigger>. Steps that are not the last step should have a next trigger to allow navigation.`,
+      `${stepLabel} is missing a <Coach.NextTrigger>. Steps that are not the last step should have a next trigger to allow navigation.`,
     );
   }
 
   if (!isFirstStep && !hasPreviousTrigger) {
     consoleWarning(
-      `Step "${currentStep.id}" is missing a <Coach.PreviousTrigger>. Steps that are not the first step should have a previous trigger to allow navigation.`,
+      `${stepLabel} is missing a <Coach.PreviousTrigger>. Steps that are not the first step should have a previous trigger to allow navigation.`,
     );
   }
 
   if (isLastStep && !hasNextTrigger && !hasCloseTrigger) {
     consoleWarning(
-      `Step "${currentStep.id}" is missing a <Coach.NextTrigger> or <Coach.CloseTrigger>. The last step should have a next trigger to finish or a close trigger to dismiss the tour.`,
+      `${stepLabel} is missing a <Coach.NextTrigger> or <Coach.CloseTrigger>. The last step should have a next trigger to finish or a close trigger to dismiss the tour.`,
     );
   }
 }

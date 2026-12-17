@@ -5,10 +5,14 @@ import type { CoachAnchorElement, CoachStepItem } from "../Coach.types";
 /**
  * Resolves the active step's anchor element, scrolls it into view, and warns if missing.
  */
-function useCoachAnchor(step: CoachStepItem, stepIndex: number) {
+function useCoachAnchor(
+  step: CoachStepItem,
+  stepIndex: number,
+  stepId: string,
+) {
   const isAnchorStep = step.type === "anchor";
   const anchorEl = isAnchorStep ? step.anchorEl : null;
-  const key = isAnchorStep ? `${stepIndex}:${step.id}` : null;
+  const key = isAnchorStep ? `${stepIndex}:${stepId}` : null;
 
   const [resolvedAnchor, setResolvedAnchor] = useState<{
     key: string;

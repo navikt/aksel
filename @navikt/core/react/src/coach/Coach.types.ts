@@ -21,9 +21,10 @@ type CoachStepContent =
 
 type CoachStepBase = {
   /**
-   * Unique identifier for the coach step.
+   * Optional identifier for the coach step. Provide a unique id when the steps
+   * array can change while the tour is open to preserve focus behavior.
    */
-  id: string;
+  id?: string;
   /**
    * Updates sizing used internally in component-layout.
    * @default "medium"
