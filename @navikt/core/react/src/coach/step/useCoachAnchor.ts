@@ -7,11 +7,10 @@ import type { CoachAnchorElement } from "../Coach.types";
  */
 function useCoachAnchor(
   anchor: CoachAnchorElement | undefined,
-  stepIndex: number,
   stepId: string,
 ) {
   const anchorEl = anchor ?? null;
-  const key = anchor !== undefined ? `${stepIndex}:${stepId}` : null;
+  const key = anchor !== undefined ? stepId : null;
 
   const [resolvedAnchor, setResolvedAnchor] = useState<{
     key: string;

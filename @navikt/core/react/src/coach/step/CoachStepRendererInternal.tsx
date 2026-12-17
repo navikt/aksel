@@ -42,7 +42,6 @@ const CoachStepRendererInternal = ({
   const anchorOptions = hasAnchorOptions ? anchor : undefined;
   const { anchorElement, isAnchorResolved } = useCoachAnchor(
     hasAnchorOptions ? anchor.element : anchor,
-    stepIndex,
     stepId,
   );
 

@@ -1070,6 +1070,83 @@ export const CustomContentDynamicUpdates: StoryObj = {
   },
 };
 
+function ReindexedAnchorContent({
+  onRemovePreviousStep,
+}: {
+  onRemovePreviousStep: () => void;
+}) {
+  const [value, setValue] = useState("");
+
+  return (
+    <>
+      <Coach.Title>Stable anchor</Coach.Title>
+      <label>
+        Persistent value
+        <input
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+        />
+      </label>
+      <Button onClick={onRemovePreviousStep}>Remove previous step</Button>
+    </>
+  );
+}
+
+export const StableAnchorAfterPreviousStepRemoval: StoryObj = {
+  render: () => {
+    const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
+    const [includePreviousStep, setIncludePreviousStep] = useState(true);
+    const [activeStepIndex, setActiveStepIndex] = useState<number | null>(1);
+    const steps: CoachStepItem[] = [
+      ...(includePreviousStep
+        ? [{ id: "previous", title: "Previous step" }]
+        : []),
+      {
+        id: "stable-anchor",
+        anchor: anchorEl,
+        title: "Stable anchor",
+        content: (
+          <ReindexedAnchorContent
+            onRemovePreviousStep={() => {
+              setIncludePreviousStep(false);
+              setActiveStepIndex(0);
+            }}
+          />
+        ),
+      },
+    ];
+
+    return (
+      <>
+        <Button ref={setAnchorEl}>Anchor</Button>
+        <Coach
+          activeStepIndex={activeStepIndex}
+          steps={steps}
+          translations={translations}
+        />
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const popup = await canvas.findByRole("dialog", { name: "Stable anchor" });
+    await waitFor(() => expect(popup).toHaveAttribute("data-side"));
+
+    const input = within(popup).getByRole("textbox", {
+      name: "Persistent value",
+    });
+    await userEvent.type(input, "keep this value");
+    await userEvent.click(
+      within(popup).getByRole("button", { name: "Remove previous step" }),
+    );
+
+    expect(canvas.getByRole("dialog", { name: "Stable anchor" })).toBe(popup);
+    expect(
+      within(popup).getByRole("textbox", { name: "Persistent value" }),
+    ).toHaveValue("keep this value");
+  },
+};
+
 async function expectBeaconOnRightEdge(
   beacon: HTMLElement,
   anchor: HTMLElement,
