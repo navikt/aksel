@@ -2,15 +2,12 @@ import React, { forwardRef } from "react";
 import { BodyShort } from "../../typography";
 import { cl } from "../../utils/helpers";
 import { useI18n } from "../../utils/i18n/i18n.hooks";
-import type { ComponentTranslation } from "../../utils/i18n/i18n.types";
 import { useCoachContext } from "../root/CoachRoot.context";
 
-interface CoachProgressProps extends Omit<
+type CoachProgressProps = Omit<
   React.HTMLAttributes<HTMLParagraphElement>,
   "children"
-> {
-  translations?: ComponentTranslation<"Coach">;
-}
+>;
 
 /**
  * @see 🏷️ {@link CoachProgressProps}
@@ -20,12 +17,12 @@ interface CoachProgressProps extends Omit<
  * ```
  */
 const CoachProgress = forwardRef<HTMLParagraphElement, CoachProgressProps>(
-  ({ className, translations, ...restProps }, forwardedRef) => {
+  ({ className, ...restProps }, forwardedRef) => {
     const { currentStepIndex, totalSteps, coachTranslations } =
       useCoachContext();
     const readableCurrentStep = currentStepIndex + 1;
 
-    const translate = useI18n("Coach", translations, coachTranslations);
+    const translate = useI18n("Coach", coachTranslations);
 
     if (totalSteps <= 1) {
       return null;

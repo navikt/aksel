@@ -9,7 +9,6 @@ import { useModalContext } from "../../modal/root/ModalRoot.context";
 import { cl, composeEventHandlers } from "../../utils/helpers";
 import { useMergeRefs, useValueAsRef } from "../../utils/hooks";
 import { useI18n } from "../../utils/i18n/i18n.hooks";
-import { ComponentTranslation } from "../../utils/i18n/i18n.types";
 import type { CoachBeaconPlacement } from "../Coach.types";
 import { useCoachContext } from "../root/CoachRoot.context";
 
@@ -17,10 +16,6 @@ interface CoachBeaconProps extends Omit<
   React.ButtonHTMLAttributes<HTMLButtonElement>,
   "children"
 > {
-  /**
-   * Translations for the Coach component.
-   */
-  translations?: ComponentTranslation<"Coach">;
   /**
    * Element the beacon is positioned on, e.g. from `ref={setAnchorEl}` with `useState`.
    * Render the beacon directly after the anchor element, so it follows the anchor in tab order.
@@ -61,7 +56,7 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
       onClick,
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledBy,
-      translations,
+
       style,
       hidden,
       anchorEl: anchorElement,
@@ -74,7 +69,7 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
   ) => {
     const coach = useCoachContext(false);
     const modalContext = useModalContext(false);
-    const translate = useI18n("Coach", translations, coach?.coachTranslations);
+    const translate = useI18n("Coach", coach?.coachTranslations);
     // Lets return focus read the latest anchor when the tour closes.
     const anchorElRef = useValueAsRef(anchorElement);
 
