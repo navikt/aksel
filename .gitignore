@@ -145,3 +145,4 @@ backup-*.tar.gz
 sitemap-urls.json
 *.tar.gz
 aksel.nav.no/website/public/rss
+.issue-drafts/

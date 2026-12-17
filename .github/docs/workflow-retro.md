@@ -21,6 +21,6 @@ Prefer deterministic checks over prose for mechanical mistakes. Inspect the rele
 
 1. Resolve the team's current rolling retro issue in `navikt/team-aksel` from an explicit reference or confirmed team guidance. Rotation by `Periode` versus month is not fixed here. If no target is confirmed, ask the developer for it; do not create or guess a destination.
 2. Draft one comment with a source pointer and the high-signal findings, most consequential first. For each, include the category, concrete evidence and impact, and the smallest proposed fix or destination. Check existing comments for duplicates; add only new evidence or a materially different proposal. If there are no actionable findings, report that and skip the comment.
-3. Show the draft and exact private destination, then append it with `gh issue comment <retro-n> -R navikt/team-aksel --body-file <draft>` once approved. Do not include secrets or dump session logs. If posting is blocked, follow the shared access rules and leave the draft unposted.
+3. Show the draft and exact private destination, then append it with `gh issue comment <retro-n> -R navikt/team-aksel --body-file .issue-drafts/<key>/retro.md` once approved. Do not include secrets or dump session logs. If posting is blocked, follow the shared access rules and leave the draft unposted.
 
 Never edit `.github/skills/`, instructions, or guardrails as part of the retro on a feature PR. The team reviews and applies accepted improvements separately.
