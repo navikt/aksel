@@ -147,14 +147,6 @@
   }
 }
 
-/* Underline
-   buttons rendered as links when printed, matching plain links. */
-@media print {
-  .aksel-button:where(a) {
-    text-decoration: underline;
-  }
-}
-
 .aksel-button__icon {
   font-size: var(--__axc-button-icon-size);
   display: flex;
@@ -280,9 +272,14 @@
 }
 
 @media print {
-  .aksel-button[href] {
+  .aksel-button[href],
+  .aksel-button:where(a) {
     display: inline;
     padding: unset;
     text-decoration: underline;
+
+    & .aksel-button__icon {
+      display: inline-flex;
+    }
   }
 }
