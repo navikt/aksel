@@ -15,7 +15,7 @@ const Example = () => {
           description: "Denne dialogen har et bilde.",
           image: (
             <img
-              src="/images/og/blogg/image-1.png"
+              src="https://aksel.nav.no/images/og/blogg/image-1.png"
               alt="Alt-tekst for bilde"
               width="700"
             />
