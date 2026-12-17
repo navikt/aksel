@@ -4,10 +4,15 @@ import { PauseAnimationContext } from "./AnimationStopContext";
 
 function useShouldStopAnimation() {
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [localPause, setLocalPause] = useState(false);
 
-  const { pauseAnimationState, setPauseAnimationState } = useContext(
-    PauseAnimationContext,
-  );
+  const context = useContext(PauseAnimationContext);
+  const pauseAnimationState = context
+    ? context.pauseAnimationState
+    : localPause;
+  const setPauseAnimationState = context
+    ? context.setPauseAnimationState
+    : setLocalPause;
 
   useClientLayoutEffect(() => {
     // using safari on iOS seems to break VO
@@ -16,13 +21,17 @@ function useShouldStopAnimation() {
       navigator.userAgent.indexOf("Chrome") === -1;
 
     setReducedMotion(userPrefersReducedMotion() || disableAnimations);
-    const data = localStorage.getItem("pause-animations");
     if (disableAnimations) {
       setPauseAnimationState(true);
       return;
     }
-    setPauseAnimationState(JSON.parse(data ?? "false"));
-    // oxlint-disable-next-line react/exhaustive-deps
+    try {
+      const data = localStorage.getItem("pause-animations");
+      setPauseAnimationState(JSON.parse(data ?? "false") === true);
+    } catch {
+      setPauseAnimationState(false);
+    }
+    // oxlint-disable-next-line react/exhaustive-deps -- Run once on mount to hydrate pause preference from browser state
   }, []);
 
   return {

@@ -7,10 +7,7 @@ type Context = {
   setPauseAnimationState: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
-export const PauseAnimationContext = createContext<Context>({
-  pauseAnimationState: false,
-  setPauseAnimationState: () => {},
-});
+export const PauseAnimationContext = createContext<Context | null>(null);
 
 export const PauseAnimationProvider = ({
   children,
