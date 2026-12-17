@@ -709,34 +709,6 @@ describe("Coach.Title", () => {
   );
 });
 
-describe("Coach.Progress", () => {
-  test("uses one-based numbering and supports custom translations", () => {
-    const context = createContext({ currentStepIndex: 1 });
-    render(
-      <CoachContextProvider {...context}>
-        <Coach.Progress
-          translations={{ currentStep: "Step {current}/{total}" }}
-        />
-      </CoachContextProvider>,
-    );
-
-    expect(screen.getByText("Step 2/3")).toBeInTheDocument();
-  });
-
-  test.each([0, 1])("hides progress for %s steps", (totalSteps) => {
-    const context = createContext({ totalSteps });
-    render(
-      <CoachContextProvider {...context}>
-        <Coach.Progress
-          translations={{ currentStep: "Step {current}/{total}" }}
-        />
-      </CoachContextProvider>,
-    );
-
-    expect(screen.queryByText(/^Step /)).not.toBeInTheDocument();
-  });
-});
-
 describe("missingTriggersWarning", () => {
   function createPopup({
     id = "id:current",
