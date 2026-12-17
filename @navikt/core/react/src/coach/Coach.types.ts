@@ -3,6 +3,7 @@ import type React from "react";
 import type { ComponentTranslation } from "../utils/i18n/i18n.types";
 
 type CoachBeaconPlacement = "top" | "bottom" | "left" | "right";
+type CoachAnchorElement = HTMLElement | null | (() => HTMLElement | null);
 
 interface CoachStepContentContext {
   /** Zero-based index of the active step. */
@@ -96,10 +97,12 @@ interface CoachAnchorStep {
    */
   type: "anchor";
   /**
-   * Element the step points to, e.g. from `ref={setAnchorEl}` with `useState`.
-   * While `null`, the step is shown as a centered dialog.
+   * Element the step points to, or a getter such as `() => targetRef.current`.
+   * A getter is evaluated after commit when the step becomes active or the
+   * getter changes. While the result is `null`, the step is shown as a centered dialog.
    */
-  anchorEl: HTMLElement | null;
+  anchorEl: CoachAnchorElement;
+
   /**
    * Side of the anchor element where the beacon is shown while the step is open.
    * The popup is placed next to the beacon, with an arrow pointing to it.
@@ -167,6 +170,7 @@ interface CoachProps {
 }
 
 export type {
+  CoachAnchorElement,
   CoachAnchorStep,
   CoachBeaconPlacement,
   CoachDialogStep,

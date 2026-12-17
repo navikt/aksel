@@ -34,6 +34,27 @@ beforeEach(() => {
 });
 
 describe("Coach anchor warnings", () => {
+  test("does not evaluate a missing anchor getter until its step is active", () => {
+    const getAnchor = vi.fn(() => null);
+    const steps: CoachStepItem[] = [
+      {
+        id: "missing-anchor",
+        type: "anchor",
+        anchorEl: getAnchor,
+        title: "Missing anchor",
+      },
+    ];
+    const { rerender } = render(<Coach steps={steps} activeStep={null} />);
+    expect(getAnchor).not.toHaveBeenCalled();
+    expect(consoleWarning).not.toHaveBeenCalled();
+
+    rerender(<Coach steps={steps} activeStep={0} />);
+    expect(getAnchor).toHaveBeenCalled();
+    expect(consoleWarning).toHaveBeenCalledWith(
+      'Coach step "missing-anchor" cannot find its anchor. Pass a mounted element as anchorEl before showing this step.',
+    );
+  });
+
   test("warns about a missing anchor only when the step is active", () => {
     const steps: CoachStepItem[] = [
       {
@@ -89,6 +110,50 @@ describe("Coach anchor warnings", () => {
     },
   );
 
+  test.each(["before", "after"] as const)(
+    "resolves an anchor getter when Coach is mounted %s its target",
+    async (position) => {
+      const targetRef = React.createRef<HTMLButtonElement>();
+      const getAnchor = vi.fn(() => targetRef.current);
+
+      function Harness() {
+        const coach = (
+          <Coach
+            activeStep={0}
+            steps={[
+              {
+                id: "target",
+                type: "anchor",
+                anchorEl: getAnchor,
+                title: "Anchored",
+              },
+            ]}
+          />
+        );
+        const target = (
+          <button ref={targetRef} type="button">
+            Target
+          </button>
+        );
+
+        return (
+          <>
+            {position === "before" ? coach : target}
+            {position === "before" ? target : coach}
+          </>
+        );
+      }
+
+      render(<Harness />);
+
+      expect(
+        await screen.findByRole("dialog", { name: "Anchored" }),
+      ).toHaveAttribute("data-side");
+      expect(getAnchor).toHaveBeenCalled();
+      expect(consoleWarning).not.toHaveBeenCalled();
+    },
+  );
+
   test("updates the anchor when only anchorEl changes on a single-step Coach", async () => {
     const firstRef = React.createRef<HTMLButtonElement>();
     const secondRef = React.createRef<HTMLButtonElement>();
@@ -137,6 +202,157 @@ describe("Coach anchor warnings", () => {
     rerender(withAnchor(secondRef.current));
 
     expect(secondScrollIntoView).toHaveBeenCalledTimes(1);
+  });
+
+  test("re-evaluates a getter when it changes, not on unrelated Coach rerenders", async () => {
+    const firstRef = React.createRef<HTMLButtonElement>();
+    const secondRef = React.createRef<HTMLButtonElement>();
+    const firstScrollIntoView = vi.fn();
+    const secondScrollIntoView = vi.fn();
+    const getterCalls = vi.fn();
+
+    function Harness({ target }: { target: "first" | "second" | null }) {
+      const getAnchor = React.useCallback(() => {
+        getterCalls();
+        if (target === "first") {
+          return firstRef.current;
+        }
+        return target === "second" ? secondRef.current : null;
+      }, [target]);
+
+      return (
+        <>
+          <button ref={firstRef} type="button">
+            First
+          </button>
+          <button ref={secondRef} type="button">
+            Second
+          </button>
+          <Coach
+            activeStep={0}
+            steps={[
+              {
+                id: "target",
+                type: "anchor",
+                anchorEl: getAnchor,
+                title: "Anchored",
+              },
+            ]}
+          />
+        </>
+      );
+    }
+
+    const { rerender } = render(<Harness target={null} />);
+    if (firstRef.current) {
+      firstRef.current.scrollIntoView = firstScrollIntoView;
+    }
+    if (secondRef.current) {
+      secondRef.current.scrollIntoView = secondScrollIntoView;
+    }
+    expect(
+      await screen.findByRole("dialog", { name: "Anchored" }),
+    ).not.toHaveAttribute("data-side");
+
+    rerender(<Harness target="first" />);
+    expect(
+      await screen.findByRole("dialog", { name: "Anchored" }),
+    ).toHaveAttribute("data-side");
+    expect(firstScrollIntoView).toHaveBeenCalledTimes(1);
+    expect(secondScrollIntoView).not.toHaveBeenCalled();
+
+    const callsAfterResolution = getterCalls.mock.calls.length;
+    rerender(<Harness target="first" />);
+    expect(getterCalls).toHaveBeenCalledTimes(callsAfterResolution);
+
+    rerender(<Harness target="second" />);
+    expect(secondScrollIntoView).toHaveBeenCalledTimes(1);
+
+    rerender(<Harness target={null} />);
+    expect(
+      await screen.findByRole("dialog", { name: "Anchored" }),
+    ).not.toHaveAttribute("data-side");
+  });
+
+  test("keeps the active popup mounted when an inline getter resolves to the same anchor", async () => {
+    const targetRef = React.createRef<HTMLButtonElement>();
+
+    function Harness({ description }: { description: string }) {
+      return (
+        <>
+          <button ref={targetRef} type="button">
+            Target
+          </button>
+          <Coach
+            activeStep={0}
+            steps={[
+              {
+                id: "target",
+                type: "anchor",
+                anchorEl: () => targetRef.current,
+                title: "Anchored",
+                description,
+              },
+            ]}
+          />
+        </>
+      );
+    }
+
+    const { rerender } = render(<Harness description="Before" />);
+    const popup = await screen.findByRole("dialog", { name: "Anchored" });
+    expect(popup).toHaveAttribute("data-side");
+
+    rerender(<Harness description="After" />);
+    expect(screen.getByRole("dialog", { name: "Anchored" })).toBe(popup);
+    expect(popup).toHaveTextContent("After");
+  });
+
+  test("scrolls again when consecutive steps resolve to the same getter anchor", () => {
+    const scrollIntoView = vi.fn();
+    const anchorRef: { current: HTMLButtonElement | null } = {
+      current: null,
+    };
+    const getAnchor = vi.fn(() => anchorRef.current);
+
+    const renderCoach = (activeStep: number) => (
+      <>
+        <button
+          ref={(element) => {
+            if (element) {
+              element.scrollIntoView = scrollIntoView;
+            }
+            anchorRef.current = element;
+          }}
+          type="button"
+        >
+          Target
+        </button>
+        <Coach
+          activeStep={activeStep}
+          steps={[
+            {
+              id: "first",
+              type: "anchor",
+              anchorEl: getAnchor,
+              title: "First",
+            },
+            {
+              id: "second",
+              type: "anchor",
+              anchorEl: getAnchor,
+              title: "Second",
+            },
+          ]}
+        />
+      </>
+    );
+
+    const { rerender } = render(renderCoach(0));
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+
+    rerender(renderCoach(1));
+    expect(scrollIntoView).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -282,6 +498,57 @@ describe("Coach.Beacon", () => {
     rerender(<Harness showTour />);
     expect(beacon).toHaveAttribute("hidden");
   });
+
+  test.each(["before", "after"] as const)(
+    "resolves getter anchors when the target is rendered %s the beacon",
+    async (position) => {
+      const user = userEvent.setup();
+      const openTour = vi.fn();
+      const targetRef = React.createRef<HTMLButtonElement>();
+      const getterCalls = vi.fn();
+
+      function Harness({ showTarget }: { showTarget: boolean }) {
+        const getAnchor = React.useCallback(() => {
+          getterCalls();
+          return showTarget ? targetRef.current : null;
+        }, [showTarget]);
+        const target = showTarget && (
+          <button ref={targetRef} type="button">
+            Target
+          </button>
+        );
+        const beacon = (
+          <Coach.Beacon anchorEl={getAnchor} aria-label="Show help" />
+        );
+
+        return (
+          <CoachContextProvider
+            {...createContext({ openTour, showTour: false })}
+          >
+            {position === "before" ? target : beacon}
+            {position === "before" ? beacon : target}
+          </CoachContextProvider>
+        );
+      }
+
+      const { rerender } = render(<Harness showTarget />);
+      const beacon = screen.getByLabelText("Show help");
+      expect(beacon).not.toHaveAttribute("hidden");
+
+      const callsAfterMount = getterCalls.mock.calls.length;
+      rerender(<Harness showTarget />);
+      expect(getterCalls).toHaveBeenCalledTimes(callsAfterMount);
+
+      await user.click(beacon);
+      expect(openTour).toHaveBeenCalledWith({
+        element: beacon,
+        anchorElRef: expect.objectContaining({ current: targetRef.current }),
+      });
+
+      rerender(<Harness showTarget={false} />);
+      expect(beacon).toHaveAttribute("hidden");
+    },
+  );
 
   test("does not steal return focus when a controlled start request from Beacon is rejected", async () => {
     const user = userEvent.setup();

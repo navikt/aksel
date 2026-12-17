@@ -4,12 +4,13 @@ import {
   hide,
   useFloating,
 } from "@floating-ui/react-dom";
-import React, { forwardRef, useEffect } from "react";
+import React, { forwardRef, useEffect, useState } from "react";
 import { useModalContext } from "../../modal/root/ModalRoot.context";
+import { useClientLayoutEffect } from "../../utils-external";
 import { cl, composeEventHandlers } from "../../utils/helpers";
 import { useMergeRefs, useValueAsRef } from "../../utils/hooks";
 import { useI18n } from "../../utils/i18n/i18n.hooks";
-import type { CoachBeaconPlacement } from "../Coach.types";
+import type { CoachAnchorElement, CoachBeaconPlacement } from "../Coach.types";
 import { useCoachContext } from "../root/CoachRoot.context";
 
 interface CoachBeaconProps extends Omit<
@@ -17,11 +18,12 @@ interface CoachBeaconProps extends Omit<
   "children"
 > {
   /**
-   * Element the beacon is positioned on, e.g. from `ref={setAnchorEl}` with `useState`.
+   * Element the beacon is positioned on, or a getter such as `() => targetRef.current`.
+   * A getter is evaluated after commit on mount or when the getter changes.
    * Render the beacon directly after the anchor element, so it follows the anchor in tab order.
-   * The beacon is hidden while `null`.
+   * The beacon is hidden while the result is `null`.
    */
-  anchorEl: HTMLElement | null;
+  anchorEl: CoachAnchorElement;
   /**
    * Distance in pixels to move the beacon outwards from the anchor's edge.
    * @default 0
@@ -59,7 +61,7 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
 
       style,
       hidden,
-      anchorEl: anchorElement,
+      anchorEl,
       offset = 0,
       placement = "right",
       disabled,
@@ -70,7 +72,34 @@ const CoachBeacon = forwardRef<HTMLButtonElement, CoachBeaconProps>(
     const coach = useCoachContext(false);
     const modalContext = useModalContext(false);
     const translate = useI18n("Coach", coach?.coachTranslations);
-    // Lets return focus read the latest anchor when the tour closes.
+    const [resolvedAnchorEl, setResolvedAnchorEl] =
+      useState<HTMLElement | null>(null);
+
+    useClientLayoutEffect(() => {
+      if (typeof anchorEl !== "function") {
+        return;
+      }
+
+      const element = anchorEl();
+      setResolvedAnchorEl((previous) =>
+        previous === element ? previous : element,
+      );
+    }, [anchorEl]);
+
+    // Retry a null result once after sibling refs have had a chance to attach.
+    useEffect(() => {
+      if (typeof anchorEl !== "function" || resolvedAnchorEl !== null) {
+        return;
+      }
+
+      const element = anchorEl();
+      // oxlint-disable-next-line react/set-state-in-effect -- Resolve a ref after sibling refs attach during the same commit.
+      setResolvedAnchorEl(element);
+    }, [anchorEl, resolvedAnchorEl]);
+
+    const anchorElement =
+      typeof anchorEl === "function" ? resolvedAnchorEl : anchorEl;
+    // Lets return focus read the latest resolved anchor when the tour closes.
     const anchorElRef = useValueAsRef(anchorElement);
 
     const isHidden =

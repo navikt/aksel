@@ -1136,17 +1136,27 @@ export const Beacon: StoryObj = {
 
 export const BeaconFocusFallback: StoryObj = {
   render: () => {
-    const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
+    const targetRef = useRef<HTMLButtonElement>(null);
     const [finished, setFinished] = useState(false);
     return (
       <Coach
-        steps={helpSteps}
+        steps={[
+          {
+            id: "help",
+            type: "anchor",
+            anchorEl: () => targetRef.current,
+            title: "Help",
+          },
+        ]}
         translations={translations}
         onFinish={() => setFinished(true)}
       >
-        <Button ref={setAnchorEl}>Target action</Button>
+        <Button ref={targetRef}>Target action</Button>
         {!finished && (
-          <Coach.Beacon anchorEl={anchorEl} aria-label="Show help" />
+          <Coach.Beacon
+            anchorEl={() => targetRef.current}
+            aria-label="Show help"
+          />
         )}
       </Coach>
     );
@@ -1157,6 +1167,7 @@ export const BeaconFocusFallback: StoryObj = {
       await canvas.findByRole("button", { name: "Show help" }),
     );
     const popup = await canvas.findByRole("dialog", { name: "Help" });
+    expect(popup).toHaveAttribute("data-side");
     await userEvent.click(
       within(popup).getByRole("button", { name: "Finish" }),
     );
