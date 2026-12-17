@@ -49,6 +49,9 @@ const CoachStepRendererInternal = ({
   const [stepElement, setStepElement] = useState<HTMLElement | null>(null);
   const stepRef = useRef<HTMLElement | null>(null);
   const mergedStepRef = useMergeRefs(stepRef, setStepElement);
+  const [stepContentRoot, setStepContentRoot] = useState<HTMLElement | null>(
+    null,
+  );
 
   useEffect(() => {
     missingTriggersWarning(stepIndex, totalSteps, step, stepElement, stepId);
@@ -87,6 +90,16 @@ const CoachStepRendererInternal = ({
     <CoachDefaultStepInternal step={step} />
   );
 
+  /**
+   * Rendering custom content inside Portal allows us the defined rootElement to be used as the portal container.
+   * This ensures that the custom content (e.g., tooltips, popovers) is rendered within the correct container, allowing for proper focus management and interaction.
+   */
+  const renderedStepContent = hasCustomContent ? (
+    <Portal rootElement={stepContentRoot}>{stepContent}</Portal>
+  ) : (
+    stepContent
+  );
+
   const stepWidth = step.width ?? "medium";
   const labelledBy = step["aria-labelledby"] ?? titleId;
   const ariaLabel =
@@ -123,8 +136,9 @@ const CoachStepRendererInternal = ({
           <Dialog.Body
             className="aksel-coach__dialog-body"
             data-coach-step-size={stepSize}
+            ref={hasCustomContent ? setStepContentRoot : undefined}
           >
-            {stepContent}
+            {renderedStepContent}
           </Dialog.Body>
         </Dialog.Popup>
       </Dialog>
@@ -168,8 +182,9 @@ const CoachStepRendererInternal = ({
                   className="aksel-coach__anchor-content"
                   data-coach-step-size={stepSize}
                   data-coach-step-width={stepWidth}
+                  ref={hasCustomContent ? setStepContentRoot : undefined}
                 >
-                  {stepContent}
+                  {renderedStepContent}
                 </div>
               </CoachAnchor>
             </DismissableLayer>

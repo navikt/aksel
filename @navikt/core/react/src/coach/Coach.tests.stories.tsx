@@ -442,7 +442,10 @@ function NestedEscapeContent({
       </Button>
       <Portal>
         <Popover anchorEl={anchor} open={open} onClose={() => setOpen(false)}>
-          <Popover.Content>Nested help content</Popover.Content>
+          <Popover.Content>
+            Nested help content
+            <Button>Nested popover action</Button>
+          </Popover.Content>
         </Popover>
       </Portal>
       <Coach.Footer>
@@ -510,6 +513,11 @@ export const NestedEscape: Story = {
         within(popup).getByRole("button", { name: "Open nested help" }),
       );
       expect(await canvas.findByText("Nested help content")).toBeVisible();
+      const nestedAction = await canvas.findByRole("button", {
+        name: "Nested popover action",
+      });
+      await userEvent.click(nestedAction);
+      expect(nestedAction).toHaveFocus();
       await userEvent.keyboard("{Escape}");
       await waitFor(() =>
         expect(canvas.queryByText("Nested help content")).not.toBeVisible(),
