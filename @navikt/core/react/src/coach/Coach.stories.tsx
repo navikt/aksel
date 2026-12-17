@@ -251,6 +251,7 @@ export const CustomStepContent: StoryFn<typeof Coach> = () => {
         },
         {
           type: "dialog",
+          title: "Direct custom content",
           content: (
             <>
               <Coach.Title>Direct custom content</Coach.Title>
@@ -271,9 +272,9 @@ export const CustomStepContent: StoryFn<typeof Coach> = () => {
         {
           type: "anchor",
           anchorEl: buttonEl,
+          title: "Callback custom content",
           content: ({ isLast }) => (
             <>
-              <Coach.Title>Callback custom content</Coach.Title>
               <Coach.Description>
                 The callback receives the current step position.
               </Coach.Description>
@@ -307,7 +308,7 @@ CustomStepContent.parameters = {
   docs: {
     description: {
       story:
-        "Mixes the default layout with custom content supplied as a React node and as a position-aware callback.",
+        "Mixes the default layout, custom content with a visible title, and a callback layout that uses the step title as its accessible name.",
     },
   },
 };

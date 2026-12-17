@@ -74,15 +74,18 @@ const CoachStepRendererInternal = ({
     typeof step.content === "function"
       ? step.content(contentContext)
       : step.content;
-  const stepContent =
-    renderedContent == null || typeof renderedContent === "boolean" ? (
-      <CoachDefaultStepInternal step={step} />
-    ) : (
-      renderedContent
-    );
+  const hasCustomContent =
+    renderedContent != null && typeof renderedContent !== "boolean";
+  const stepContent = hasCustomContent ? (
+    renderedContent
+  ) : (
+    <CoachDefaultStepInternal step={step} />
+  );
 
   const stepWidth = step.width ?? "medium";
   const labelledBy = step["aria-labelledby"] ?? titleId;
+  const ariaLabel =
+    hasCustomContent && labelledBy === undefined ? step.title : undefined;
 
   // Anchor steps fall back to a centered Dialog if the ref is still empty after commit (so the tour isn't stuck).
   // While `!isAnchorResolved` (first render of an anchor step, e.g. <Coach> before its anchor), we return null below to avoid flashing a Dialog.
@@ -109,6 +112,7 @@ const CoachStepRendererInternal = ({
           returnFocusTo={disableReturnFocus}
           width={stepWidth}
           aria-labelledby={labelledBy}
+          aria-label={ariaLabel}
           closeOnOutsideClick={false}
         >
           <Dialog.Body
@@ -152,6 +156,7 @@ const CoachStepRendererInternal = ({
                 data-coach-step-id={stepId}
                 role="dialog"
                 aria-labelledby={labelledBy}
+                aria-label={ariaLabel}
                 aria-modal={true}
               >
                 <div

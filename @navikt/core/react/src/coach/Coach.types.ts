@@ -37,6 +37,11 @@ type CoachStepBase = {
   width?: "medium" | "small";
 
   /**
+   * Title shown in the default layout. Custom content without `Coach.Title`
+   * uses this text as the accessible name unless `aria-labelledby` is set.
+   */
+  title: string;
+  /**
    * Description content for the coach step.
    */
   description?: React.ReactNode;
@@ -47,43 +52,18 @@ type CoachStepBase = {
 
   /**
    * Overrides `aria-labelledby` on the step container.
-   * If omitted, defaults to the ID of `<Coach.Title>`.
+   * If omitted, uses the ID of `Coach.Title` when rendered.
    */
   "aria-labelledby"?: string;
-} & (
-  | {
-      /**
-       * Title content for the default layout. Required unless `content` always
-       * provides custom content.
-       */
-      title: React.ReactNode;
-      /**
-       * Replaces the default step layout with custom content.
-       * Set a React node or a callback receiving the step position (`index`,
-       * `totalSteps`, `isFirst` and `isLast`).
-       *
-       * `null`, `undefined` and boolean results use the default layout.
-       */
-      content?: CoachStepContent;
-    }
-  | {
-      /**
-       * Title content for the default layout. Required unless `content` always
-       * provides custom content.
-       */
-      title?: React.ReactNode;
-      /**
-       * Replaces the default step layout with custom content.
-       * Set a React node or a callback receiving the step position (`index`,
-       * `totalSteps`, `isFirst` and `isLast`).
-       */
-      content:
-        | Exclude<React.ReactNode, null | undefined | boolean>
-        | ((
-            context: CoachStepContentContext,
-          ) => Exclude<React.ReactNode, null | undefined | boolean>);
-    }
-);
+  /**
+   * Replaces the default step layout with custom content.
+   * Set a React node or a callback receiving the step position (`index`,
+   * `totalSteps`, `isFirst` and `isLast`).
+   *
+   * `null`, `undefined` and boolean results use the default layout.
+   */
+  content?: CoachStepContent;
+};
 
 interface CoachDialogStep {
   /**

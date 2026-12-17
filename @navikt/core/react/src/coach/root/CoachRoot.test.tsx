@@ -361,8 +361,8 @@ describe("Coach invalid steps", () => {
     const firstContent = vi.fn(() => "First");
     const secondContent = vi.fn(() => "Second");
     const steps: CoachStepItem[] = [
-      { id: "first", type: "dialog", content: firstContent },
-      { id: "second", type: "dialog", content: secondContent },
+      { id: "first", type: "dialog", title: "First", content: firstContent },
+      { id: "second", type: "dialog", title: "Second", content: secondContent },
     ];
     const { rerender } = render(<Coach steps={steps} activeStep={null} />);
 
@@ -407,7 +407,7 @@ describe("Coach invalid steps", () => {
       const content = vi.fn(() => "Custom content");
       render(
         <Coach
-          steps={[{ id: "first", type: "dialog", content }]}
+          steps={[{ id: "first", type: "dialog", title: "First", content }]}
           activeStep={step}
         />,
       );
@@ -423,7 +423,7 @@ describe("Coach invalid steps", () => {
     const content = vi.fn(() => "SECOND");
     const steps: CoachStepItem[] = [
       { id: "first", type: "dialog", title: "First" },
-      { id: "second", type: "dialog", content },
+      { id: "second", type: "dialog", title: "Second", content },
     ];
     const { rerender } = render(<Coach steps={steps} defaultActiveStep={1} />);
     expect(content).toHaveBeenCalledWith({

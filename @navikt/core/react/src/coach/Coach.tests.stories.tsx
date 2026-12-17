@@ -845,6 +845,7 @@ export const CustomStepContent: StoryObj<
             {
               id: "callback",
               type: "dialog",
+              title: "Callback fallback title",
               content: ({ index }: CoachStepContentContext) => (
                 <>
                   <Coach.Title id="custom-step-title">
@@ -924,6 +925,7 @@ export const CustomStepContent: StoryObj<
       name: "Custom Features",
     });
     expect(second).toHaveAttribute("aria-labelledby", "custom-step-title");
+    expect(second).not.toHaveAttribute("aria-label");
     expect(within(second).getByText("Custom layout for step 2")).toBeVisible();
     expect(within(second).getByText("2 av 5")).toBeVisible();
     await userEvent.click(
@@ -949,6 +951,7 @@ export const CustomStepContent: StoryObj<
       within(fifth).getByRole("heading", { name: "Custom title" }),
     ).toBeVisible();
     expect(within(fifth).queryByText("Unused title")).toBeNull();
+    expect(fifth).not.toHaveAttribute("aria-label");
     expect(args.onFinish).not.toHaveBeenCalled();
 
     await userEvent.click(within(fifth).getByRole("button", { name: "Done" }));
@@ -1020,6 +1023,7 @@ export const CustomContentDynamicUpdates: StoryObj = {
       .map((index) => ({
         id: `step-${index}`,
         type: "dialog" as const,
+        title: `Step ${index + 1}`,
         content: (context: CoachStepContentContext) => (
           <DynamicCustomStep
             {...context}
@@ -1402,9 +1406,9 @@ export const AnchorFallback: StoryObj = {
               id: "dynamic",
               type: "anchor",
               anchorEl: dynamicEl,
+              title: "Dynamic step",
               content: (
                 <>
-                  <Coach.Title>Dynamic step</Coach.Title>
                   <Coach.Footer>
                     <Button onClick={() => toggleTargetRef.current?.()}>
                       Toggle target
@@ -1440,6 +1444,9 @@ export const AnchorFallback: StoryObj = {
       name: "Dynamic step",
     });
     expect(fallback).not.toHaveAttribute("data-side");
+    expect(fallback).toHaveAttribute("aria-label", "Dynamic step");
+    expect(fallback).not.toHaveAttribute("aria-labelledby");
+    expect(within(fallback).queryByRole("heading")).toBeNull();
 
     await userEvent.click(
       within(fallback).getByRole("button", { name: "Toggle target" }),
@@ -1451,6 +1458,8 @@ export const AnchorFallback: StoryObj = {
     );
 
     const anchored = canvas.getByRole("dialog", { name: "Dynamic step" });
+    expect(anchored).toHaveAttribute("aria-label", "Dynamic step");
+    expect(anchored).not.toHaveAttribute("aria-labelledby");
     await userEvent.click(
       within(anchored).getByRole("button", { name: "Toggle target" }),
     );
