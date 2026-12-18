@@ -21,7 +21,7 @@ interface DropdownMenuProps extends React.HTMLAttributes<HTMLDivElement> {
    * @default "absolute"
    */
   strategy?: "fixed" | "absolute";
-  /*
+  /**
    * Default dialog-placement on open
    * @default "bottom-end"
    */

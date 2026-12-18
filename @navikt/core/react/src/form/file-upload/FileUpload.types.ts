@@ -40,7 +40,7 @@ interface FileUploadBaseProps {
   maxSizeInBytes?: number;
   /**
    * Custom validator that is used to decide if a file is accepted or rejected.
-   * @return true if the file is accepted, otherwise a string with the reason for rejection
+   * @returns true if the file is accepted, otherwise a string with the reason for rejection
    */
   validator?: (file: File) => true | string;
   /**

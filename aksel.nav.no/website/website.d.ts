@@ -4,10 +4,10 @@ import "react";
  * Extend the CSSProperties interface to allow custom key-value pair.
  * This opens up for more dynamic styling in components while avoiding ts-errors.
  * @example
- * ```
+ * ```ts
  * const inlineStyles: CSSProperties = {
-    "--custom-token-1": dynamicPxValue + "px",
-  };
+ *   "--custom-token-1": dynamicPxValue + "px",
+ * };
  * ```
  */
 declare module "react" {

@@ -78,7 +78,7 @@ function generateThemeCSS(): string {
   lines.push("");
   for (const [key, value] of Object.entries(v4Config.fontFamilies)) {
     lines.push(`  --font-ax-${key}: ${value};`);
-    /* @deprecated Kept for backwards compatibility, use `font-ax-*` */
+    /** @deprecated Kept for backwards compatibility, use `font-ax-*` */
     lines.push(`  --font-family-ax-${key}: ${value};`);
   }
 

@@ -78,7 +78,15 @@ const useLayoutEffectMessage =
   "Use `useClientLayoutEffect` from utils-external instead. `useLayoutEffect` warns during SSR before React 19.";
 
 export default defineConfig({
-  plugins: ["oxc", "unicorn", "react", "import", "jsx-a11y", "typescript"],
+  plugins: [
+    "oxc",
+    "unicorn",
+    "react",
+    "import",
+    "jsx-a11y",
+    "typescript",
+    "jsdoc",
+  ],
   options: {
     reportUnusedDisableDirectives: "error",
     respectEslintDisableDirectives: false,
@@ -182,6 +190,8 @@ export default defineConfig({
     // `react/refs` is disabled because of too many false positives.
     "react/refs": "off",
     "react/unsupported-syntax": "warn",
+    "jsdoc/no-bad-blocks": "error",
+    "jsdoc/require-asterisk-prefix": "error",
   },
   overrides: [
     {
