@@ -6,7 +6,7 @@ import { useRefWithInit } from "./useRefWithInit";
 function useValueAsRef<T>(value: T) {
   const latest = useRefWithInit(createLatestRef, value).current;
 
-  latest.next = value;
+  latest.next = value; // oxlint-disable-line react/immutability
 
   // oxlint-disable-next-line react/exhaustive-deps
   useClientLayoutEffect(latest.effect);

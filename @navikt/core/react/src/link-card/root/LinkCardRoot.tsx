@@ -34,6 +34,12 @@ interface LinkCardProps extends HTMLAttributes<HTMLDivElement> {
    */
   arrowPosition?: "baseline" | "center";
   /**
+   * Places `LinkCard.Icon` to the left of the content or above the title.
+   * With `iconPosition="top"`, "baseline" aligns the arrow to the top of the icon row.
+   * @default "left"
+   */
+  iconPosition?: "left" | "top";
+  /**
    * Changes padding and typo sizes.
    * @default "medium"
    */
@@ -69,6 +75,7 @@ const LinkCardRoot = forwardRef<HTMLDivElement, LinkCardProps>(
       className,
       arrow = true,
       arrowPosition = "baseline",
+      iconPosition = "left",
       size = "medium",
       as: Component = "div",
       ...restProps
@@ -87,6 +94,7 @@ const LinkCardRoot = forwardRef<HTMLDivElement, LinkCardProps>(
               "aksel-link-card",
               className,
               `aksel-link-card--${size}`,
+              `aksel-link-card--icon-${iconPosition}`,
             )}
             data-align-arrow={arrowPosition}
             {...restProps}

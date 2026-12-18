@@ -29,7 +29,6 @@ const MonthPickerTable = () => {
     months.some((m) => isSameMonth(setYear(m, year.getFullYear()), selected));
 
   const getRootFallback = () => {
-    // oxlint-disable-next-line react/purity -- Today is needed to mark the current month.
     const today = startOfMonth(new Date());
     if (
       year?.getFullYear() === today.getFullYear() &&
@@ -47,7 +46,7 @@ const MonthPickerTable = () => {
   };
 
   const [tabRoot, setTabRoot] = useState(
-    hasSelected ? selected : getRootFallback(),
+    hasSelected ? selected : getRootFallback,
   );
 
   // Track the year instead of comparing tabRoot, since tabRoot is undefined

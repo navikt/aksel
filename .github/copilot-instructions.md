@@ -15,7 +15,7 @@
 - Lead with the outcome. Avoid filler and unnecessary apologies; summarize meaningful changes and validation when useful.
 - Do not narrate routine tool use. Explain decisions, blockers, uncertainty, and tradeoffs when relevant.
 - Show only what changes. Minimal diffs; don't paste whole files.
-- Edit only the files the change needs (see Definition of done); no unrelated files. Ask only when truly blocked.
+- Edit only the files the change needs (see Definition of done); no unrelated files.
 - Reviews and preflight: prioritize real end-consumer impact (UX, a11y, breaking API, runtime bugs) over theoretical edge cases; don't inflate unlikely scenarios to blockers, and log unrelated issues separately instead of fixing them on the current feature branch.
 - Favor perf/security; avoid re-renders, top-level side effects, unsafe HTML, env var leaks.
 
@@ -31,7 +31,7 @@
 2. `corepack yarn install` (needs `NPM_AUTH_TOKEN` with `read:packages`). Without a token: `corepack yarn workspaces focus aksel @navikt/aksel-icons @navikt/ds-tokens @navikt/ds-css @navikt/ds-react @navikt/ds-tailwind @navikt/aksel @navikt/aksel-stylelint`
 3. `corepack yarn boot` (builds all public packages; rerun after `corepack yarn clean`)
 
-- Run agent commands through `corepack yarn`. Order: existing root/workspace script → Yarn-local binary → add a pinned dependency only when new tooling is required.
+- Run agent commands through `corepack yarn`. Order: existing root/workspace script → Yarn-local binary.
 - Never use `npx`, `pnpx`, `pnpm dlx`, `yarn dlx`, global binaries or curl-piped installers. Public consumer docs (`npx @navikt/aksel`) are intentional; keep them.
 - If Corepack/Yarn fails because of user-level configuration, report the exact error. Never edit user-home config.
 - Under the `navikt/cplt` sandbox, `Parse error when loading ~/.yarnrc.yml` means the home rc file is unreadable (EPERM), not a repo issue. Stop retrying, report it and ask the user to fix it outside the sandbox. Don't touch the repo `.yarnrc.yml`.
@@ -39,7 +39,7 @@
 
 ## Definition of done
 
-- Behavior/visual change: update the implementation and closest existing story. Keep tests lean: put pure logic/hooks in Vitest or DOM/a11y/focus behavior in Storybook play tests. Don't duplicate coverage across both. Fold secondary invariants into existing stories instead of adding a dedicated story per edge case.
+- Behavior/visual change: update the implementation and closest existing story when useful. Add or update tests only for behavior that can regress or bugs that need regression coverage. Keep tests lean: put pure logic/hooks in Vitest or DOM/a11y/focus behavior in Storybook play tests. Don't duplicate coverage across both. Fold secondary invariants into existing stories instead of adding a dedicated story per edge case.
 - New public export: sync component `index.ts`, `src/index.ts` (or `src/preview.ts`) and `package.json` exports, then `corepack yarn workspace aksel-playroom sync-imports` (root `lint` fails on stale playroom imports).
 - User-facing change to a published package: add a changeset (`add-changeset` skill) unless told otherwise.
 
@@ -91,4 +91,4 @@ Path-specific rules load automatically from `.github/instructions/` (see each `a
 - `node:` imports for Node builtins. Never import from `esm/`/`cjs/` output.
 - Preserve JSDoc on public props/components when changing public APIs. Keep inline comments short and plain-language, explaining _why_ non-obvious workarounds or invariants exist (avoid verbose or jargon-heavy prose for simple code). `oxlint-disable` and `stylelint-disable` comments must explain _why_ breaking the rule is acceptable, not what the code does. Write brief descriptions on visual Storybook stories stating what the story shows, not test instructions.
 - Reuse helpers: `cl`, `composeEventHandlers`, `useId`, `omit`, `useClientLayoutEffect`, `useEventListener`.
-- No tests for trivial logic. Only tests for complex logic that has a higher risk of breaking.
+- Skip synthetic tests when they add little or no coverage, such as documentation-only, hard-coded-value, one-to-one mapping, removed-attribute, native-behavior, and styling-only changes. Use tests or visual stories when behavior, layout, or a bug has meaningful coverage or regression value.

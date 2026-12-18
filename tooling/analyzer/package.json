@@ -13,8 +13,8 @@
     "concurrently": "10.0.6",
     "flat": "6.0.1",
     "mlly": "1.8.2",
-    "tar": "^8.0.5",
-    "vitest": "5.1.1"
+    "tar": "^8.1.0",
+    "vitest": "5.1.2"
   },
   "scripts": {
     "run:analyze-npm-action": "yarn clean && concurrently \"yarn pack-remote && tsx ./src/runners/analyze-package.ts --remote --out trunk-results.json\" \"yarn pack-local && tsx ./src/runners/analyze-package.ts --out branch-results.json\"",

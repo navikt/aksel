@@ -37,6 +37,11 @@
   &.aksel-link--remove-underline {
     text-decoration: none;
 
+    @media print {
+      display: inline;
+      text-decoration: underline;
+    }
+
     &:hover {
       text-decoration: underline;
     }
@@ -45,6 +50,11 @@
   & svg {
     color: inherit;
     flex-shrink: 0;
+  }
+
+  @media print {
+    display: inline;
+    text-decoration: underline;
   }
 }
 

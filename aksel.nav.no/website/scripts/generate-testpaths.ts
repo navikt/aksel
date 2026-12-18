@@ -10,10 +10,11 @@ sitemap
   .then(({ sites }) => {
     const uniqueUrls = Array.from(new Set(sites));
 
-    fs.writeFileSync(
-      "./e2e/sitemap-urls.json",
-      JSON.stringify(uniqueUrls.map((url) => new URL(url).pathname)),
-    );
+    const paths = uniqueUrls
+      .map((url) => new URL(url).pathname)
+      .filter((pathname) => !pathname.endsWith(".md"));
+
+    fs.writeFileSync("./e2e/sitemap-urls.json", JSON.stringify(paths));
   })
   .catch((error) => {
     console.error(error);

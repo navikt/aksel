@@ -1,6 +1,6 @@
 import type { StoryObj } from "@storybook/react-vite";
-import React from "react";
-import { expect, userEvent } from "storybook/test";
+import React, { useState } from "react";
+import { expect, userEvent, within } from "storybook/test";
 import { Timeline } from "./index";
 
 export default {
@@ -176,5 +176,46 @@ export const PinNavigation: Story = {
     // ArrowUp from row 1 returns to first pin
     await userEvent.keyboard("{ArrowUp}");
     expect(pins[0]).toHaveFocus();
+  },
+};
+
+export const PinPopoverSurvivesRerender: Story = {
+  render: function Render() {
+    const [updated, setUpdated] = useState(false);
+
+    return (
+      <Timeline
+        startDate={new Date("Jan 1 2022")}
+        endDate={new Date("Dec 31 2022")}
+      >
+        <Timeline.Pin date={new Date("Apr 1 2022")}>
+          <button type="button" onClick={() => setUpdated(true)}>
+            {updated ? "Pin updated" : "Update pin"}
+          </button>
+        </Timeline.Pin>
+        <Timeline.Row label="Row 1">
+          <Timeline.Period
+            start={new Date("Jan 1 2022")}
+            end={new Date("Jan 31 2022")}
+            status="success"
+          />
+        </Timeline.Row>
+      </Timeline>
+    );
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button"));
+    const dialog = canvas.getByRole("dialog");
+    const updateButton = within(dialog).getByRole("button", {
+      name: "Update pin",
+    });
+
+    await userEvent.click(updateButton);
+
+    expect(
+      within(canvas.getByRole("dialog")).getByRole("button", {
+        name: "Pin updated",
+      }),
+    ).toHaveFocus();
   },
 };

@@ -35,3 +35,17 @@
 .aksel-link-panel__description {
   margin-top: var(--ax-space-4);
 }
+
+@media print {
+  .aksel-link-panel {
+    display: block;
+  }
+
+  .aksel-link-panel::after {
+    display: block;
+  }
+
+  .aksel-link-panel__chevron {
+    display: none;
+  }
+}

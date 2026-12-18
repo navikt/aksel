@@ -215,7 +215,8 @@ export class AkselVariablesInterface {
 
   /**
    * Deletes all local collections in the Figma file.
-   * @important Use with caution! If the current variables are not published in figma,
+   *
+   * **Use with caution!** If the current variables are not published in figma,
    * they will be lost forever!
    */
   resetVariables(): void {

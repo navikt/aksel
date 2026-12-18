@@ -60,7 +60,7 @@ const nextConfig: NextConfig = {
   cacheLife: { default: sanity },
   transpilePackages: ["@navikt/ds-tokens"],
   /**
-   * @important: These are always included in JS-bundle!
+   * Important: These are always included in JS-bundle!
    * Only use for public runtime config that is not sensitive
    */
   env: {

@@ -32,6 +32,7 @@ const docsIndexResource: McpResource = {
       });
 
       return {
+        isError: true,
         contents: [
           {
             uri: URI,

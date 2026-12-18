@@ -134,10 +134,10 @@ async function CachedFrontpageContent({
                   <AnimationButton />
                 </HStack>
                 <HGrid gap="space-24" as="ul" columns={{ sm: 1, xl: 2 }}>
-                  <li>
-                    <Box borderColor="brand-blue" asChild position="relative">
+                  <Box as="li" position="relative">
+                    <HolidayDecorations type={{ name: "tree" }} />
+                    <Box borderColor="brand-blue" asChild>
                       <LinkCard data-color="brand-blue" arrow={false}>
-                        <HolidayDecorations type={{ name: "tree" }} />
                         <Box
                           asChild
                           padding="space-16"
@@ -193,7 +193,7 @@ async function CachedFrontpageContent({
                         </Show>
                       </LinkCard>
                     </Box>
-                  </li>
+                  </Box>
                   <li>
                     <LinkCard data-color="brand-blue" arrow={false}>
                       <Box
@@ -272,6 +272,7 @@ async function CachedFrontpageContent({
                 marginBlock="space-64 space-0"
                 position="relative"
               >
+                <HolidayDecorations type={{ name: "snowman", right: true }} />
                 <VStack gap="space-12">
                   <Box>
                     <Heading

@@ -2,7 +2,7 @@
 
 Model Context Protocol (MCP) server for Aksel design system.
 
-It gives coding agents and assistants direct access to:
+Gives coding agents and assistants direct access to:
 
 - Aksel documentation content
 - Design token catalog and detailed token metadata
@@ -85,9 +85,13 @@ The server exposes Prometheus metrics via `prom-client` at `/metrics`:
 - `aksel_mcp_up`: Gauge indicating if server is running.
 - `aksel_mcp_requests_total`: Counter for total HTTP requests (labels: `route`, `method`, `status`).
 - `aksel_mcp_requests_duration_seconds`: Histogram of HTTP request durations.
+- `aksel_mcp_methods_total`: Counter for incoming MCP JSON-RPC methods (labels: `method`, allowlisted with `other` fallback).
+- `aksel_mcp_sessions_initialized_total`: Counter for successful MCP `initialize` handshakes (labels: `client`, normalized to `copilot`, `vscode`, `claude`, `cursor`, `windsurf`, `codex`, `inspector`, `jetbrains`, `zed`, `unknown`, `other`).
 - `aksel_mcp_tool_calls_total`: Counter for total MCP tool calls (labels: `tool`, `status`).
 - `aksel_mcp_tool_duration_seconds`: Histogram of MCP tool execution durations.
 - `aksel_mcp_tool_errors_total`: Counter for tool execution failures.
+- `aksel_mcp_resource_reads_total`: Counter for MCP resource reads (labels: `resource`, `status`).
+- `aksel_mcp_resource_duration_seconds`: Histogram of MCP resource read durations.
 - `aksel_mcp_cache_hits_total` / `aksel_mcp_cache_misses_total`: Cache performance counters (labels: `cache`).
 
 ## Endpoints

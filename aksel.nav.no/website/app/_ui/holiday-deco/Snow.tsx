@@ -1,16 +1,10 @@
 "use client";
 
-import { useTheme } from "next-themes";
 import Snowfall from "react-snowfall";
 import { useShouldStopAnimation } from "@/app/(routes)/(root)/_ui/useShouldStopAnimation";
 
 function Snow() {
   const { pause, reducedMotion } = useShouldStopAnimation();
-  const { resolvedTheme } = useTheme();
-
-  if (resolvedTheme === "light") {
-    return null;
-  }
 
   return (
     <div aria-hidden>
