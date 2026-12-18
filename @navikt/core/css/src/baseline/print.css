@@ -23,6 +23,7 @@
 
   a[href]::after {
     content: " (" attr(href) ")";
+    overflow-wrap: anywhere;
   }
 
   abbr[title]::after {
