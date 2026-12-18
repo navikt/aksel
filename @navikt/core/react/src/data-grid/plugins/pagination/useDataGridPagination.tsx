@@ -1,22 +1,18 @@
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { useAnnounce } from "../../../form/combo-box/list/useAnnounce";
 import { useEventCallback } from "../../../utils/hooks";
 import { useI18n } from "../../../utils/i18n/i18n.hooks";
 import { useDataGridContext } from "../../root/DataGridRoot.context";
 import type { DataGridPlugin } from "../dataGridPlugins";
-import type {
-  DataGridPaginationPosition,
-  UseDataGridPaginationConfig,
-} from "./DataGridPagination.types";
+import { DataGridPaginationContextProvider } from "./DataGridPagination.context";
+import type { UseDataGridPaginationConfig } from "./DataGridPagination.types";
 import { DEFAULT_PAGE_SIZE, sanitizePageSize } from "./helpers/paginate-data";
 import { getPaginationRange } from "./helpers/pagination-range";
 import { getPaginationSummary } from "./helpers/pagination-summary";
-import { DataGridPaginationPagesInternal } from "./pages/DataGridPaginationPagesInternal";
-import { DataGridPaginationRowsInternal } from "./rows/DataGridPaginationRowsInternal";
 
 const DEFAULT_PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
-interface DataGridPaginationWrapperInternalProps {
+interface DataGridPaginationProviderInternalProps {
   page: number;
   pageSize: number;
   pageSizeOptions: number[];
@@ -25,10 +21,15 @@ interface DataGridPaginationWrapperInternalProps {
   onPageChange: (page: number) => void;
   onPageSizeChange: ((pageSize: number) => void) | undefined;
   children: React.ReactNode;
-  position: Exclude<DataGridPaginationPosition, "none">;
 }
 
-function DataGridPaginationWrapperInternal({
+/**
+ * Resolves pagination state for `DataGrid.Pagination`.
+ * Announces page changes here (not in the bar) so they are read once per grid,
+ * even when `DataGrid.Pagination` is rendered more than once.
+ * Nothing is announced while no bar is mounted, since there are no visible controls to describe.
+ */
+function DataGridPaginationProviderInternal({
   page,
   pageSize,
   pageSizeOptions,
@@ -36,10 +37,10 @@ function DataGridPaginationWrapperInternal({
   hasNextPage,
   onPageChange,
   onPageSizeChange,
-  position,
   children,
-}: DataGridPaginationWrapperInternalProps) {
-  const { isLoading = false, data } = useDataGridContext();
+}: DataGridPaginationProviderInternalProps) {
+  const grid = useDataGridContext();
+  const { isLoading = false, data } = grid;
   const translate = useI18n("DataGrid");
 
   const range = getPaginationRange({
@@ -58,6 +59,14 @@ function DataGridPaginationWrapperInternal({
 
   const announce = useAnnounce();
   const lastAnnouncedPageRef = useRef({ page: range.page, pageSize });
+  const mountedBarsRef = useRef(0);
+
+  const registerBar = useCallback(() => {
+    mountedBarsRef.current += 1;
+    return () => {
+      mountedBarsRef.current -= 1;
+    };
+  }, []);
 
   useEffect(() => {
     if (isLoading) {
@@ -71,45 +80,36 @@ function DataGridPaginationWrapperInternal({
       return;
     }
 
+    /* Tracked even without a bar, so mounting one later doesn't announce an old change */
     lastAnnouncedPageRef.current = { page: range.page, pageSize };
-    announce(summaryText);
+    if (mountedBarsRef.current > 0) {
+      announce(summaryText);
+    }
   }, [announce, isLoading, range.page, pageSize, summaryText]);
 
-  const paginationBar = (
-    <div
-      className="aksel-data-grid__pagination-wrapper"
-      data-position={position}
-    >
-      <div className="aksel-data-grid__pagination">
-        <DataGridPaginationRowsInternal
-          pageSize={pageSize}
-          pageSizeOptions={pageSizeOptions}
-          setPageSize={onPageSizeChange}
-          summary={summaryText}
-        />
-        <DataGridPaginationPagesInternal
-          page={range.page}
-          pageCount={range.pageCount}
-          canPrevious={range.canPrevious}
-          canNext={range.canNext}
-          isLoading={isLoading}
-          setPage={onPageChange}
-        />
-      </div>
-    </div>
-  );
-
   return (
-    <>
-      {position === "above" && paginationBar}
+    <DataGridPaginationContextProvider
+      ownerGrid={grid}
+      registerBar={registerBar}
+      page={range.page}
+      pageCount={range.pageCount}
+      canPrevious={range.canPrevious}
+      canNext={range.canNext}
+      isLoading={isLoading}
+      pageSize={pageSize}
+      pageSizeOptions={pageSizeOptions}
+      summary={summaryText}
+      onPageChange={onPageChange}
+      onPageSizeChange={onPageSizeChange}
+    >
       {children}
-      {position === "below" && paginationBar}
-    </>
+    </DataGridPaginationContextProvider>
   );
 }
 
 /**
  * Pagination plugin hook for `DataGrid`.
+ * Provides pagination state; render `<DataGrid.Pagination />` inside `DataGrid` to show the controls.
  *
  * Consumer owns all pagination state (`page` and `onPageChange`, plus `pageSize` and `onPageSizeChange` when page-size switching is enabled).
  * For client-side pagination, slice rows with `paginateData(data, page, pageSize)` before passing `data` to `DataGrid`.
@@ -134,6 +134,7 @@ function DataGridPaginationWrapperInternal({
  *
  * <DataGrid columns={columns} data={pageRows} plugins={{ pagination }}>
  *   <DataGrid.Table />
+ *   <DataGrid.Pagination />
  * </DataGrid>
  * ```
  */
@@ -144,7 +145,6 @@ function useDataGridPagination(
     page,
     onPageChange,
     pageSize: pageSizeProp = DEFAULT_PAGE_SIZE,
-    position = "below",
     onPageSizeChange,
     pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
     totalRows,
@@ -161,26 +161,19 @@ function useDataGridPagination(
 
   return useMemo(
     (): DataGridPlugin => ({
-      transformTableContext: (children) => {
-        if (position === "none") {
-          return children;
-        }
-
-        return (
-          <DataGridPaginationWrapperInternal
-            page={page}
-            pageSize={pageSize}
-            pageSizeOptions={pageSizeOptions}
-            totalRows={totalRows}
-            hasNextPage={hasNextPage}
-            onPageChange={stableOnPageChange}
-            onPageSizeChange={resolvedOnPageSizeChange}
-            position={position}
-          >
-            {children}
-          </DataGridPaginationWrapperInternal>
-        );
-      },
+      transformTableContext: (children) => (
+        <DataGridPaginationProviderInternal
+          page={page}
+          pageSize={pageSize}
+          pageSizeOptions={pageSizeOptions}
+          totalRows={totalRows}
+          hasNextPage={hasNextPage}
+          onPageChange={stableOnPageChange}
+          onPageSizeChange={resolvedOnPageSizeChange}
+        >
+          {children}
+        </DataGridPaginationProviderInternal>
+      ),
     }),
     [
       page,
@@ -190,7 +183,6 @@ function useDataGridPagination(
       hasNextPage,
       stableOnPageChange,
       resolvedOnPageSizeChange,
-      position,
     ],
   );
 }

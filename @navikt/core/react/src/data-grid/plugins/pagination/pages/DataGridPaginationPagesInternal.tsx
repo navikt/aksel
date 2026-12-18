@@ -19,6 +19,8 @@ interface DataGridPaginationPagesInternalProps {
   canNext: boolean;
   isLoading: boolean;
   setPage: (page: number) => void;
+  /** Overrides the default `nav` landmark name. */
+  navLabel: string | undefined;
 }
 
 /**
@@ -37,6 +39,7 @@ const DataGridPaginationPagesInternal = memo(
     canNext,
     isLoading,
     setPage,
+    navLabel,
   }: DataGridPaginationPagesInternalProps) {
     const translate = useI18n("DataGrid");
 
@@ -71,7 +74,7 @@ const DataGridPaginationPagesInternal = memo(
 
     return (
       <nav
-        aria-label={translate("Pagination.navLabel")}
+        aria-label={navLabel ?? translate("Pagination.navLabel")}
         className="aksel-data-grid__pagination-pages"
       >
         <Button

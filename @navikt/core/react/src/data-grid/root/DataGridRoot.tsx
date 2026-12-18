@@ -11,6 +11,7 @@ import {
   applyTableContext,
   resolveDataGridPlugins,
 } from "../plugins/dataGridPlugins";
+import { DataGridPagination } from "../plugins/pagination/DataGridPagination";
 import type { DataGridSettings } from "./DataGrid.types";
 import { DataGridContextProvider } from "./DataGridRoot.context";
 
@@ -87,6 +88,17 @@ interface DataGridComponent {
    * </DataGrid>
    */
   Preferences: typeof DataGridPreferences;
+  /**
+   * Requires the pagination plugin (`useDataGridPagination`).
+   * @see 🏷️ {@link DataGridPagination.Props}
+   *
+   * @example
+   * <DataGrid columns={columns} data={pageRows} plugins={{ pagination }}>
+   *   <DataGrid.Table />
+   *   <DataGrid.Pagination />
+   * </DataGrid>
+   */
+  Pagination: typeof DataGridPagination;
 }
 
 /**
@@ -149,6 +161,7 @@ const DataGridInternal = forwardRef<HTMLDivElement, DataGridProps<any>>(
 const DataGrid = DataGridInternal as unknown as DataGridComponent;
 DataGrid.Table = DataGridTable;
 DataGrid.Preferences = DataGridPreferences;
+DataGrid.Pagination = DataGridPagination;
 
 // oxlint-disable-next-line typescript/no-namespace
 export namespace DataGrid {
@@ -175,6 +188,12 @@ export namespace DataGrid {
   export namespace Preferences {
     // oxlint-disable-next-line no-shadow -- intentional namespace re-export
     export type Props = DataGridPreferences.Props;
+  }
+
+  // oxlint-disable-next-line typescript/no-namespace
+  export namespace Pagination {
+    // oxlint-disable-next-line no-shadow -- intentional namespace re-export
+    export type Props = DataGridPagination.Props;
   }
 }
 

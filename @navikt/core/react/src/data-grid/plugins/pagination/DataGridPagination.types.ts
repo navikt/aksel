@@ -1,5 +1,3 @@
-type DataGridPaginationPosition = "below" | "above" | "none";
-
 type UseDataGridPaginationConfig = {
   /** Current page number (1-based; first page is 1). */
   page: number;
@@ -25,11 +23,6 @@ type UseDataGridPaginationConfig = {
    * @default [10, 25, 50, 100]
    */
   pageSizeOptions?: number[];
-  /**
-   * Where to render the pagination bar relative to the table.
-   * @default "below"
-   */
-  position?: DataGridPaginationPosition;
 };
 
-export type { DataGridPaginationPosition, UseDataGridPaginationConfig };
+export type { UseDataGridPaginationConfig };
