@@ -1,5 +1,10 @@
 import type { ComponentMetadata } from "../utils/types/metadata";
-import { DataGrid, DataGridPreferences, DataGridTable } from "./index";
+import {
+  DataGrid,
+  DataGridPagination,
+  DataGridPreferences,
+  DataGridTable,
+} from "./index";
 
 const metadata: ComponentMetadata = {
   name: "DataGrid",
@@ -7,6 +12,7 @@ const metadata: ComponentMetadata = {
     DataGrid,
     "DataGrid.Table": DataGridTable,
     "DataGrid.Preferences": DataGridPreferences,
+    "DataGrid.Pagination": DataGridPagination,
   },
   keywords: ["data grid", "datagrid", "table", "tabell", "grid"],
   related: ["Table"],
