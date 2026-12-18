@@ -1,6 +1,6 @@
 ---
 name: implement-issue
-description: "Pick up a scoped team-aksel development issue, implement it with checkpoints, and recommed its public PR description and private handoff."
+description: "Pick up a scoped team-aksel development issue, implement it with checkpoints, and recommend its public PR description and private handoff."
 argument-hint: "team-aksel issue number or URL"
 disable-model-invocation: true
 ---
