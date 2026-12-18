@@ -48,6 +48,8 @@ function basePolicy(https: boolean) {
  */
 function rendererPolicy(origin: string) {
   return [
+    // Playroom shares the nav.no site with other Nav apps. To isolate user code,
+    // keep both this CSP and the iframe in frame-host.html limited to allow-scripts.
     "sandbox allow-scripts",
     "default-src 'self'",
     "script-src 'self' 'unsafe-eval'",
