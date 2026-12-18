@@ -118,15 +118,6 @@ export async function proxy(req: NextRequest) {
     return NextResponse.next();
   }
 
-  if (
-    url.pathname.startsWith("/sandbox") &&
-    !url.pathname.includes("index.html") &&
-    !url.pathname.match(/(\..*)$/)
-  ) {
-    url.pathname = `${url.pathname}/index.html`;
-    return NextResponse.redirect(url);
-  }
-
   try {
     const lookup = decodeURIComponent(pathname);
     const redirect = await getRedirect(lookup);

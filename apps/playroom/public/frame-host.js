@@ -7,5 +7,7 @@ function updateExample() {
   );
 }
 
-window.addEventListener("hashchange", updateExample);
-updateExample();
+if (window.parent !== window) {
+  window.addEventListener("hashchange", updateExample);
+  updateExample();
+}

@@ -68,7 +68,7 @@ runs:
       shell: bash
 
     - name: Build Next.js website
-      run: yarn workspace website build:with-playroom
+      run: yarn workspace website build
       env:
         SANITY_READ: ${{ inputs.sanity_read_token }}
         SANITY_READ_NO_DRAFTS: ${{ inputs.sanity_read_no_drafts_token }}

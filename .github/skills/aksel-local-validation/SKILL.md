@@ -44,7 +44,7 @@ For each file, read its nearest `package.json`, `tsconfig.json`, test, story, an
 | `@navikt/aksel/**`              | `@navikt/aksel`            | `build` **before** `test` (`migrations.test.ts` reads `dist/`)                                                        |
 | `aksel.nav.no/website/**`       | `website`                  | `test`; `validate:eksempler` for examples/templates; avoid `build` (needs secrets)                                    |
 | `aksel.nav.no/sanity-studio/**` | `aksel-sanity-studio`      | `type-check`, then `test` when behavior changes                                                                       |
-| `apps/playroom/**`              | `aksel-playroom`           | no `test` script: `sync-imports` when ds-react exports change                                                         |
+| `apps/playroom/**`              | `aksel-playroom`           | `test` (server); `build`, then `test:e2e` for server/Playroom changes; `sync-imports` when ds-react exports change    |
 | `apps/mcp-server/**`            | `aksel-mcp`                | `test`, then `build`                                                                                                  |
 | `apps/figma-icon-plugin/**`     | `aksel-icons-figma-plugin` | no `test` script: `build:plugin`                                                                                      |
 | `tooling/changelog/**`          | `aksel-changelog`          | `typecheck`                                                                                                           |

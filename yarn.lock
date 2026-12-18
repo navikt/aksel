@@ -11546,6 +11546,7 @@ __metadata:
     "@navikt/aksel-icons": "npm:^8.24.0"
     "@navikt/ds-css": "npm:^8.24.0"
     "@navikt/ds-react": "npm:^8.24.0"
+    "@playwright/test": "npm:1.61.1"
     "@types/node": "npm:^24.10.9"
     babel-loader: "npm:^10.1.1"
     playroom: "npm:^1.4.0"
@@ -11553,6 +11554,7 @@ __metadata:
     style-loader: "npm:^4.0.0"
     tsx: "npm:^4.23.15"
     typescript: "npm:6.0.3"
+    vitest: "npm:5.1.2"
   languageName: unknown
   linkType: soft
 
@@ -26750,7 +26752,6 @@ __metadata:
     aksel-sanity-studio: "workspace:*"
     babel-plugin-react-compiler: "npm:^1.0.0"
     codesandbox-import-utils: "npm:^2.2.3"
-    concurrently: "npm:10.0.6"
     copyfiles: "npm:^2.4.1"
     cross-env: "npm:^10.1.0"
     date-fns: "npm:^4.0.0"

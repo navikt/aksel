@@ -10,9 +10,17 @@ const FrameComponent = ({
   children: React.ReactNode;
   theme: "light" | "dark";
 }) => {
-  // Fail closed if this static file is served without its sandbox policy.
   if (window.origin !== "null") {
     return <p>Cannot render this example outside an isolated sandbox.</p>;
+  }
+
+  /**
+   * Stops code from running if not in an isolated sandbox
+   * [url]/frame.html?code=...
+   * would run code outside of iframe sandbox if accessed directly.
+   * */
+  if (window.parent === window) {
+    return <p>Open the example in the Aksel Sandbox editor or preview.</p>;
   }
 
   return (
