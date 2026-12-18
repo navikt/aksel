@@ -13,7 +13,7 @@ type State = {
 const checkState = (
   prevState: State,
   newState: State,
-  renders: React.MutableRefObject<number>,
+  renders: React.RefObject<number>,
 ) => {
   const { outerHeightStyle, overflow } = newState;
   // Need a large enough difference to update the height.
