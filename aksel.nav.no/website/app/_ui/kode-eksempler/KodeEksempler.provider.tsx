@@ -29,8 +29,8 @@ type KodeEksemplerContextT = {
   showCode: boolean;
   toggleShowCode: () => void;
   compact: boolean;
-  resizerRef: React.MutableRefObject<HTMLDivElement | null>;
-  iframeRef: React.MutableRefObject<HTMLIFrameElement | null>;
+  resizerRef: React.RefObject<HTMLDivElement | null>;
+  iframeRef: React.RefObject<HTMLIFrameElement | null>;
 };
 
 const KodeEksemplerContext = createContext<KodeEksemplerContextT | null>(null);
