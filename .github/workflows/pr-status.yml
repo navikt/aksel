@@ -1,0 +1,42 @@
+name: PR status
+
+# Moves the linked navikt/team-aksel issue on Project navikt/49:
+# - PR opened or marked ready for review (not draft) -> In review
+# - PR merged -> Release prep
+# The issue is found from one "Relates to navikt/team-aksel#<n>" or "Relates to #<public-n>" line in the PR body.
+# PRs without that line are ignored, and cards are only moved forward.
+#
+# PRs use "Relates to" and not "Fixes" or "Closes", so issues stay open until they are closed manually after release.
+# By default, merging a linked pull request automatically closes the associated issue.
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/managing-auto-closing-issues
+on:
+  # pull_request_target runs this file from main, so a PR can't change the code that gets the token.
+  # It never checks out PR code.
+  pull_request_target:
+    types: [opened, reopened, ready_for_review, closed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-status-${{ github.event.pull_request.number }}
+  queue: max
+
+jobs:
+  set-status:
+    # Fork PRs are skipped, so only people with write access can move internal cards.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          github-token: ${{ secrets.TEAM_AKSEL_TOKEN }}
+          # Node 24 strips TypeScript types natively, so the .ts file runs without a build step.
+          script: |
+            const { run } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/pr-status.mts`);
+            await run({ github, context, core });
