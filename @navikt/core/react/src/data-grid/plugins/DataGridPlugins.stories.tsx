@@ -1,9 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React, { useState } from "react";
-import { DataGrid } from "..";
+import { DataGrid, paginateData, useDataGridPagination } from "..";
 import { HStack } from "../../primitives/stack";
-import { paginateData } from "./pagination/helpers/paginate-data";
-import { useDataGridPagination } from "./pagination/useDataGridPagination";
 
 type InvoiceRow = {
   id: string;

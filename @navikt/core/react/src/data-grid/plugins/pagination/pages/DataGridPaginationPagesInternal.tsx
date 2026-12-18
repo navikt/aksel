@@ -23,6 +23,75 @@ interface DataGridPaginationPagesInternalProps {
   navLabel: string | undefined;
 }
 
+interface DataGridPaginationPageInputProps {
+  page: number;
+  pageCount: number;
+  isLoading: boolean;
+  setPage: (page: number) => void;
+}
+
+function DataGridPaginationPageInput({
+  page,
+  pageCount,
+  isLoading,
+  setPage,
+}: DataGridPaginationPageInputProps) {
+  const translate = useI18n("DataGrid");
+  const [pageDraft, setPageDraft] = useState<string | null>(null);
+  const pageCountId = useId();
+
+  const commitPageDraft = () => {
+    if (pageDraft === null) {
+      return;
+    }
+    const requestedPage = Number.parseInt(pageDraft, 10);
+    if (!isLoading && !Number.isNaN(requestedPage)) {
+      const nextPage = Math.min(Math.max(requestedPage, 1), pageCount);
+      if (nextPage !== page) {
+        setPage(nextPage);
+      }
+    }
+    setPageDraft(null);
+  };
+
+  return (
+    <div className="aksel-data-grid__pagination-pages-input">
+      <TextField
+        htmlSize={String(pageCount).length}
+        label={translate("Pagination.goToPage")}
+        hideLabel
+        size="small"
+        inputMode="numeric"
+        enterKeyHint="go"
+        autoComplete="off"
+        aria-describedby={pageCountId}
+        value={pageDraft ?? String(page)}
+        onFocus={(event) => event.currentTarget.select()}
+        onChange={(event) =>
+          setPageDraft(event.target.value.replace(/\D/g, ""))
+        }
+        onBlur={commitPageDraft}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && pageDraft !== null) {
+            event.stopPropagation();
+            setPageDraft(null);
+            return;
+          }
+          if (event.key !== "Enter") {
+            return;
+          }
+          /* Prevents submitting a surrounding form */
+          event.preventDefault();
+          commitPageDraft();
+        }}
+      />
+      <BodyShort size="small" as="span" id={pageCountId}>
+        {translate("Pagination.ofPageCount", { pageCount })}
+      </BodyShort>
+    </div>
+  );
+}
+
 /**
  * Provides previous and next page controls. Hold Shift while hovering or focusing a button
  * to jump to the first page, or to the last page when the total page count is known.
@@ -43,34 +112,12 @@ const DataGridPaginationPagesInternal = memo(
   }: DataGridPaginationPagesInternalProps) {
     const translate = useI18n("DataGrid");
 
-    /* Typed page while editing; null shows the current page */
-    const [pageDraft, setPageDraft] = useState<string | null>(null);
-    const pageCountId = useId();
-
     const previousPreview = useShiftJumpPreview();
     const nextPreview = useShiftJumpPreview();
 
     const canGoLast = pageCount !== undefined;
     const showFirst = previousPreview.isShiftJump;
     const showLast = nextPreview.isShiftJump && canGoLast;
-
-    const commitPageDraft = () => {
-      if (pageDraft === null) {
-        return;
-      }
-      const requestedPage = Number.parseInt(pageDraft, 10);
-      if (
-        !isLoading &&
-        pageCount !== undefined &&
-        !Number.isNaN(requestedPage)
-      ) {
-        const nextPage = Math.min(Math.max(requestedPage, 1), pageCount);
-        if (nextPage !== page) {
-          setPage(nextPage);
-        }
-      }
-      setPageDraft(null);
-    };
 
     return (
       <nav
@@ -116,40 +163,12 @@ const DataGridPaginationPagesInternal = memo(
             <span>{translate("Pagination.pageOfUnknownTotal", { page })}</span>
           </BodyShort>
         ) : (
-          <div className="aksel-data-grid__pagination-pages-input">
-            <TextField
-              htmlSize={String(pageCount).length}
-              label={translate("Pagination.goToPage")}
-              hideLabel
-              size="small"
-              inputMode="numeric"
-              enterKeyHint="go"
-              autoComplete="off"
-              aria-describedby={pageCountId}
-              value={pageDraft ?? String(page)}
-              onFocus={(event) => event.currentTarget.select()}
-              onChange={(event) =>
-                setPageDraft(event.target.value.replace(/\D/g, ""))
-              }
-              onBlur={commitPageDraft}
-              onKeyDown={(event) => {
-                if (event.key === "Escape" && pageDraft !== null) {
-                  event.stopPropagation();
-                  setPageDraft(null);
-                  return;
-                }
-                if (event.key !== "Enter") {
-                  return;
-                }
-                /* Prevents submitting a surrounding form */
-                event.preventDefault();
-                commitPageDraft();
-              }}
-            />
-            <BodyShort size="small" as="span" id={pageCountId}>
-              {translate("Pagination.ofPageCount", { pageCount })}
-            </BodyShort>
-          </div>
+          <DataGridPaginationPageInput
+            page={page}
+            pageCount={pageCount}
+            isLoading={isLoading}
+            setPage={setPage}
+          />
         )}
         <Button
           {...nextPreview.shiftJumpProps}
