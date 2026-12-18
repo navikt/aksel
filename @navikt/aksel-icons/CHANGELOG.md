@@ -1,5 +1,11 @@
 # @navikt/aksel-icons
 
+## 8.25.0
+
+### Minor Changes
+
+- Icons: New `TextWrap` icon. ([#5697](https://github.com/navikt/aksel/pull/5697))
+
 ## 8.24.0
 
 ## 8.23.2
