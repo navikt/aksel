@@ -18,7 +18,6 @@ export default {
   },
   argTypes: {
     columnsType: {
-      defaultValue: Object.keys(columnsVariants)[0],
       options: Object.keys(columnsVariants),
       control: { type: "radio" },
     },
@@ -42,6 +41,7 @@ export const Default = {
     </HGrid>
   ),
   args: {
+    columnsType: "Number",
     columnNumber: 4,
     columnObject: { xs: 1, md: 4 },
     columnString: "repeat(3, minmax(0, 1fr))",

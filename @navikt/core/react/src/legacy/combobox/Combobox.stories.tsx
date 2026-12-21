@@ -52,6 +52,7 @@ Default.args = {
   isLoading: false,
   isMultiSelect: false,
   allowNewValues: false,
+  size: "medium",
   onChange: console.log,
 };
 Default.argTypes = {
@@ -75,7 +76,6 @@ Default.argTypes = {
   },
   size: {
     options: ["medium", "small"],
-    defaultValue: "medium",
     control: { type: "radio" },
   },
   toggleListButton: {

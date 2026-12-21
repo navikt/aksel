@@ -23,7 +23,9 @@ const addons = [
 ];
 
 if (process.env.NODE_ENV === "development") {
-  addons.push(getAbsolutePath("@github-ui/storybook-addon-performance-panel"));
+  addons.push(
+    require.resolve("@github-ui/storybook-addon-performance-panel/react/preset"),
+  );
 }
 
 export default defineMain({
@@ -88,6 +90,20 @@ export default defineMain({
 
   stories: resolveStoriesPaths(),
 
+  storySorts: [
+    {
+      method: "alphabetical",
+      order: [
+        "Docs",
+        ["Getting started"],
+        "ds-react",
+        ["Primitives"],
+        ["Default", "Controls"],
+        "Aksel-icons",
+      ],
+    },
+  ],
+
   addons,
 
   framework: {
@@ -136,6 +152,7 @@ export default defineMain({
 
   features: {
     actions: false,
+    docgenServer: false,
   },
 });
 

@@ -56,21 +56,18 @@ export default {
   component: Tag,
   argTypes: {
     variant: {
-      defaultValue: "info",
       control: {
         type: "radio",
       },
       options: variants,
     },
     color: {
-      defaultValue: "accent",
       control: {
         type: "radio",
       },
       options: colors,
     },
     size: {
-      defaultValue: "medium",
       control: {
         type: "radio",
       },
@@ -98,6 +95,7 @@ export const Default = {
   args: {
     children: "Id elit esse",
     variant: "info",
+    size: "medium",
     icon: false,
   },
 };
