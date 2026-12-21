@@ -52,7 +52,7 @@
     "prism-react-renderer": "^2.0.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-hook-form": "^7.90.0",
+    "react-hook-form": "^7.93.0",
     "react-markdown": "^10.1.0",
     "react-responsive-masonry": "2.9.0",
     "react-snowfall": "^2.4.0",
