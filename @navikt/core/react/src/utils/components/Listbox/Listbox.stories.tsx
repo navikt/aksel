@@ -10,7 +10,7 @@ import { Floating } from "../floating/Floating";
 import { Listbox } from "./root/ListboxRoot";
 
 const meta: Meta<typeof Listbox> = {
-  title: "utilities/Listbox",
+  title: "Utilities/Listbox",
   component: Listbox,
   parameters: {
     chromatic: { disable: true },

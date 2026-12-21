@@ -7,7 +7,7 @@ import { LinkAnchor, LinkAnchorArrow, LinkAnchorOverlay } from "./LinkAnchor";
 type Story = StoryObj<typeof LinkAnchor>;
 
 export default {
-  title: "utilities/LinkAnchor",
+  title: "Utilities/LinkAnchor",
   component: LinkAnchor,
   parameters: {
     chromatic: { disable: true },

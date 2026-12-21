@@ -5,7 +5,7 @@ import type { ListboxOptionProps } from "./option/ListboxOption";
 import { Listbox } from "./root/ListboxRoot";
 
 const meta: Meta<typeof Listbox> = {
-  title: "utilities/Listbox/Tests",
+  title: "Utilities/Listbox/Tests",
   component: Listbox,
   parameters: {
     chromatic: { disable: true },

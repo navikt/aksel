@@ -54,26 +54,6 @@ const colors: AkselColor[] = [
 export default {
   title: "ds-react/Tag",
   component: Tag,
-  argTypes: {
-    variant: {
-      control: {
-        type: "radio",
-      },
-      options: variants,
-    },
-    color: {
-      control: {
-        type: "radio",
-      },
-      options: colors,
-    },
-    size: {
-      control: {
-        type: "radio",
-      },
-      options: ["xsmall", "small", "medium"],
-    },
-  },
   parameters: {
     chromatic: { disable: true },
   },
@@ -81,17 +61,35 @@ export default {
 
 type Story = StoryObj<typeof Tag>;
 
-export const Default = {
+type DefaultStoryProps = Pick<TagProps, "variant" | "size" | "children"> & {
+  color?: AkselColor;
+  icon?: boolean;
+};
+export const Default: StoryObj<DefaultStoryProps> = {
   render: (props) => (
     <Tag
       variant={props.variant ?? "info"}
       size={props.size}
       icon={props.icon && <ComponentIcon aria-hidden />}
+      data-color={props.color}
     >
       {props.children ?? "Id elit esse"}
     </Tag>
   ),
-
+  argTypes: {
+    variant: {
+      control: { type: "radio" },
+      options: variants,
+    },
+    color: {
+      control: { type: "radio" },
+      options: colors,
+    },
+    size: {
+      control: { type: "radio" },
+      options: ["xsmall", "small", "medium"],
+    },
+  },
   args: {
     children: "Id elit esse",
     variant: "info",
