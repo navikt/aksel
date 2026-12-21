@@ -3,17 +3,17 @@
 CMS og nettside for [aksel.nav.no](https://aksel.nav.no/)
 
 ```sh
-├── /website        # Next.js-app
-└── /sanity-studio  # Sanity CMS-app
+├── website/                  # Next.js-app
+└── ../apps/sanity-studio/    # Sanity CMS-app
 ```
 
 ### /website
 
 [Next.js](https://nextjs.org/)-applikasjon som henter data fra et [Sanity](https://www.sanity.io/)-datasett.
 
-### /sanity-studio
+### ../apps/sanity-studio
 
-Det publiserte studioet finner man på [aksel.nav.no/admin](https://aksel.nav.no/admin) (krever Nav SSO for innlogging).
+Sanity Studio ligger i `apps/sanity-studio`. Det publiserte studioet finner man på [aksel.nav.no/admin](https://aksel.nav.no/admin) (krever Nav SSO for innlogging).
 
 `production`-datasettet er privat, så man må ha riktige tilganger for å kunne lese/jobbe med dataen der.
 

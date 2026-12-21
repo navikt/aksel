@@ -11586,9 +11586,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"aksel-sanity-studio@workspace:*, aksel-sanity-studio@workspace:aksel.nav.no/sanity-studio":
+"aksel-sanity-studio@workspace:*, aksel-sanity-studio@workspace:apps/sanity-studio":
   version: 0.0.0-use.local
-  resolution: "aksel-sanity-studio@workspace:aksel.nav.no/sanity-studio"
+  resolution: "aksel-sanity-studio@workspace:apps/sanity-studio"
   dependencies:
     "@portabletext/react": "npm:^8.0.2"
     "@sanity/blueprints": "npm:0.34.1"

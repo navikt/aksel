@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "aksel.nav.no/**"
+      - "apps/sanity-studio/**"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

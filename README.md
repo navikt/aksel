@@ -47,8 +47,13 @@ For å komme i gang, se [Aksel dokumentasjonen](https://aksel.nav.no/grunnleggen
 └── aksel           # @navikt/aksel
 
 aksel.nav.no/
-├── website         # Next.js-app (dokumentasjonsside)
-└── sanity-studio   # Sanity CMS
+└── website         # Next.js-app (dokumentasjonsside)
+
+apps/
+├── sanity-studio   # Sanity CMS
+├── playroom
+├── mcp-server
+└── figma-icon-plugin
 ```
 
 ## Bidra

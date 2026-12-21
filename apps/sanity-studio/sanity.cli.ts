@@ -3,7 +3,7 @@ import { SANITY_DATASET, SANITY_PROJECT_ID } from "./sanity.env";
 
 /**
  * Used for sanity cli commands
- * CMD: cd aksel.nav.no/website -> `sanity <command>` or yarn sanity <command>
+ * CMD: cd apps/sanity-studio -> `sanity <command>` or yarn sanity <command>
  *
  * Often used commands
  * - sanity dataset list
@@ -16,8 +16,8 @@ export default defineCliConfig({
     dataset: SANITY_DATASET,
   },
   typegen: {
-    path: "../website/app/**/*.{ts,tsx,js,jsx}",
+    path: "../../aksel.nav.no/website/app/**/*.{ts,tsx,js,jsx}",
     schema: "./.sanity/sanity-schema.json",
-    generates: "../website/app/_sanity/query-types.ts",
+    generates: "../../aksel.nav.no/website/app/_sanity/query-types.ts",
   },
 });

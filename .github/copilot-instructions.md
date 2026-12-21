@@ -62,7 +62,7 @@ Path-specific rules load automatically from `.github/instructions/` (see each `a
 - `@navikt/aksel-icons/icons/` - source SVG + YML (`src/` generated)
 - `@navikt/aksel-stylelint/src/` - Stylelint rules + CSS class deprecations
 - `@navikt/aksel/src/` - CLI and codemods
-- `aksel.nav.no/website/` - Next.js docs site · `aksel.nav.no/sanity-studio/` - CMS schema
+- `aksel.nav.no/website/` - Next.js docs site · `apps/sanity-studio/` - CMS schema
 - `apps/playroom/`, `apps/mcp-server/`, `apps/figma-icon-plugin/` - apps · `tooling/` - ESLint plugin, scripts, changelog, analyzer
 - `.changeset/` - release notes · Root config: `oxlint.config.mts`, `stylelint.config.mjs`, `vitest.config.mts`, `.storybook/`
 
