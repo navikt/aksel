@@ -1,6 +1,6 @@
 import { createPreviewSecret } from "@sanity/preview-url-secret/create-secret";
 import { useState } from "react";
-import { useClient, useCurrentUser } from "sanity";
+import { type SanityClient, useClient, useCurrentUser } from "sanity";
 import { PaperplaneIcon } from "@navikt/aksel-icons";
 import { BodyLong, Button, Dialog } from "@navikt/ds-react";
 import { SANITY_API_VERSION } from "../../sanity.env";
@@ -8,12 +8,9 @@ import { isAdminOrDevUser } from "../access";
 import type { FeedbackT } from "./feedback";
 import { NEWSLETTER_SECRET_SOURCE } from "./newsletter-schema";
 
-// pinned @sanity/client 7 but useClient returns v8. maybe bump?
-type PreviewSecretClient = Parameters<typeof createPreviewSecret>[0];
-
 const postToSlack = async (
   text: string,
-  client: PreviewSecretClient,
+  client: SanityClient,
   userId?: string,
 ) => {
   const secretId = crypto.randomUUID();
@@ -55,7 +52,7 @@ export const PostToSlackButton = ({
   const [posting, setPosting] = useState(false);
   const client = useClient({
     apiVersion: SANITY_API_VERSION,
-  }) as unknown as PreviewSecretClient;
+  });
   const user = useCurrentUser();
 
   const post = async () => {
