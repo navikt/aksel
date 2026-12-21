@@ -211,32 +211,11 @@ const DataGridTableInternal = forwardRef<
 
     const tableId = useId(id);
 
-    // const hasTopContent = topContent != null && topContent !== false;
-    // const hasBottomContent = bottomContent != null && bottomContent !== false;
-    // let attachmentPosition: "top" | "bottom" | "both" | undefined;
-
     /* TODO: Need to figure out how to handle this since settings is provided from root, not table itself */
     const truncateContent = tableSettings?.truncateContent ?? layout !== "auto";
 
-    // if (hasTopContent && hasBottomContent) {
-    //   attachmentPosition = "both";
-    // } else if (hasTopContent) {
-    //   attachmentPosition = "top";
-    // } else if (hasBottomContent) {
-    //   attachmentPosition = "bottom";
-    // }
-
     return (
-      <div
-        className="aksel-data-table__frame"
-        // data-attachments={attachmentPosition}
-      >
-        {/* {hasTopContent && (
-          <div className="aksel-data-table__attachment" data-attachment="top">
-            {topContent}
-          </div>
-        )} */}
-
+      <div className="aksel-data-table__frame">
         <DataTableContextProvider
           layout={layout}
           withKeyboardNav={true}
@@ -314,14 +293,6 @@ const DataGridTableInternal = forwardRef<
             </table>
           </TableElementWrapper>
         </DataTableContextProvider>
-        {/* {hasBottomContent && (
-          <div
-            className="aksel-data-table__attachment"
-            data-attachment="bottom"
-          >
-            {bottomContent}
-          </div>
-        )} */}
       </div>
     );
   },

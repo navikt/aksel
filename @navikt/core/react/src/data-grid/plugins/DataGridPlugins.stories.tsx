@@ -1,15 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import React, { useMemo, useState } from "react";
-import { DataGrid } from "..";
-import { Pagination } from "../../pagination";
-import { HStack, VStack } from "../../primitives/stack";
-import { Detail } from "../../typography";
-import {
-  type DataGridPlugin,
-  type DataGridPlugins,
-  applyTableContext,
-  resolveDataGridPlugins,
-} from "./dataGridPlugins";
+import React, { useState } from "react";
+import { DataGrid, paginateData, useDataGridPagination } from "..";
+import { HStack } from "../../primitives/stack";
 
 type InvoiceRow = {
   id: string;
@@ -90,68 +82,6 @@ const DEMO_COLUMNS: DataGrid.Columns<InvoiceRow> = [
   { id: "amount", header: "Amount", bodyCell: (row) => row.amount },
 ];
 
-/**
- * Preview of how `DataGrid` will integrate the plugin API.
- * Only two lines are added around `DataGrid`'s children:
- * 1. `resolveDataGridPlugins(userPlugins)` to order and stabilize plugins
- * 2. `applyTableContext(plugins, children)` to wrap the grid output
- */
-function PluginAwareDataGrid<RowT>({
-  plugins: userPlugins,
-  children,
-  ...dataGridProps
-}: DataGrid.Props<RowT> & { plugins?: DataGridPlugins }) {
-  const plugins = resolveDataGridPlugins(userPlugins);
-
-  return (
-    <DataGrid {...dataGridProps}>
-      {applyTableContext(plugins, children)}
-    </DataGrid>
-  );
-}
-
-/**
- * Example first-party plugin hook.
- * The consumer owns pagination state; the hook returns a memoized `DataGridPlugin`
- * that wraps the table with Aksel's `<Pagination />`.
- */
-function useDummyPaginationPlugin({
-  page,
-  pageSize,
-  totalItems,
-  onPageChange,
-}: {
-  page: number;
-  pageSize: number;
-  totalItems: number;
-  onPageChange: (nextPage: number) => void;
-}): DataGridPlugin {
-  return useMemo(() => {
-    const pageCount = Math.max(1, Math.ceil(totalItems / pageSize));
-    const start = (page - 1) * pageSize + 1;
-    const end = Math.min(page * pageSize, totalItems);
-
-    return {
-      transformTableContext: (children) => (
-        <VStack gap="space-12" data-plugin="pagination">
-          {children}
-          <HStack align="center" justify="space-between" gap="space-16" wrap>
-            <Detail>
-              Showing {start}–{end} of {totalItems}
-            </Detail>
-            <Pagination
-              page={page}
-              count={pageCount}
-              onPageChange={onPageChange}
-              size="small"
-            />
-          </HStack>
-        </VStack>
-      ),
-    };
-  }, [page, pageSize, totalItems, onPageChange]);
-}
-
 const meta: Meta = {
   title: "ds-react/DataGrid/Plugins",
   parameters: {
@@ -166,35 +96,33 @@ type Story = StoryObj;
 
 /**
  * Shows the intended consumer API for a first-party plugin hook:
- * state stays in consumer code, the hook returns a memoized `DataGridPlugin`,
- * and `DataGrid` renders it through `plugins={{ pagination }}`.
+ * state stays in consumer code, the hook returns a memoized `DataGridPlugin`
+ * passed through `plugins={{ pagination }}`, and `DataGrid.Pagination` is placed manually.
  */
 export const PaginationPlugin: Story = {
   render: function PaginationPluginDemo() {
     const [page, setPage] = useState(1);
     const pageSize = 3;
 
-    const paginationPlugin = useDummyPaginationPlugin({
+    const paginationPlugin = useDataGridPagination({
       page,
       pageSize,
-      totalItems: DEMO_ROWS.length,
+      totalRows: DEMO_ROWS.length,
       onPageChange: setPage,
     });
 
-    const pageRows = useMemo(
-      () => DEMO_ROWS.slice((page - 1) * pageSize, page * pageSize),
-      [page],
-    );
-
     return (
-      <PluginAwareDataGrid
+      <DataGrid
         columns={DEMO_COLUMNS}
-        data={pageRows}
+        data={paginateData(DEMO_ROWS, page, pageSize)}
         getRowId={(row) => row.id}
         plugins={{ pagination: paginationPlugin }}
       >
         <DataGrid.Table />
-      </PluginAwareDataGrid>
+        <HStack justify="end" paddingBlock="space-16 space-0">
+          <DataGrid.Pagination />
+        </HStack>
+      </DataGrid>
     );
   },
 };

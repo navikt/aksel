@@ -5,6 +5,13 @@ import type { ColumnDefinitions } from "../../data/table/root/DataGridTable.type
 import { DataGridTable } from "../../data/table/root/DataGridTableRoot";
 import { cl } from "../../utils/helpers";
 import { useDataGridSettings } from "../hooks/useDataGridSettings";
+import {
+  type DataGridPlugin,
+  type DataGridPlugins,
+  applyTableContext,
+  resolveDataGridPlugins,
+} from "../plugins/dataGridPlugins";
+import { DataGridPagination } from "../plugins/pagination/DataGridPagination";
 import type { DataGridSettings } from "./DataGrid.types";
 import { DataGridContextProvider } from "./DataGridRoot.context";
 
@@ -53,6 +60,10 @@ interface DataGridProps<RowT> {
    * Callback fired when settings are changed. The new settings will be passed as an argument.
    */
   onSettingsChange?: (newSettings: DataGridSettings) => void;
+  /**
+   * Plugins that extend DataGrid rendering (e.g. pagination).
+   */
+  plugins?: DataGridPlugins;
 }
 
 interface DataGridComponent {
@@ -77,6 +88,17 @@ interface DataGridComponent {
    * </DataGrid>
    */
   Preferences: typeof DataGridPreferences;
+  /**
+   * Requires the pagination plugin (`useDataGridPagination`).
+   * @see 🏷️ {@link DataGridPagination.Props}
+   *
+   * @example
+   * <DataGrid columns={columns} data={pageRows} plugins={{ pagination }}>
+   *   <DataGrid.Table />
+   *   <DataGrid.Pagination />
+   * </DataGrid>
+   */
+  Pagination: typeof DataGridPagination;
 }
 
 /**
@@ -106,10 +128,12 @@ const DataGridInternal = forwardRef<HTMLDivElement, DataGridProps<any>>(
       settings,
       defaultSettings,
       onSettingsChange,
+      plugins,
       ...rest
     }: DataGridProps<unknown>,
     ref,
   ) => {
+    const resolvedPlugins = resolveDataGridPlugins(plugins);
     const { settings: resolvedSettings, updateSettings } = useDataGridSettings({
       settings,
       defaultSettings,
@@ -127,7 +151,7 @@ const DataGridInternal = forwardRef<HTMLDivElement, DataGridProps<any>>(
           tableSettings={resolvedSettings}
           updateTableSettings={updateSettings}
         >
-          {children}
+          {applyTableContext(resolvedPlugins, children)}
         </DataGridContextProvider>
       </div>
     );
@@ -137,6 +161,7 @@ const DataGridInternal = forwardRef<HTMLDivElement, DataGridProps<any>>(
 const DataGrid = DataGridInternal as unknown as DataGridComponent;
 DataGrid.Table = DataGridTable;
 DataGrid.Preferences = DataGridPreferences;
+DataGrid.Pagination = DataGridPagination;
 
 // oxlint-disable-next-line typescript/no-namespace
 export namespace DataGrid {
@@ -144,6 +169,8 @@ export namespace DataGrid {
   export type Columns<T = unknown> = ColumnDefinitions<T>;
   export type Selection<T = unknown> = SelectionProps<T>;
   export type Settings = DataGridSettings;
+  export type Plugin = DataGridPlugin;
+  export type Plugins = DataGridPlugins;
 
   // oxlint-disable-next-line typescript/no-namespace
   export namespace Table {
@@ -161,6 +188,12 @@ export namespace DataGrid {
   export namespace Preferences {
     // oxlint-disable-next-line no-shadow -- intentional namespace re-export
     export type Props = DataGridPreferences.Props;
+  }
+
+  // oxlint-disable-next-line typescript/no-namespace
+  export namespace Pagination {
+    // oxlint-disable-next-line no-shadow -- intentional namespace re-export
+    export type Props = DataGridPagination.Props;
   }
 }
 
