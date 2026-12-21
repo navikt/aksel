@@ -9152,12 +9152,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@simple-git/argv-parser@npm:2.0.1":
-  version: 2.0.1
-  resolution: "@simple-git/argv-parser@npm:2.0.1"
+"@simple-git/argv-parser@npm:3.1.3":
+  version: 3.1.3
+  resolution: "@simple-git/argv-parser@npm:3.1.3"
   dependencies:
     "@simple-git/args-pathspec": "npm:^1.0.4"
-  checksum: 10/9070117b85a33ec76994327ca3284c7ad3b107148dc78420588b032053e144d5591f25b5d26a31313440001ff4778ebfa44fe5d7c84e6281307ebb7ce1b3de03
+  checksum: 10/f4654b3ce90a8c6b7bf84d2d0f9040200b9ccb5068967460ed65c2314a08d388a3cd41fa5111000fa0b114d486210fd71adeae823c850f4e2fe8810f03184514
   languageName: node
   linkType: hard
 
@@ -11601,7 +11601,7 @@ __metadata:
   resolution: "aksel-workspace-scripts@workspace:tooling/scripts"
   dependencies:
     "@types/node": "npm:^24.10.9"
-    simple-git: "npm:^4.0.2"
+    simple-git: "npm:^4.3.0"
     tsx: "npm:^4.23.15"
   languageName: unknown
   linkType: soft
@@ -23937,16 +23937,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"simple-git@npm:^4.0.2":
-  version: 4.0.2
-  resolution: "simple-git@npm:4.0.2"
+"simple-git@npm:^4.3.0":
+  version: 4.3.0
+  resolution: "simple-git@npm:4.3.0"
   dependencies:
     "@kwsites/file-exists": "npm:^1.1.1"
     "@kwsites/promise-deferred": "npm:^1.1.1"
     "@simple-git/args-pathspec": "npm:1.0.4"
-    "@simple-git/argv-parser": "npm:2.0.1"
+    "@simple-git/argv-parser": "npm:3.1.3"
     debug: "npm:^4.4.0"
-  checksum: 10/fd41d812c3a489520fcb9c5e517cf62cdef7d93b414880cafee1541ea914d51914262ddeb5b219f28a45c0641bcee673569132bb12b2880cc5a75c857bdd30e6
+  checksum: 10/4df7789501dcf75009d3c6138bdc46050fdbbe80660f455d141435fe398918ca3bf290a2c76e39b535e46f699389bc51709ee10bc9b42b24d05774176d058618
   languageName: node
   linkType: hard
 
