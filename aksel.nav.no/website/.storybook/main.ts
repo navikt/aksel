@@ -59,6 +59,15 @@ export default defineMain({
     "../pages/templates/**/*.tsx",
   ],
 
+  storySorts: [
+    (a, b) => {
+      const aIndex = parseInt(a.name.split(" | ")[0], 10);
+      const bIndex = parseInt(b.name.split(" | ")[0], 10);
+
+      return Number.isNaN(aIndex) || Number.isNaN(bIndex) ? 0 : aIndex - bIndex;
+    },
+  ],
+
   addons: [
     getAbsolutePath("@storybook/addon-a11y"),
     getAbsolutePath("@storybook/addon-themes"),

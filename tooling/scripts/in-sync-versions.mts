@@ -18,7 +18,9 @@ const PACKAGE_FAMILIES: {
   {
     name: "storybook",
     match: (dependency) =>
-      dependency === "storybook" || dependency.startsWith("@storybook/"),
+      dependency === "storybook" ||
+      (dependency.startsWith("@storybook/") &&
+        dependency !== "@storybook/icons"),
   },
 ];
 
