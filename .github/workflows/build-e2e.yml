@@ -44,7 +44,7 @@ jobs:
           sanity_read_token: ${{ secrets.SANITY_READ }}
           sanity_read_no_drafts_token: ${{ secrets.SANITY_READ_NO_DRAFTS }}
       - name: Log in to Nais Artifact Registry
-        uses: nais/login@d6ab5d83f735e9f155eb9d7d29cd20ae46820ea9 # v0
+        uses: nais/login@40b72a35a18ddf2ad74b632461139ab838cc2a2f # v0
         with:
           team: designsystem
           project_id: ${{ vars.NAIS_MANAGEMENT_PROJECT_ID }}
