@@ -75,7 +75,7 @@
     "@playwright/test": "1.61.1",
     "@portabletext/block-tools": "^6.0.11",
     "@portabletext/markdown": "^2.5.1",
-    "@sanity/schema": "6.24.0",
+    "@sanity/schema": "6.28.2",
     "@types/jscodeshift": "17.3.0",
     "@types/jsdom": "^27.0.0",
     "@types/lodash": "4.17.25",
