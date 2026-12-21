@@ -1,13 +1,14 @@
-import { defineField, defineType } from "sanity";
+import { defineType } from "sanity";
 import { EndringsloggReferanser } from "../../custom-components/gp/EndringsloggReferanser";
 import { SchemaConfig } from "../../schema.config";
 import { artikkelPreview } from "../presets/artikkel-preview";
+import {
+  designsystemArtikkelFields,
+  designsystemContentField,
+  designsystemStatusField,
+} from "../presets/designsystem-artikkel";
 import SanityTabGroups from "../presets/groups";
-import { hiddenFields } from "../presets/hidden-fields";
-import { oppdateringsvarsel } from "../presets/oppdateringsvarsel";
 import BaseSEOPreset from "../presets/seo";
-import { kategoriSlug } from "../presets/slug";
-import { titleField } from "../presets/title-field";
 
 const prefix = "grunnleggende/";
 
@@ -28,79 +29,9 @@ export const GrunnleggendeArtikkel = defineType({
     ];
   },
   fields: [
-    oppdateringsvarsel,
-    ...hiddenFields,
-    titleField,
-
-    defineField({
-      title: "Kategori",
-      name: "kategori",
-      type: "string",
-      validation: (Rule) => Rule.required(),
-      options: {
-        list: [
-          ...SchemaConfig.grunnleggendeKategorier.map((x) => ({
-            title: x.title,
-            value: x.value,
-          })),
-          { title: "Frittstående", value: "standalone" },
-        ],
-        layout: "radio",
-      },
-    }),
-    defineField({
-      title: "Sidebar index",
-      description:
-        "Overstyrer sortering av artikler i sidebar. Hvis feltet er tomt, sorteres den alfabetisk.",
-      name: "sidebarindex",
-      type: "number",
-      group: "settings",
-    }),
-    kategoriSlug(prefix),
-    defineField({
-      title: "Forvalter",
-      name: "contact",
-      type: "reference",
-      to: [{ type: "editorial_staff" }],
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      title: "Metadata",
-      name: "status",
-      group: "innhold",
-      type: "object",
-      fields: [
-        {
-          title: "Status",
-          name: "tag",
-          type: "string",
-          initialValue: "new",
-          options: {
-            list: [
-              { title: "Beta", value: "beta" },
-              { title: "New", value: "new" },
-              { title: "Stable", value: "ready" },
-              { title: "Legacy", value: "deprecated" },
-            ],
-            layout: "radio",
-          },
-        },
-        {
-          name: "bilde",
-          title: "Thumbnail",
-          type: "image",
-        },
-      ],
-    }),
-
-    defineField({
-      title: "Innhold",
-      description:
-        "Innholdet i artikkelen er riktekst. Tips: klikk på ikon i høyre hjørne for å skrive i fullskjerm.",
-      name: "content",
-      type: "riktekst_grunnleggende",
-      group: "innhold",
-    }),
+    ...designsystemArtikkelFields(prefix, SchemaConfig.grunnleggendeKategorier),
+    designsystemStatusField(),
+    designsystemContentField("riktekst_grunnleggende"),
     BaseSEOPreset,
   ],
 });

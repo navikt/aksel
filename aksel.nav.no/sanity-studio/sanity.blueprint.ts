@@ -7,14 +7,7 @@ import { SANITY_PROJECT_ID } from "./sanity.env";
 import { SchemaConfig } from "./schema/schema.config";
 
 const allPublishedAtDocuments = `[${SchemaConfig.allArticleDocuments.map((t) => `"${t}"`).join(", ")}]`;
-const allVerifiedDocuments = `[${[
-  "komponent_artikkel",
-  "ds_artikkel",
-  "templates_artikkel",
-  "aksel_artikkel",
-]
-  .map((t) => `"${t}"`)
-  .join(", ")}]`;
+const allVerifiedDocuments = `[${SchemaConfig.verifiedArticleDocuments.map((t) => `"${t}"`).join(", ")}]`;
 
 export default defineBlueprint({
   resources: [

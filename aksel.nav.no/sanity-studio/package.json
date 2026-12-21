@@ -19,6 +19,7 @@
     "@sanity/client": "8.18.0",
     "@sanity/code-input": "7.3.16",
     "@sanity/color-input": "6.1.10",
+    "@sanity/id-utils": "^2.0.0",
     "@sanity/image-url": "2.2.0",
     "@sanity/locale-nb-no": "1.1.42",
     "@sanity/preview-url-secret": "4.1.5",

@@ -9,15 +9,12 @@ class SchemaConfig {
     "templates_artikkel",
   ] as const;
 
-  static readonly previews = [
-    "aksel_artikkel",
+  static readonly verifiedArticleDocuments = [
     "komponent_artikkel",
     "ds_artikkel",
-    "aksel_blogg",
-    "aksel_prinsipp",
-    "aksel_standalone",
     "templates_artikkel",
-  ];
+    "aksel_artikkel",
+  ] as const satisfies readonly AllArticleDocumentsT[];
 
   static readonly landingsider = [
     { name: "godpraksis_landingsside", url: "god-praksis" },

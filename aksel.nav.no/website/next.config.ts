@@ -1,3 +1,4 @@
+import { SANITY_DEVELOPMENT_PREVIEW_URL } from "aksel-sanity-studio/env";
 import type { NextConfig } from "next";
 import { sanity } from "next-sanity/live/cache-life";
 import path from "node:path";
@@ -19,7 +20,7 @@ const cspHeader = `
     base-uri 'self';
     form-action 'self' https://codesandbox.io/api/v1/sandboxes/define;
     frame-ancestors 'self' localhost:3000 https://*.sanity.io;
-    frame-src 'self' localhost:3000 http://localhost:3000 https://localhost:3000 https://aksel.ansatt.dev.nav.no;
+    frame-src 'self' localhost:3000 http://localhost:3000 https://localhost:3000 ${SANITY_DEVELOPMENT_PREVIEW_URL};
     media-src 'self' ${cdnUrl} cdn.sanity.io;
     img-src 'self' blob: data: cdn.sanity.io ${dekoratorUrl} https://avatars.githubusercontent.com data: ${cdnUrl};
     connect-src 'self' ${dekoratorUrl} ${cdnUrl} ${tempChromaticRedirect} https://raw.githubusercontent.com/navikt/ https://hnbe3yhs.apicdn.sanity.io wss://hnbe3yhs.api.sanity.io cdn.sanity.io https://sanity-cdn.com *.api.sanity.io https://reops-event-proxy.ekstern.dev.nav.no https://reops-event-proxy.nav.no https://login.nav.no https://main--66b4b3beb91603ed0ab5c45e.chromatic.com;

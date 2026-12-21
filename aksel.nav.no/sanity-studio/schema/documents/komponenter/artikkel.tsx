@@ -4,12 +4,12 @@ import { EndringsloggReferanser } from "../../custom-components/gp/EndringsloggR
 import { SchemaConfig } from "../../schema.config";
 import { showForDevsOnly } from "../../schema.utils";
 import { artikkelPreview } from "../presets/artikkel-preview";
+import {
+  designsystemArtikkelFields,
+  designsystemContentField,
+} from "../presets/designsystem-artikkel";
 import SanityTabGroups from "../presets/groups";
-import { hiddenFields } from "../presets/hidden-fields";
-import { oppdateringsvarsel } from "../presets/oppdateringsvarsel";
 import BaseSEOPreset from "../presets/seo";
-import { kategoriSlug } from "../presets/slug";
-import { titleField } from "../presets/title-field";
 
 const prefix = "komponenter/";
 
@@ -30,42 +30,7 @@ export const KomponentArtikkel = defineType({
     ];
   },
   fields: [
-    oppdateringsvarsel,
-    ...hiddenFields,
-    titleField,
-
-    defineField({
-      title: "Kategori",
-      name: "kategori",
-      type: "string",
-      validation: (Rule) => Rule.required(),
-      options: {
-        list: [
-          ...SchemaConfig.komponentKategorier.map((x) => ({
-            title: x.title,
-            value: x.value,
-          })),
-          { title: "Frittstående", value: "standalone" },
-        ],
-        layout: "radio",
-      },
-    }),
-    defineField({
-      title: "Sidebar index",
-      description:
-        "Overstyrer sortering av artikler i sidebar. Hvis feltet er tomt, sorteres den alfabetisk.",
-      name: "sidebarindex",
-      type: "number",
-      group: "settings",
-    }),
-    kategoriSlug(prefix),
-    defineField({
-      title: "Forvalter",
-      name: "contact",
-      type: "reference",
-      to: [{ type: "editorial_staff" }],
-      validation: (Rule) => Rule.required(),
-    }),
+    ...designsystemArtikkelFields(prefix, SchemaConfig.komponentKategorier),
     defineField({
       title: "Metadata",
       name: "status",
@@ -173,14 +138,7 @@ export const KomponentArtikkel = defineType({
       type: "intro_komponent",
       group: "innhold",
     }),
-    defineField({
-      title: "Innhold",
-      description:
-        "Innholdet i artikkelen er riktekst. Tips: klikk på ikon i høyre hjørne for å skrive i fullskjerm.",
-      name: "content",
-      group: "innhold",
-      type: "riktekst_komponent",
-    }),
+    designsystemContentField("riktekst_komponent"),
     defineField({
       title: "Komponent metadata",
       description:

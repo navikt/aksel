@@ -76,10 +76,8 @@ export const workspaceConfig = defineConfig([
       presentationTool({
         resolve,
         previewUrl: {
-          previewMode: {
-            enable: "/api/draft-mode/enable",
-            shareAccess: true,
-          },
+          initial: ({ origin }) => origin,
+          previewMode: { enable: "/api/draft-mode/enable", shareAccess: true },
         },
       }),
     ],

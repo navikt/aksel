@@ -97,7 +97,10 @@ export async function proxy(req: NextRequest) {
    * published content, leading to 404-erros in presentation-mode. By stripping the query,
    * we default to draft-mode, which is the expected behaviour when coming from the studio.
    */
-  if (req.nextUrl.pathname.startsWith("/admin/intent/edit")) {
+  if (
+    req.nextUrl.pathname.startsWith("/admin/intent/edit") ||
+    req.nextUrl.pathname.startsWith("/admin-dev/intent/edit")
+  ) {
     const editUrl = req.nextUrl.clone();
     if (editUrl.searchParams.get("perspective") === "published") {
       editUrl.searchParams.delete("perspective");

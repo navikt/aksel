@@ -21,7 +21,9 @@ export const resolveUrl = (doc: unknown, rootPath: string) => {
 
   const slug = typedDoc?.slug?.current;
 
-  if (SchemaConfig.previews.includes(type)) {
+  if (
+    SchemaConfig.allArticleDocuments.some((articleType) => articleType === type)
+  ) {
     return toUrl(slug);
   }
 

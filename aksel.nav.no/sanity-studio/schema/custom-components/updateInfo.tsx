@@ -8,7 +8,7 @@ import {
   useFormValue,
 } from "sanity";
 import { HourglassBottomFilledIcon } from "@navikt/aksel-icons";
-import { BodyLong, Button, InfoCard } from "@navikt/ds-react";
+import { BodyLong, Button, InfoCard, InlineMessage } from "@navikt/ds-react";
 import {
   DEFAULT_OUTDATED_THRESHOLD,
   SANITY_API_VERSION,
@@ -22,42 +22,49 @@ const UpdateInfoInput: ComponentType<ObjectInputProps> = (props) => {
   const documentId = useFormValue(["_id"]) as string | undefined;
 
   const [updating, setUpdating] = useState(false);
+  const [updateFailed, setUpdateFailed] = useState(false);
 
   const handleUpdate = async () => {
     if (!documentId) return;
 
     setUpdating(true);
+    const publishedId = documentId.replace(/^drafts\./, "");
     try {
       const today = format(new Date(), "yyyy-MM-dd");
-      const publishedId = documentId.replace(/^drafts\./, "");
       const updatePayload = { updateInfo: { lastVerified: today } };
 
-      await client
-        .patch(publishedId)
-        .set(updatePayload)
-        .commit()
-        .catch(() => {
-          console.warn(
-            `Failed to update lastVerified for document ${publishedId}. Document might not be published yet.`,
-          );
-        });
+      await client.patch(publishedId).set(updatePayload).commit();
       onChange(set(updatePayload.updateInfo));
+      setUpdateFailed(false);
+    } catch (error) {
+      console.error(
+        `Failed to update lastVerified for document ${publishedId}.`,
+        error,
+      );
+      setUpdateFailed(true);
     } finally {
       setUpdating(false);
     }
   };
 
   return (
-    <Button
-      size="small"
-      variant="primary"
-      loading={updating}
-      onClick={handleUpdate}
-      disabled={readOnly}
-      data-color="neutral"
-    >
-      Oppdater godkjenningsdato
-    </Button>
+    <>
+      <Button
+        size="small"
+        variant="primary"
+        loading={updating}
+        onClick={handleUpdate}
+        disabled={readOnly || !documentId}
+        data-color="neutral"
+      >
+        Oppdater godkjenningsdato
+      </Button>
+      {updateFailed && (
+        <InlineMessage status="error">
+          Kunne ikke oppdatere godkjenningsdato. Prøv igjen.
+        </InlineMessage>
+      )}
+    </>
   );
 };
 
