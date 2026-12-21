@@ -22244,6 +22244,19 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-hook-form@npm:^7.93.0":
+  version: 7.93.0
+  resolution: "react-hook-form@npm:7.93.0"
+  peerDependencies:
+    "@types/react": "*"
+    react: ^16.8.0 || ^17 || ^18 || ^19
+  peerDependenciesMeta:
+    "@types/react":
+      optional: true
+  checksum: 10/323bdebbda67e8c447632a71c3ed12c6213274d15548087bcc86830aa878e34290655f906f726a12bbd4b708c6d0afd90ec773883bd7a943ac1e99c582a26fe0
+  languageName: node
+  linkType: hard
+
 "react-i18next@npm:^17.1.13":
   version: 17.1.13
   resolution: "react-i18next@npm:17.1.13"
@@ -26828,7 +26841,7 @@ __metadata:
     prism-react-renderer: "npm:^2.0.0"
     react: "npm:19.3.1"
     react-dom: "npm:19.3.1"
-    react-hook-form: "npm:^7.90.0"
+    react-hook-form: "npm:^7.93.0"
     react-markdown: "npm:^10.1.0"
     react-responsive-masonry: "npm:2.9.0"
     react-snowfall: "npm:^2.4.0"
