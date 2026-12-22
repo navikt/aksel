@@ -10167,18 +10167,31 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"aksel-sanity-functions@workspace:apps/sanity-functions":
+  version: 0.0.0-use.local
+  resolution: "aksel-sanity-functions@workspace:apps/sanity-functions"
+  dependencies:
+    "@sanity/blueprints": "npm:0.34.1"
+    "@sanity/cli": "npm:^8.39.1"
+    "@sanity/client": "npm:8.18.0"
+    "@sanity/functions": "npm:1.11.0"
+    "@sanity/id-utils": "npm:^2.0.0"
+    "@types/node": "npm:^24.10.9"
+    aksel-sanity-studio: "workspace:*"
+    date-fns: "npm:^4.0.0"
+    typescript: "npm:6.0.3"
+  languageName: unknown
+  linkType: soft
+
 "aksel-sanity-studio@workspace:*, aksel-sanity-studio@workspace:apps/sanity-studio":
   version: 0.0.0-use.local
   resolution: "aksel-sanity-studio@workspace:apps/sanity-studio"
   dependencies:
     "@portabletext/react": "npm:^8.0.2"
-    "@sanity/blueprints": "npm:0.34.1"
     "@sanity/client": "npm:8.18.0"
     "@sanity/code-input": "npm:7.3.16"
     "@sanity/color-input": "npm:6.1.10"
     "@sanity/export": "npm:7.1.1"
-    "@sanity/functions": "npm:1.11.0"
-    "@sanity/id-utils": "npm:^2.0.0"
     "@sanity/image-url": "npm:2.2.0"
     "@sanity/locale-nb-no": "npm:1.1.42"
     "@sanity/preview-url-secret": "npm:4.1.5"
