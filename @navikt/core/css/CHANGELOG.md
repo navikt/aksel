@@ -1,5 +1,32 @@
 # @navikt/ds-css
 
+## 8.25.0
+
+### Minor Changes
+
+- LinkCard: New prop `iconPosition` (`"left"` | `"top"`) places `LinkCard.Icon` above the title. ([#5668](https://github.com/navikt/aksel/pull/5668))
+
+### Patch Changes
+
+- ExpansionCard: Show keyboard focus ring around the whole card instead of only the chevron button. ([#5664](https://github.com/navikt/aksel/pull/5664))
+
+- Button: Buttons rendered as links are now underlined when printed, matching plain links ([#5650](https://github.com/navikt/aksel/pull/5650))
+
+- DatePicker: Show six weeks by default to keep the calendar height stable when changing months. Dates from adjacent months are now visible and can be selected. With `onWeekNumberClick`, weeks that only contain dates from adjacent months can now also be selected. ([#5621](https://github.com/navikt/aksel/pull/5621))
+  Set `fixedWeeks={false}` to retain the previous behaviour: a variable number of weeks and hidden dates from adjacent months. `DatePicker.Standalone` keeps the previous behaviour by default; set `fixedWeeks` to opt in.
+
+- CSS: Standardized animation keyframe names across components. ([#5640](https://github.com/navikt/aksel/pull/5640))
+
+- Button and Link: Links and buttons rendered as links now flow inline with surrounding text when printed. ([#5701](https://github.com/navikt/aksel/pull/5701))
+
+- Print: Keep DataGrid contents visible, wrap long link URLs, and show ProgressBar values. ([#5701](https://github.com/navikt/aksel/pull/5701))
+
+- LinkCard: Title no longer hyphenates words automatically. Words only break if they are too long to fit on a line. Manual hyphenation with soft hyphens is still possible. ([#5667](https://github.com/navikt/aksel/pull/5667))
+
+- GuidePanel: Keep the arrow aligned when scaling ([#5679](https://github.com/navikt/aksel/pull/5679))
+
+- ComboboxSingle: `cursor: pointer` on options ([#5635](https://github.com/navikt/aksel/pull/5635))
+
 ## 8.24.0
 
 ### Minor Changes

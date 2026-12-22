@@ -1,5 +1,7 @@
 # @navikt/aksel-stylelint
 
+## 8.25.0
+
 ## 8.24.0
 
 ## 8.23.2
