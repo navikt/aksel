@@ -10,7 +10,7 @@ on:
     branches: [main, next]
     paths:
       - "@navikt/**"
-      - "aksel.nav.no/website/pages/templates/**"
+      - "apps/website/pages/templates/**"
       - ".storybook/**"
 
 concurrency:

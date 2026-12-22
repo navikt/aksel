@@ -59,7 +59,7 @@ spec:
   filesFrom:
     - emptyDir:
         medium: Memory
-      mountPath: /app/aksel.nav.no/website/.next/cache
+      mountPath: /app/apps/website/.next/cache
 
   azure:
     application:

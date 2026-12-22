@@ -21,7 +21,7 @@
 
 ## Repo summary
 
-- Nav's design system. Yarn 4 workspaces monorepo: published packages under `@navikt/` + docs site `aksel.nav.no/` + `apps/` + `tooling/`.
+- Nav's design system. Yarn 4 workspaces monorepo: published packages under `@navikt/`, apps (including the docs site) under `apps/`, and tooling under `tooling/`.
 - Stack: TypeScript 6, React 19 (dev), Next.js 16, Storybook 11, Vitest 5, Oxlint 1 (with ESLint plugins as JS plugins), Stylelint 17, Prettier 3 (formatting). Node 24+ for local Storybook, Yarn 4.18.0.
 - Published `@navikt/*` packages must stay React 17 compatible (peer `react ^17 || ^18 || ^19`).
 
@@ -62,7 +62,7 @@ Path-specific rules load automatically from `.github/instructions/` (see each `a
 - `@navikt/aksel-icons/icons/` - source SVG + YML (`src/` generated)
 - `@navikt/aksel-stylelint/src/` - Stylelint rules + CSS class deprecations
 - `@navikt/aksel/src/` - CLI and codemods
-- `aksel.nav.no/website/` - Next.js docs site · `apps/sanity-studio/` - CMS schema
+- `apps/website/` - Next.js docs site · `apps/sanity-studio/` - CMS schema
 - `apps/playroom/`, `apps/mcp-server/`, `apps/figma-icon-plugin/` - apps · `tooling/` - ESLint plugin, scripts, changelog, analyzer
 - `.changeset/` - release notes · Root config: `oxlint.config.mts`, `stylelint.config.mjs`, `vitest.config.mts`, `.storybook/`
 

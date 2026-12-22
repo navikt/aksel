@@ -3,12 +3,12 @@ on:
   push:
     branches: [main, next]
     paths:
-      - "aksel.nav.no/**"
+      - "apps/website/**"
       - "apps/sanity-studio/**"
   pull_request:
     branches: [main, next]
     paths:
-      - "aksel.nav.no/**"
+      - "apps/website/**"
       - "apps/sanity-studio/**"
 
 concurrency:
@@ -61,7 +61,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: aksel.nav.no/Dockerfile
+          file: apps/website/Dockerfile
           push: true
           tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
     outputs:
@@ -121,7 +121,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: blob-report-${{ matrix.shardIndex }}
-          path: aksel.nav.no/website/blob-report
+          path: apps/website/blob-report
           retention-days: 1
 
   merge-reports:

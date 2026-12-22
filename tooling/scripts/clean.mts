@@ -15,7 +15,7 @@ const globPatterns = [
   "./@navikt/**/cjs",
   "./@navikt/aksel-icons/src",
   "**/playwright-report",
-  "./aksel.nav.no/website/.next",
+  "./apps/website/.next",
 ];
 
 const repositoryRoot = resolve(

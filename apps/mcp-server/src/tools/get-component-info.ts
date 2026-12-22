@@ -9,7 +9,7 @@ const { cacheGet, cacheSet } = createNodeCache(
   oneHourSeconds,
 );
 
-/* Same pattern as the website API (aksel.nav.no/website/app/api/component-props/route.ts) */
+/* Same pattern as the website API (apps/website/app/api/component-props/route.ts) */
 const componentSlugPattern = /^komponenter(?:\/[a-z0-9-]+){2}$/;
 
 function normalizeComponentSlug(input: string) {

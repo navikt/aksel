@@ -16,8 +16,8 @@ export default defineCliConfig({
     dataset: SANITY_DATASET,
   },
   typegen: {
-    path: "../../aksel.nav.no/website/app/**/*.{ts,tsx,js,jsx}",
+    path: "../website/app/**/*.{ts,tsx,js,jsx}",
     schema: "./.sanity/sanity-schema.json",
-    generates: "../../aksel.nav.no/website/app/_sanity/query-types.ts",
+    generates: "../website/app/_sanity/query-types.ts",
   },
 });

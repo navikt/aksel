@@ -11,7 +11,7 @@
     "sanity:backup": "yarn tsx --env-file-if-exists=.env sanity.backup.ts",
     "update:sanity-schema": "yarn sanity schema extract --workspace default --path ./.sanity/sanity-schema.json && yarn update:sanity-typegen",
     "update:sanity-typegen": "yarn sanity typegen generate",
-    "update:sanity-manifest": "yarn sanity schema deploy --workspace default --manifest-dir ../../aksel.nav.no/website/public/studio/static",
+    "update:sanity-manifest": "yarn sanity schema deploy --workspace default --manifest-dir ../website/public/studio/static",
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
