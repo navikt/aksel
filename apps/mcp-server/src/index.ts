@@ -8,6 +8,7 @@ import { logError, logInfo, logWarn } from "./helpers/log.js";
 import {
   extractMcpMethods,
   normalizeClientBucket,
+  normalizeRoute,
   recordHttpRequest,
   recordMcpMethod,
   recordSessionInitialized,
@@ -18,8 +19,6 @@ import { setupResources } from "./resources/resources.js";
 import { setupTools } from "./tools/tools.js";
 
 const app = express();
-/* MCP JSON-RPC requests are small. A low limit keeps oversized payloads from reaching the tools. */
-app.use(express.json({ limit: "64kb" }));
 
 const isProduction = process.env.NODE_ENV === "production";
 const allowedOrigins = isProduction
@@ -38,7 +37,7 @@ app.use((req, res, next) => {
   const started = performance.now();
   res.once("finish", () => {
     recordHttpRequest(
-      req.path,
+      normalizeRoute(req.path),
       req.method,
       res.statusCode,
       (performance.now() - started) / 1000,
@@ -47,6 +46,12 @@ app.use((req, res, next) => {
 
   next();
 });
+
+/**
+ * MCP JSON-RPC requests are small. A low limit keeps oversized payloads from reaching the tools.
+ * Registered after the metrics middleware so rejected payloads (400/413) are counted.
+ */
+app.use(express.json({ limit: "64kb" }));
 
 /* Nais liveness and readiness probes */
 app.get("/isalive", (_req, res) => {
@@ -121,9 +126,17 @@ app.all("/mcp", async (req, res) => {
     /* Only count handshakes accepted by the SDK; invalid initialize returns HTTP 200 with a JSON-RPC error. */
     const clientVersion = server.server.getClientVersion();
     if (clientVersion && res.statusCode < 400) {
-      recordSessionInitialized(
-        normalizeClientBucket(clientVersion.name, req.headers["user-agent"]),
-      );
+      const userAgent = req.headers["user-agent"];
+      const client = normalizeClientBucket(clientVersion.name, userAgent);
+      recordSessionInitialized(client);
+
+      /* Logged instead of used as a label, since the values are caller-controlled and unbounded. */
+      if (client === "other") {
+        logInfo("Unrecognized MCP client", {
+          clientName: clientVersion.name.slice(0, 100),
+          userAgent: userAgent?.slice(0, 200),
+        });
+      }
     }
   } catch (error) {
     logError("MCP request failed", {

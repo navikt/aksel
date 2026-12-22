@@ -7,6 +7,7 @@ import {
   searchMigrations,
 } from "../helpers/search-migrations.js";
 import { searchTokens } from "../helpers/search-tokens.js";
+import { ToolFailure } from "../helpers/tool-failure.js";
 import type { McpTool } from "../types.js";
 
 const CODEMOD_RUN_COMMAND = "npx @navikt/aksel codemod <name>";
@@ -94,7 +95,7 @@ const findDocsTool: McpTool<typeof findDocsInputSchema> = {
 
     if (!query || query.length < minMatchCharLength) {
       if (query && looksLikeMigration(query)) {
-        return JSON.stringify({
+        throw new ToolFailure("rejected", {
           kind: "docs",
           message: `query must be at least ${minMatchCharLength} characters for kind='docs'.`,
           hint: "This looks like a version migration. Retry with kind='migrations'.",
@@ -102,14 +103,14 @@ const findDocsTool: McpTool<typeof findDocsInputSchema> = {
       }
 
       if (query && looksLikeToken(query)) {
-        return JSON.stringify({
+        throw new ToolFailure("rejected", {
           kind: "docs",
           message: `query must be at least ${minMatchCharLength} characters for kind='docs'.`,
           hint: "This looks like a design token. Retry with kind='tokens', or call aksel_get_token_details for a specific token.",
         });
       }
 
-      return JSON.stringify({
+      throw new ToolFailure("rejected", {
         kind: "docs",
         message: `query must be at least ${minMatchCharLength} characters for kind='docs'.`,
         hint: "Provide a keyword such as a component name or category.",
@@ -119,7 +120,7 @@ const findDocsTool: McpTool<typeof findDocsInputSchema> = {
     const searchResults = await searchDocs(query, limit);
 
     if (!searchResults) {
-      return JSON.stringify({
+      throw new ToolFailure("error", {
         kind: "docs",
         message: `Failed to search docs for query: "${query}"`,
         hint: "Try again later.",
