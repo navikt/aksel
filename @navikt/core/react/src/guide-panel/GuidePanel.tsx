@@ -1,6 +1,7 @@
 import React, { type HTMLAttributes, forwardRef } from "react";
 import { useThemeInternal } from "../theme/Theme";
 import { cl } from "../utils/helpers";
+import { GudiepanelIllustration } from "./Illustration";
 
 export interface GuidePanelProps extends HTMLAttributes<HTMLDivElement> {
   /**
@@ -35,7 +36,14 @@ export interface GuidePanelProps extends HTMLAttributes<HTMLDivElement> {
  */
 export const GuidePanel = forwardRef<HTMLDivElement, GuidePanelProps>(
   (
-    { children, className, poster, "data-color": color = "info", ...rest },
+    {
+      children,
+      className,
+      illustration,
+      poster,
+      "data-color": color = "info",
+      ...rest
+    },
     ref,
   ) => {
     const themeContext = useThemeInternal();
@@ -49,6 +57,9 @@ export const GuidePanel = forwardRef<HTMLDivElement, GuidePanelProps>(
         data-responsive={poster === undefined}
         data-poster={poster}
       >
+        <div className="aksel-guide">
+          {illustration ?? <GudiepanelIllustration />}
+        </div>
         <div className="aksel-guide-panel__content">
           <svg
             viewBox="0 0 33 22"
