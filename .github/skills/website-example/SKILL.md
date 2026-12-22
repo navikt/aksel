@@ -2,7 +2,7 @@
 name: website-example
 description: >
   Add or update a code example or template shown on aksel.nav.no
-  (aksel.nav.no/website/pages/eksempler/** or pages/templates/**). Use when
+  (apps/website/pages/eksempler/** or pages/templates/**). Use when
   asked to create a component example, demo, usage snippet or page template
   for the documentation site, or when an example fails the aksel-local Oxlint
   rules or validate:eksempler.
@@ -15,8 +15,8 @@ Examples are public copy-paste snippets. The code above the marker comment is sh
 
 ## 1. Locate
 
-- Component examples: `aksel.nav.no/website/pages/eksempler/<group>/<example-name>.tsx` (group = lowercase component, e.g. `lookup`).
-- Page templates: `aksel.nav.no/website/pages/templates/<name>/...`.
+- Component examples: `apps/website/pages/eksempler/<group>/<example-name>.tsx` (group = lowercase component, e.g. `lookup`).
+- Page templates: `apps/website/pages/templates/<name>/...`.
 - Read 1-2 sibling examples in the same group first and match their tone. Copy and `desc` are in Norwegian (bokmål) — avoid mixing English terms (e.g. `"single select"`) and check spelling.
 
 ## 2. Write the file

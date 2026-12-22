@@ -47,7 +47,7 @@ Lag [stories](https://storybook.js.org/docs/writing-stories) for komponentene du
 
 ### Safeguards
 
-Om man vil ha en ekstra safeguard for å hindre at man kjører diverse sanity scripts fra lokal maskin mot produksjons-datasettet så kan du legge til denne variabelen i filen `./aksel.nav.no/website/.env`:
+Om man vil ha en ekstra safeguard for å hindre at man kjører diverse sanity scripts fra lokal maskin mot produksjons-datasettet så kan du legge til denne variabelen i filen `./apps/website/.env`:
 
 ```sh
 LOCAL_DATASET_OVERRIDE=development
@@ -73,7 +73,7 @@ Det er ikke satt opp noen generator for nye komponenter, men vi følger en fast 
 
 ## Dokumentasjon
 
-Dokumentasjon for komponenter finner man på [aksel.nav.no](https://aksel.nav.no/). Hvis man ønsker å skrive noe dokumentasjon selv gjør vi det via CMS-et Sanity. Kode-eksempler blir skrevet lokalt i [/pages/eksempler](https://github.com/navikt/aksel/tree/main/aksel.nav.no/website/pages/eksempler)
+Dokumentasjon for komponenter finner man på [aksel.nav.no](https://aksel.nav.no/). Hvis man ønsker å skrive noe dokumentasjon selv gjør vi det via CMS-et Sanity. Kode-eksempler blir skrevet lokalt i [/pages/eksempler](https://github.com/navikt/aksel/tree/main/apps/website/pages/eksempler)
 
 ## Pull requests
 

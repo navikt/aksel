@@ -3,15 +3,16 @@
 CMS og nettside for [aksel.nav.no](https://aksel.nav.no/)
 
 ```sh
-├── website/                  # Next.js-app
-└── ../apps/sanity-studio/    # Sanity CMS-app
+apps/
+├── website/         # Next.js-app
+└── sanity-studio/   # Sanity CMS-app
 ```
 
-### /website
+### Nettsiden
 
 [Next.js](https://nextjs.org/)-applikasjon som henter data fra et [Sanity](https://www.sanity.io/)-datasett.
 
-### ../apps/sanity-studio
+### Sanity Studio
 
 Sanity Studio ligger i `apps/sanity-studio`. Det publiserte studioet finner man på [aksel.nav.no/admin](https://aksel.nav.no/admin) (krever Nav SSO for innlogging).
 
@@ -25,7 +26,7 @@ Branch `main` pusher rett til prod -> aksel.nav.no. For å utvikle nye features 
 
 ## Kode-eksempler
 
-Alle eksemplene våre ligger under `/website/pages/eksempler` og `/website/pages/templates`. For å se endringene live kan man starte opp storybook med `yarn storybook:aksel`. Du trenger ikke secrets for å kjøre storybook.
+Alle eksemplene våre ligger under [`pages/eksempler`](./pages/eksempler) og [`pages/templates`](./pages/templates). For å se endringene live kan man starte opp storybook med `yarn storybook:aksel`. Du trenger ikke secrets for å kjøre storybook.
 
 ### Nettside (localhost:3000)
 
@@ -62,7 +63,7 @@ SANITY_READ_NO_DRAFTS
 
 ### .env
 
-Det blir brukt flere keys i .env under `./website`, men kun `SANITY_READ_NO_DRAFTS` trengs for å teste lokalt.
+Det blir brukt flere variabler i `apps/website/.env`, men kun `SANITY_READ_NO_DRAFTS` trengs for å teste lokalt.
 
 - SANITY_WRITE:
   For å sende dokumenter til Sanity. Blir brukt i lokale scripts til å synke data til nettsiden, som f.eks. kode-eksempler og changelog. Trengs normalt ikke lokalt.

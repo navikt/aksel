@@ -89,7 +89,7 @@ Skip anything Oxlint, Stylelint, Prettier or TypeScript already catches. No prai
 - Tests are deterministic: no dependence on timezone, current time or randomness.
 - Edge cases that are easy to miss: controlled vs. uncontrolled, `ref`/`className`/`...rest` forwarding, `as` prop, empty and very long content.
 - For behavior changes, check that tests distinguish the intended outcome from a no-op and cover relevant intermediate states. When tests are consolidated or removed, verify meaningful old scenarios have replacement coverage.
-- Website examples (`aksel.nav.no/website/pages/eksempler/`) are updated when usage changes.
+- Website examples (`apps/website/pages/eksempler/`) are updated when usage changes.
 
 ### Component contracts and public consumer impact
 

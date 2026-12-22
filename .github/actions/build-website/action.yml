@@ -45,13 +45,13 @@ runs:
     - name: Make Next.js app use CDN assets
       if: ${{ inputs.use_cdn_assets == 'true' }}
       run: |
-        echo "USE_CDN_ASSETS=true" >> aksel.nav.no/website/.env
+        echo "USE_CDN_ASSETS=true" >> apps/website/.env
       shell: bash
 
     - name: Set production env var
       if: ${{ inputs.production == 'true' }}
       run: |
-        echo "PRODUCTION=true" >> aksel.nav.no/website/.env
+        echo "PRODUCTION=true" >> apps/website/.env
       shell: bash
 
     - name: Update sanity manifest
@@ -80,7 +80,7 @@ runs:
       uses: nais/deploy/actions/cdn-upload/v2@master
       with:
         team: designsystem
-        source: ./aksel.nav.no/website/.next/static
+        source: ./apps/website/.next/static
         destination: "/website/_next"
         project_id: ${{ inputs.nais_project_id }}
         identity_provider: ${{ inputs.nais_id_provider }}

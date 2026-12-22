@@ -235,7 +235,7 @@ export default defineConfig({
       plugins: ["vitest"],
     },
     {
-      files: ["aksel.nav.no/website/**"],
+      files: ["apps/website/**"],
       plugins: ["nextjs"],
       rules: {
         "nextjs/no-img-element": "off",
@@ -243,8 +243,8 @@ export default defineConfig({
     },
     {
       files: [
-        "aksel.nav.no/website/pages/eksempler/**/*.tsx",
-        "aksel.nav.no/website/pages/templates/**/*.tsx",
+        "apps/website/pages/eksempler/**/*.tsx",
+        "apps/website/pages/templates/**/*.tsx",
       ],
       rules: {
         "aksel-local/args-check": "error",

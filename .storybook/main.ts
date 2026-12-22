@@ -29,7 +29,7 @@ if (process.env.NODE_ENV === "development") {
 
 export default defineMain({
   experimental_indexers: (indexers) => {
-    // Changes here might need to be reflected in aksel.nav.no/website/.storybook/main.ts
+    // Changes here might need to be reflected in apps/website/.storybook/main.ts
     const customIndexer = async (fileName: string, opts: any) => {
       try {
         let code = readFileSync(fileName, "utf-8").toString();
@@ -159,7 +159,7 @@ function resolveStoriesPaths() {
   ];
 
   if (includeWebsiteStories) {
-    paths.push("../aksel.nav.no/website/pages/templates/**/*.tsx");
+    paths.push("../apps/website/pages/templates/**/*.tsx");
   }
 
   return FG.sync(paths, {

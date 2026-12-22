@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="https://raw.githubusercontent.com/navikt/aksel/main/aksel.nav.no/website/public/favicon.svg" width="96" alt="Aksel logo" />
+  <img src="https://raw.githubusercontent.com/navikt/aksel/main/apps/website/public/favicon.svg" width="96" alt="Aksel logo" />
   <br /><br />Aksel
 </h1>
 
@@ -46,10 +46,8 @@ For å komme i gang, se [Aksel dokumentasjonen](https://aksel.nav.no/grunnleggen
 ├── aksel-stylelint # @navikt/aksel-stylelint
 └── aksel           # @navikt/aksel
 
-aksel.nav.no/
-└── website         # Next.js-app (dokumentasjonsside)
-
 apps/
+├── website         # Next.js-app (dokumentasjonsside)
 ├── sanity-studio   # Sanity CMS
 ├── playroom
 ├── mcp-server

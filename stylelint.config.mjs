@@ -16,7 +16,7 @@ const tokensPath = resolve(
 
 const websiteGlobalsPath = resolve(
   __dirname,
-  "aksel.nav.no",
+  "apps",
   "website",
   "app",
   "globals.css",
@@ -91,7 +91,7 @@ export default {
       },
     },
     {
-      files: ["aksel.nav.no/website/**/*"],
+      files: ["apps/website/**/*"],
       rules: {
         "csstools/value-no-unknown-custom-properties": [
           true,
@@ -102,7 +102,7 @@ export default {
       },
     },
     {
-      files: ["aksel.nav.no/website/**/*.module.css"],
+      files: ["apps/website/**/*.module.css"],
       rules: {
         "selector-pseudo-class-no-unknown": [
           true,
