@@ -1,5 +1,5 @@
 {
-  "name": "aksel-analyzer",
+  "name": "aksel-bundle-check",
   "version": "0.1.0",
   "type": "module",
   "private": true,
@@ -23,8 +23,8 @@
     "run:compare-bundles": "tsx ./src/runners/compare-bundles.ts",
     "clean": "tsx ./src/helpers/setup-project.ts",
     "pack-local": "yarn pack-local-react && yarn pack-local-css",
-    "pack-local-react": "npm pack --pack-destination ../../tooling/analyzer/temp/local -w @navikt/ds-react",
-    "pack-local-css": "npm pack --pack-destination ../../tooling/analyzer/temp/local -w @navikt/ds-css",
+    "pack-local-react": "npm pack --pack-destination ../../tooling/bundle-check/temp/local -w @navikt/ds-react",
+    "pack-local-css": "npm pack --pack-destination ../../tooling/bundle-check/temp/local -w @navikt/ds-css",
     "pack-remote": "yarn pack-remote-react && yarn pack-remote-css",
     "pack-remote-react": "npm pack @navikt/ds-react@latest --pack-destination ./temp/remote",
     "pack-remote-css": "npm pack @navikt/ds-css@latest --pack-destination ./temp/remote",

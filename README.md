@@ -53,7 +53,7 @@ aksel.nav.no/
 
 ## Bidra
 
-Se [CONTRIBUTING.md](https://github.com/navikt/aksel/blob/main/CONTRIBUTING.md) for mer informasjon.
+Se [CONTRIBUTING.md](https://github.com/navikt/aksel/blob/main/.github/CONTRIBUTING.md) for mer informasjon.
 
 ## Lisens
 
