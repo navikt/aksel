@@ -15,6 +15,11 @@
     "date-fns": "^4.0.0"
   },
   "devDependencies": {
+    "@aws-lite/client": "^0.24",
+    "@aws-lite/dynamodb": "^0.3",
+    "@aws-lite/lambda": "^0.1",
+    "@aws-lite/sns": "^0.0",
+    "@aws-lite/sqs": "^0.2",
     "@sanity/blueprints": "0.34.1",
     "@sanity/cli": "^8.39.1",
     "@sanity/functions": "1.11.0",

@@ -145,6 +145,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@aws-lite/client@npm:^0.24":
+  version: 0.24.1
+  resolution: "@aws-lite/client@npm:0.24.1"
+  dependencies:
+    aws4: "npm:^1.13.2"
+  checksum: 10/a4d43ce5ee63018c28b705d13ff1340ec2a20660a422998a4a77686abe56993c940c3c77c4de0d86fc155895643f672f694ccebc024c6d5b492a28d63a055a1a
+  languageName: node
+  linkType: hard
+
 "@aws-lite/client@npm:~0.21.1":
   version: 0.21.10
   resolution: "@aws-lite/client@npm:0.21.10"
@@ -154,10 +163,38 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@aws-lite/dynamodb@npm:^0.3":
+  version: 0.3.9
+  resolution: "@aws-lite/dynamodb@npm:0.3.9"
+  checksum: 10/54d27691e20a04fbfde62d7e91e4371b4e54fd942b2d764061720694c71f2518bd01c92844113705af6ba2042ceb0174c33e1591f11f2ad7eefa53497fb863b5
+  languageName: node
+  linkType: hard
+
+"@aws-lite/lambda@npm:^0.1":
+  version: 0.1.5
+  resolution: "@aws-lite/lambda@npm:0.1.5"
+  checksum: 10/50b5dcb3aeafd80d30cd4e9c5554a2ab82ada5edb351c3f2d044486d46542ceef71abb15ccb1aa1927b4a1dd44deb41846998c69ffe5ba1caad75202debab601
+  languageName: node
+  linkType: hard
+
 "@aws-lite/s3@npm:^0.1.21":
   version: 0.1.22
   resolution: "@aws-lite/s3@npm:0.1.22"
   checksum: 10/59f72b532fcb8445769e17fcbabd7a38b19f232bd84cde06f685b9d92139599c8614f52bb38786f1936cf8ff31543e523a68e5f961d7c9a077ef6e5fea071655
+  languageName: node
+  linkType: hard
+
+"@aws-lite/sns@npm:^0.0":
+  version: 0.0.8
+  resolution: "@aws-lite/sns@npm:0.0.8"
+  checksum: 10/bf112d7408ed20cffc3589362eb662aa7027e14b9ba27c6f8766dcf0783c1bdfd0ad78df6b6014929b6387ce007e1459ae2822a815c6ff50849e23465ac8e9c5
+  languageName: node
+  linkType: hard
+
+"@aws-lite/sqs@npm:^0.2":
+  version: 0.2.4
+  resolution: "@aws-lite/sqs@npm:0.2.4"
+  checksum: 10/5e7dfb4b2383468c72a680fc6671ec6fe8e7caa50efb3be60db3441e99cbdde7cc8d6e2053d03c5bd7e55200763a0f84f5add955db6e2b270d6ef2d945a3fdf8
   languageName: node
   linkType: hard
 
@@ -10171,6 +10208,11 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "aksel-sanity-functions@workspace:apps/sanity-functions"
   dependencies:
+    "@aws-lite/client": "npm:^0.24"
+    "@aws-lite/dynamodb": "npm:^0.3"
+    "@aws-lite/lambda": "npm:^0.1"
+    "@aws-lite/sns": "npm:^0.0"
+    "@aws-lite/sqs": "npm:^0.2"
     "@sanity/blueprints": "npm:0.34.1"
     "@sanity/cli": "npm:^8.39.1"
     "@sanity/client": "npm:8.18.0"
