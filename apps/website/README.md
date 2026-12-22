@@ -66,7 +66,7 @@ SANITY_READ_NO_DRAFTS
 Det blir brukt flere variabler i `apps/website/.env`, men kun `SANITY_READ_NO_DRAFTS` trengs for å teste lokalt.
 
 - SANITY_WRITE:
-  For å sende dokumenter til Sanity. Blir brukt i lokale scripts til å synke data til nettsiden, som f.eks. kode-eksempler og changelog. Trengs normalt ikke lokalt.
+  For å sende dokumenter til Sanity. Blir brukt av scriptene i [`tooling/sanity-sync`](../../tooling/sanity-sync) til å synke data til nettsiden, som f.eks. kode-eksempler og changelog. Trengs normalt ikke lokalt.
 - SANITY_READ: Gir appen tilgang til å lese både publisert og upublisert innhold fra Sanity. Trengs for å teste ikke-publiserte sider i "preview"-mode.
 - SANITY_READ_NO_DRAFTS: Gir appen tilgang til å lese kun publisert innhold fra Sanity.
 

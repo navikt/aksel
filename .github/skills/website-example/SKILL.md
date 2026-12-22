@@ -60,7 +60,7 @@ Quality checks:
 
 ```sh
 corepack yarn oxlint --deny-warnings <file>
-corepack yarn workspace website validate:eksempler
+corepack yarn workspace aksel-sanity-sync validate:eksempler
 corepack yarn storybook:aksel   # visual check at :6007, needs no secrets
 ```
 

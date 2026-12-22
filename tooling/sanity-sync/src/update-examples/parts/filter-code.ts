@@ -78,7 +78,7 @@ async function injectImportedCode(code: string, filePath: string) {
         .toSource()
         .slice(1, -1); // Remove leading and trailing parenthesis
       const identifier = importDecl.value.specifiers[0].local.name; // The part between "import" and "from"
-      if (!identifier) return;
+      if (typeof identifier !== "string") return;
       jsxToReplace[identifier] = arrowFunctionCode;
     }
     // Handle imports that should be injected at the end.

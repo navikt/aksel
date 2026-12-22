@@ -13,4 +13,4 @@ applyTo: "apps/website/**"
 - `apps/website/README.md` and example copy/descriptions are in Norwegian (bokmål) — avoid mixing English terms (e.g. `"single select"`) and check spelling.
 - Examples/templates: `corepack yarn storybook:aksel` (no secrets). `corepack yarn dev` only for app behavior; it needs `SANITY_READ_NO_DRAFTS` and `NPM_AUTH_TOKEN`.
 - Never run `update:*`, `backup` or other Sanity-writing scripts unless asked. They write to the CMS.
-- Tests: `corepack yarn workspace website test`. Examples: `corepack yarn workspace website validate:eksempler`.
+- Tests: `corepack yarn workspace website test`. Examples: `corepack yarn workspace aksel-sanity-sync validate:eksempler`.

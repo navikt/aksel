@@ -12,7 +12,7 @@ async function extractJsx(
       plugins: ["jsx", "typescript"],
     });
 
-    let jsxCode = null;
+    let jsxCode: string | null = null;
     let returnCount = 0;
 
     traverse(ast, {

@@ -1,13 +1,14 @@
-import { createClient } from "next-sanity";
+import { createClient } from "@sanity/client";
 import fs from "node:fs";
 import path from "node:path";
 import type {
   DocumentedEntry,
   Metadata,
 } from "../../../@navikt/core/react/scripts/metadata/metadata.types";
-import { SANITY_BASE_CONFIG } from "../_sanity/sanity.config";
-import type { Ds_component_metadata } from "../app/_sanity/query-types";
+import type { Ds_component_metadata } from "../../../apps/website/app/_sanity/query-types";
 import { findUnequalDocuments } from "./helpers/find-unequal-documents";
+import { repositoryRoot } from "./helpers/paths";
+import { SANITY_BASE_CONFIG } from "./helpers/sanity-config";
 
 updateMetadata();
 
@@ -127,7 +128,7 @@ type ComponentMetadata = Omit<
 function metadataDocuments(): ComponentMetadata[] {
   const metadataJson: Metadata = JSON.parse(
     fs.readFileSync(
-      path.resolve(process.cwd(), "../../@navikt/core/react/_metadata.json"),
+      path.resolve(repositoryRoot, "@navikt/core/react/_metadata.json"),
       {
         encoding: "utf-8",
       },

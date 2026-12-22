@@ -1,10 +1,12 @@
 import { BigQuery } from "@google-cloud/bigquery";
-import { createClient } from "next-sanity";
+import { createClient } from "@sanity/client";
 import fs from "node:fs";
+import path from "node:path";
 import { major } from "semver";
 import pkg from "@navikt/ds-react/package.json";
-import { SANITY_BASE_CONFIG } from "../../_sanity/sanity.config";
-import type { DesignsystemStatistics } from "../../app/_sanity/query-types";
+import type { DesignsystemStatistics } from "../../../../apps/website/app/_sanity/query-types";
+import { packageRoot } from "../helpers/paths";
+import { SANITY_BASE_CONFIG } from "../helpers/sanity-config";
 import {
   componentUsageQuery,
   type componentUsageQueryT,
@@ -236,7 +238,10 @@ function createBigQueryClient() {
       gcpCredentials = JSON.parse(rawCredentials) as BigQueryCredentials;
     } else {
       gcpCredentials = JSON.parse(
-        fs.readFileSync("scripts/service-account.json", "utf-8"),
+        fs.readFileSync(
+          path.resolve(packageRoot, "service-account.json"),
+          "utf-8",
+        ),
       ) as BigQueryCredentials;
     }
 

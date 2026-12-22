@@ -18,7 +18,7 @@ describe("Testing parseCodeFiles function", () => {
     vi.mocked(fs.readdirSync).mockReturnValue([
       "file1.tsx",
       "file2.tsx",
-    ] as unknown as fs.Dirent[]);
+    ] as unknown as fs.Dirent<NonSharedBuffer>[]);
     vi.mocked(fs.readFileSync).mockReturnValue(codeBefore);
 
     const files = await parseCodeFiles("eksempler", "eksempler");
@@ -32,7 +32,7 @@ describe("Testing parseCodeFiles function", () => {
     vi.mocked(fs.readdirSync).mockReturnValue([
       "file1.tsx",
       "file2.tsx",
-    ] as unknown as fs.Dirent[]);
+    ] as unknown as fs.Dirent<NonSharedBuffer>[]);
     vi.mocked(fs.readFileSync).mockReturnValue(codeBefore);
 
     const files = await parseCodeFiles("templates", "templates");

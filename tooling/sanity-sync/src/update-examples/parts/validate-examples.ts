@@ -1,5 +1,7 @@
 import { execSync } from "node:child_process";
 import fs from "node:fs";
+import path from "node:path";
+import { websiteRoot } from "../../helpers/paths";
 
 type ExampleDataT = {
   title: string;
@@ -7,8 +9,9 @@ type ExampleDataT = {
 };
 
 export function validateExamples(exampleData: ExampleDataT[]) {
-  // Create temp folder
-  const tempDir = "___temp";
+  // Create temp folder inside the website, so its tsconfig and dependencies apply
+  const tempDirName = "___temp";
+  const tempDir = path.resolve(websiteRoot, tempDirName);
   if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir);
 
   // Write code to temp files
@@ -24,15 +27,15 @@ export function validateExamples(exampleData: ExampleDataT[]) {
   });
 
   // Generate temp tsconfig
-  const tempTsConfig = `{ "extends":"./tsconfig.json", "include":["${tempDir}"] }`;
-  const tempTsConfigFile = "tsconfig.temp.json";
+  const tempTsConfig = `{ "extends":"./tsconfig.json", "include":["${tempDirName}"] }`;
+  const tempTsConfigFile = path.resolve(websiteRoot, "tsconfig.temp.json");
   fs.writeFileSync(tempTsConfigFile, tempTsConfig);
 
   // Run tsc on temp files
   let success = true;
   try {
-    const cmd = `yarn tsc --noEmit --noUnusedLocals true --incremental false -p ${tempTsConfigFile}`;
-    execSync(cmd, { stdio: "inherit" }); // Setting stdio to inherit makes the output visible in the console
+    const cmd = `yarn tsc --noEmit --noUnusedLocals true --incremental false -p "${tempTsConfigFile}"`;
+    execSync(cmd, { cwd: websiteRoot, stdio: "inherit" }); // Setting stdio to inherit makes the output visible in the console
   } catch (e) {
     console.error(e);
     success = false;
