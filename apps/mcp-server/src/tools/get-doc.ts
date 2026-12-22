@@ -2,6 +2,7 @@ import { z } from "zod";
 import { fetchWithTimeout } from "../helpers/fetch.js";
 import { logError, logWarn } from "../helpers/log.js";
 import { createNodeCache, oneHourSeconds } from "../helpers/node-cache.js";
+import { ToolFailure } from "../helpers/tool-failure.js";
 import type { McpTool } from "../types.js";
 
 const { cacheGet, cacheSet } = createNodeCache("get_doc", oneHourSeconds);
@@ -60,7 +61,7 @@ IMPORTANT: Use \`aksel_find_docs\` (or \`aksel-docs://index\`) to get the correc
     const url = toDocUrl(path);
 
     if (!url) {
-      return JSON.stringify({
+      throw new ToolFailure("rejected", {
         error: "INVALID_PATH",
         message: `Invalid documentation path: "${path}". Use aksel_find_docs or aksel-docs://index to find a valid path.`,
       });
@@ -79,7 +80,7 @@ IMPORTANT: Use \`aksel_find_docs\` (or \`aksel-docs://index\`) to get the correc
           path,
         });
 
-        return JSON.stringify({
+        throw new ToolFailure("rejected", {
           error: "NOT_FOUND",
           message: `Documentation not found at path: "${path}". This path may be outdated. Use aksel_find_docs or aksel-docs://index to find the current path.`,
         });
@@ -104,7 +105,7 @@ IMPORTANT: Use \`aksel_find_docs\` (or \`aksel-docs://index\`) to get the correc
         contentType: response.headers.get("content-type"),
       });
 
-      return JSON.stringify({
+      throw new ToolFailure("rejected", {
         error: "NOT_FOUND",
         message: `No markdown documentation at path: "${path}". Use aksel_find_docs or aksel-docs://index to find the current path.`,
       });

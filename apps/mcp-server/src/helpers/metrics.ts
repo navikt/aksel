@@ -18,6 +18,8 @@ const clientBuckets = [
   "inspector",
   "jetbrains",
   "zed",
+  "opencode",
+  "gemini",
   "unknown",
   "other",
 ] as const;
@@ -145,6 +147,8 @@ const clientMatchers: ReadonlyArray<[ClientBucket, RegExp]> = [
   ["inspector", /inspector/],
   ["jetbrains", /jetbrains|intellij|webstorm|\bidea\b/],
   ["zed", /\bzed\b/],
+  ["opencode", /opencode/],
+  ["gemini", /gemini/],
   ["vscode", /vscode|visual studio code/],
 ];
 
@@ -169,6 +173,12 @@ function normalizeClientBucket(
   }
 
   return "other";
+}
+
+/* Raw paths are caller-controlled, so every unknown URL would otherwise create a new series. */
+function normalizeRoute(path: string): "/mcp" | "other" {
+  /* Express also routes "/MCP" and "/mcp/" to the MCP handler. */
+  return /^\/mcp\/?$/i.test(path) ? "/mcp" : "other";
 }
 
 function normalizeMcpMethod(method: unknown): McpMethod {
@@ -216,7 +226,7 @@ function recordHttpRequest(
 
 function recordToolCall(
   tool: string,
-  status: "ok" | "error",
+  status: "ok" | "rejected" | "error",
   durationSeconds: number,
 ) {
   const labels = { tool, status };
@@ -265,6 +275,7 @@ export {
   mcpMethodsTotal,
   normalizeClientBucket,
   normalizeMcpMethod,
+  normalizeRoute,
   recordCacheHit,
   recordCacheMiss,
   recordHttpRequest,

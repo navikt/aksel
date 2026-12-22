@@ -23,8 +23,8 @@
   "ignore": [
     "eslint-plugin-aksel-local",
     "aksel-changelog",
-    "aksel-analyzer",
-    "aksel-workspace-scripts",
+    "aksel-bundle-check",
+    "aksel-scripts",
     "website",
     "aksel-sanity-studio",
     "aksel-icons-figma-plugin",

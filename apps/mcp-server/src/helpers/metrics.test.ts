@@ -7,6 +7,7 @@ import {
   extractMcpMethods,
   normalizeClientBucket,
   normalizeMcpMethod,
+  normalizeRoute,
   register,
   resourceReadsTotal,
 } from "./metrics.js";
@@ -28,6 +29,8 @@ describe("metrics helpers", () => {
       ["mcp-inspector", undefined, "inspector"],
       ["JetBrains IntelliJ IDEA", undefined, "jetbrains"],
       ["Zed", undefined, "zed"],
+      ["opencode", undefined, "opencode"],
+      ["gemini-cli-mcp-client", undefined, "gemini"],
       [undefined, "GitHubCopilot/1.0", "copilot"],
       ["custom-internal-agent", undefined, "other"],
       ["   ", "", "unknown"],
@@ -38,6 +41,15 @@ describe("metrics helpers", () => {
         expect(normalizeClientBucket(clientName, userAgent)).toBe(expected);
       },
     );
+  });
+
+  test.each([
+    ["/mcp", "/mcp"],
+    ["/MCP/", "/mcp"],
+    ["/mcp/extra", "other"],
+    ["/wp-admin", "other"],
+  ])("normalizeRoute maps %s to %s", (path, expected) => {
+    expect(normalizeRoute(path)).toBe(expected);
   });
 
   describe("normalizeMcpMethod", () => {

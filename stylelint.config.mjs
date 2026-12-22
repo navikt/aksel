@@ -172,5 +172,6 @@ export default {
     "**/@navikt/aksel/**",
     "**/examples/**",
     "**/tailwind4.css",
+    "**/tooling/bundle-check/temp/**",
   ],
 };

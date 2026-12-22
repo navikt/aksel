@@ -43,7 +43,7 @@ export const args: ExampleArgsT = {
 };
 ```
 
-Hard rules (enforced by `tooling/eslint` rules `aksel-local/*`):
+Hard rules (enforced by `tooling/eslint-plugin` rules `aksel-local/*`):
 
 - With the sandbox enabled (default), import only from `@navikt/*`, `react`, relative `../__parts*` helpers and exactly `@/web/examples/withDsExample`. Anything else breaks the "open in sandbox" button. Set `sandbox: false` in `args` only if it's unavoidable.
 - The demo component must be named `Example` (the sandbox depends on it).

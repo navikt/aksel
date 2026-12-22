@@ -815,15 +815,18 @@
     "concurrently": "10.0.6",
     "copyfiles": "^2.4.1",
     "cross-env": "^10.1.0",
+    "fast-glob": "3.3.3",
     "jscodeshift": "17.4.0",
     "jsdom": "31.0.1",
     "react": "19.3.1",
+    "react-docgen-typescript": "2.4.0",
     "react-dom": "19.3.1",
     "rimraf": "6.1.4",
     "swr": "^2.4.2",
     "tsc-alias": "1.9.10",
     "tsx": "^4.23.15",
     "typescript": "6.0.3",
+    "vite": "^8.3.8",
     "vitest": "5.1.2"
   },
   "peerDependencies": {
