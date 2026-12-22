@@ -48,7 +48,7 @@ For each file, read its nearest `package.json`, `tsconfig.json`, test, story, an
 | `apps/mcp-server/**`            | `aksel-mcp`                | `test`, then `build`                                                                                                  |
 | `apps/figma-icon-plugin/**`     | `aksel-icons-figma-plugin` | no `test` script: `build:plugin`                                                                                      |
 | `tooling/changelog/**`          | `aksel-changelog`          | `typecheck`                                                                                                           |
-| `tooling/analyzer/**`           | `aksel-analyzer`           | `test`                                                                                                                |
+| `tooling/bundle-check/**`       | `aksel-bundle-check`       | `test`                                                                                                                |
 
 Read the current manifest before running a table command. A manifest is source of truth if scripts change.
 

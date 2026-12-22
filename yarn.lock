@@ -11484,9 +11484,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"aksel-analyzer@workspace:tooling/analyzer":
+"aksel-bundle-check@workspace:tooling/bundle-check":
   version: 0.0.0-use.local
-  resolution: "aksel-analyzer@workspace:tooling/analyzer"
+  resolution: "aksel-bundle-check@workspace:tooling/bundle-check"
   dependencies:
     "@types/node": "npm:^24.10.9"
     concurrently: "npm:10.0.6"
@@ -11625,9 +11625,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"aksel-workspace-scripts@workspace:tooling/scripts":
+"aksel-scripts@workspace:tooling/scripts":
   version: 0.0.0-use.local
-  resolution: "aksel-workspace-scripts@workspace:tooling/scripts"
+  resolution: "aksel-scripts@workspace:tooling/scripts"
   dependencies:
     "@types/node": "npm:^24.10.9"
     simple-git: "npm:^4.3.0"
@@ -14822,9 +14822,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eslint-plugin-aksel-local@npm:*, eslint-plugin-aksel-local@workspace:tooling/eslint":
+"eslint-plugin-aksel-local@npm:*, eslint-plugin-aksel-local@workspace:tooling/eslint-plugin":
   version: 0.0.0-use.local
-  resolution: "eslint-plugin-aksel-local@workspace:tooling/eslint"
+  resolution: "eslint-plugin-aksel-local@workspace:tooling/eslint-plugin"
   languageName: unknown
   linkType: soft
 
