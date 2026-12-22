@@ -5,7 +5,6 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadCsf } from "storybook/internal/csf-tools";
-import turbosnap from "vite-plugin-turbosnap";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -116,7 +115,7 @@ export default defineMain({
     reactDocgen: false,
   },
 
-  async viteFinal(config, { configType }) {
+  async viteFinal(config) {
     const { mergeConfig } = await import("vite");
 
     return mergeConfig(config, {
@@ -124,14 +123,6 @@ export default defineMain({
       resolve: {
         tsconfigPaths: true,
       },
-      plugins:
-        configType === "PRODUCTION"
-          ? [
-              turbosnap({
-                rootDir: config.root ?? process.cwd(),
-              }),
-            ]
-          : [],
     } satisfies typeof config);
   },
 
