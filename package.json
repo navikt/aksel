@@ -73,7 +73,6 @@
     "url": "https://github.com/navikt/aksel.git"
   },
   "devDependencies": {
-    "@actions/core": "^3.0.1",
     "@changesets/cli": "2.31.1",
     "@github-ui/storybook-addon-performance-panel": "^2.1.0",
     "@storybook/addon-a11y": "^11.0.5",

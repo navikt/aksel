@@ -5,5 +5,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["./clean.mts"]
+  "include": ["./*.mts"]
 }
