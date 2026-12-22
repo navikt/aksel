@@ -1,13 +1,16 @@
 import { spawnSync } from "node:child_process";
-import fs from "node:fs";
-import { simpleGit } from "simple-git";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
-const git = simpleGit();
+const repositoryRoot = resolve(import.meta.dirname, "../..");
 
 main();
 
-async function main() {
-  const changelogFile = fs.readFileSync("../../CHANGELOG.md", "utf-8");
+function main() {
+  const changelogFile = readFileSync(
+    resolve(repositoryRoot, "CHANGELOG.md"),
+    "utf-8",
+  );
 
   const newestEntry = changelogFile.split("\n## ")[1]; // The first item is the main heading.
   const releaseLines = newestEntry.trim().split("\n");
@@ -22,7 +25,7 @@ async function main() {
   const tagName = `v${version}`;
 
   /* Release will fail if tag is duplicated */
-  const tagExists = await gitTagExists(tagName);
+  const tagExists = gitTagExists(tagName);
 
   if (tagExists) {
     console.info(`Tag ${tagName} already exists. Skipping release creation.`);
@@ -41,7 +44,7 @@ async function main() {
         "--notes",
         releaseNotes,
       ],
-      { stdio: "inherit" },
+      { cwd: repositoryRoot, stdio: "inherit" },
     );
 
     if (result.error) {
@@ -52,12 +55,16 @@ async function main() {
   }
 }
 
-async function gitTagExists(tag: string): Promise<boolean> {
-  try {
-    const output = await git.listRemote(["--tags", "origin", tag]);
-    return output.includes(tag);
-  } catch (error) {
-    console.error("Error checking for tag:", error);
+function gitTagExists(tag: string): boolean {
+  const result = spawnSync("git", ["ls-remote", "--tags", "origin", tag], {
+    cwd: repositoryRoot,
+    encoding: "utf-8",
+  });
+
+  if (result.error || result.status !== 0) {
+    console.error("Error checking for tag:", result.error ?? result.stderr);
     return false; // Assume tag doesn't exist on error
   }
+
+  return result.stdout.includes(tag);
 }

@@ -3,11 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "script:git-release": "tsx ./git-release"
+    "script:git-release": "node ./git-release.mts",
+    "test": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/node": "^24.10.9",
-    "simple-git": "^4.3.0",
-    "tsx": "^4.23.15"
+    "typescript": "6.0.3"
   }
 }
