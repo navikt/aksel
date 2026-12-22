@@ -4,10 +4,12 @@ on:
     branches: [main, next]
     paths:
       - "aksel.nav.no/**"
+      - "apps/sanity-studio/**"
   pull_request:
     branches: [main, next]
     paths:
       - "aksel.nav.no/**"
+      - "apps/sanity-studio/**"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
