@@ -1,11 +1,13 @@
 import { htmlToBlocks } from "@portabletext/block-tools";
+import { createClient } from "@sanity/client";
 import { Schema } from "@sanity/schema";
 import { JSDOM } from "jsdom";
 import { isEqualWith } from "lodash";
-import { createClient } from "next-sanity";
 import fs from "node:fs";
+import path from "node:path";
 import showdown from "showdown";
-import { SANITY_BASE_CONFIG } from "../_sanity/sanity.config";
+import { repositoryRoot } from "./helpers/paths";
+import { SANITY_BASE_CONFIG } from "./helpers/sanity-config";
 
 main();
 
@@ -20,7 +22,7 @@ async function main() {
   });
 
   const changelog = fs
-    .readFileSync("../../CHANGELOG.md", "utf-8")
+    .readFileSync(path.resolve(repositoryRoot, "CHANGELOG.md"), "utf-8")
     .split("\n## ");
   changelog.shift(); // Remove the first item, it's the main heading.
 

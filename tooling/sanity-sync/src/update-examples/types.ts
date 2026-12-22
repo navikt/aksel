@@ -21,3 +21,11 @@ export type ArgsT = {
 
 export const rootDirectories = ["templates", "eksempler"] as const;
 export type RootDirectoriesT = (typeof rootDirectories)[number];
+
+export type CodeExampleDocumentT = {
+  _id: string;
+  _type: "kode_eksempler_fil";
+  title: string;
+  variant: RootDirectoriesT;
+  filer: FileArrayT;
+};

@@ -1,11 +1,14 @@
-import { createClient } from "next-sanity";
-import { SANITY_BASE_CONFIG } from "../../_sanity/sanity.config";
-import type { CodeExampleSchemaT } from "../../components/types";
+import { createClient } from "@sanity/client";
 import { findUnequalDocuments } from "../helpers/find-unequal-documents";
+import { SANITY_BASE_CONFIG } from "../helpers/sanity-config";
 import { getDirectories } from "./parts/get-directories";
 import { parseCodeFiles } from "./parts/parse-code-files";
 import { validateExamples } from "./parts/validate-examples";
-import { type RootDirectoriesT, rootDirectories } from "./types";
+import {
+  type CodeExampleDocumentT,
+  type RootDirectoriesT,
+  rootDirectories,
+} from "./types";
 
 const isDryRun = process.argv.includes("--dry-run");
 
@@ -24,11 +27,11 @@ export async function updateSanity(directory: RootDirectoriesT) {
   }
   console.info(`Processing ${directory}`);
   const folders = getDirectories(directory);
-  const exampleData: CodeExampleSchemaT[] = [];
+  const exampleData: CodeExampleDocumentT[] = [];
 
   /* First we add/update examples */
   for (const folder of folders) {
-    const data: CodeExampleSchemaT = {
+    const data: CodeExampleDocumentT = {
       _id: createId(folder.path),
       _type: "kode_eksempler_fil",
       title: folder.path,

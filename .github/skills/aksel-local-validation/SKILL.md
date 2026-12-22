@@ -42,7 +42,7 @@ For each file, read its nearest `package.json`, `tsconfig.json`, test, story, an
 | `@navikt/aksel-icons/**`     | `@navikt/aksel-icons`      | `test`; `build` for generation/export changes                                                                         |
 | `@navikt/aksel-stylelint/**` | `@navikt/aksel-stylelint`  | `test`                                                                                                                |
 | `@navikt/aksel/**`           | `@navikt/aksel`            | `build` **before** `test` (`migrations.test.ts` reads `dist/`)                                                        |
-| `apps/website/**`            | `website`                  | `test`; `validate:eksempler` for examples/templates; avoid `build` (needs secrets)                                    |
+| `apps/website/**`            | `website`                  | `test`; `aksel-sanity-sync` `validate:eksempler` for examples/templates; avoid `build` (needs secrets)                |
 | `apps/sanity-studio/**`      | `aksel-sanity-studio`      | `type-check`, then `test` when behavior changes                                                                       |
 | `apps/sanity-functions/**`   | `aksel-sanity-functions`   | `type-check`; `sanity functions build --out-dir <tmp>` for import/dependency changes (never deploy unless asked)      |
 | `apps/playroom/**`           | `aksel-playroom`           | `test` (server); `build`, then `test:e2e` for server/Playroom changes; `sync-imports` when ds-react exports change    |
@@ -50,6 +50,7 @@ For each file, read its nearest `package.json`, `tsconfig.json`, test, story, an
 | `apps/figma-icon-plugin/**`  | `aksel-icons-figma-plugin` | no `test` script: `build:plugin`                                                                                      |
 | `tooling/changelog/**`       | `aksel-changelog`          | `typecheck`                                                                                                           |
 | `tooling/bundle-check/**`    | `aksel-bundle-check`       | `test`                                                                                                                |
+| `tooling/sanity-sync/**`     | `aksel-sanity-sync`        | `test`; `validate:eksempler` for example parsing (never run `update:*` unless asked)                                  |
 
 Read the current manifest before running a table command. A manifest is source of truth if scripts change.
 

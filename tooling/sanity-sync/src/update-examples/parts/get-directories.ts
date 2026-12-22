@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { websiteRoot } from "../../helpers/paths";
 import type { DirectoryDataT, RootDirectoriesT } from "../types";
 
 /**
@@ -8,7 +9,7 @@ import type { DirectoryDataT, RootDirectoriesT } from "../types";
  * @returns DirectoryDataT
  */
 export function getDirectories(directory: RootDirectoriesT): DirectoryDataT {
-  const rootPath = path.resolve(process.cwd(), `pages/${directory}`);
+  const rootPath = path.resolve(websiteRoot, `pages/${directory}`);
 
   if (!fs.existsSync(rootPath)) {
     return [];

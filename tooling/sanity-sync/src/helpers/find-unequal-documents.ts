@@ -1,5 +1,5 @@
+import type { SanityClient, SanityDocumentStub } from "@sanity/client";
 import { isEqual } from "lodash";
-import type { SanityClient, SanityDocumentStub } from "next-sanity";
 
 /**
  * Deep compare two sets of documents and return those that are unequal based on specified keys.

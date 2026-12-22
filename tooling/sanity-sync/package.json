@@ -1,0 +1,47 @@
+{
+  "name": "aksel-sanity-sync",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Syncs repository data to the Aksel.nav.no Sanity dataset",
+  "author": "Aksel | Nav designsystem team",
+  "scripts": {
+    "update:metadata": "tsx --env-file-if-exists=../../apps/website/.env ./src/update-metadata.ts",
+    "update:eksempler": "tsx --env-file-if-exists=../../apps/website/.env ./src/update-examples/update-sanity.ts",
+    "validate:eksempler": "tsx ./src/update-examples/validate.ts",
+    "update:changelog": "tsx --env-file-if-exists=../../apps/website/.env ./src/changelog.ts",
+    "update:stats": "tsx --env-file-if-exists=../../apps/website/.env ./src/update-stats/update-stats.ts",
+    "update:sanity": "yarn update:metadata && yarn update:eksempler && yarn update:changelog && yarn update:stats",
+    "test": "vitest run && yarn type-check",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@babel/parser": "^7.29",
+    "@babel/traverse": "^7.29",
+    "@google-cloud/bigquery": "^9.6.1",
+    "@navikt/ds-react": "^8.24.0",
+    "@portabletext/block-tools": "^6.0.11",
+    "@sanity/client": "8.18.0",
+    "@sanity/schema": "6.28.2",
+    "aksel-sanity-studio": "workspace:*",
+    "jscodeshift": "17.4.0",
+    "jsdom": "31.0.1",
+    "json5": "2.2.3",
+    "lodash": "4.18.1",
+    "lz-string": "^1.5.0",
+    "prettier": "3.9.10",
+    "semver": "^7.8.6",
+    "showdown": "^2.1.0",
+    "typescript": "6.0.3"
+  },
+  "devDependencies": {
+    "@types/jscodeshift": "17.3.0",
+    "@types/jsdom": "^27.0.0",
+    "@types/lodash": "4.17.25",
+    "@types/node": "^24.10.9",
+    "@types/semver": "^7.7.1",
+    "@types/showdown": "^2.0.6",
+    "tsx": "^4.23.15",
+    "vite": "^8.3.8",
+    "vitest": "5.1.2"
+  }
+}
