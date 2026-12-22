@@ -55,7 +55,7 @@ LOCAL_DATASET_OVERRIDE=development
 
 ## Utvikling av nye komponenter
 
-Det er ikke satt opp noen generator for nye komponenter, men vi følger en fast struktur. Se [ds-component-restructure](./.github/skills/ds-component-restructure/SKILL.md) for full mappestruktur og navngivning.
+Det er ikke satt opp noen generator for nye komponenter, men vi følger en fast struktur. Se [ds-component-restructure](./skills/ds-component-restructure/SKILL.md) for full mappestruktur og navngivning.
 
 ```sh
 @navikt/core/react/src
@@ -82,7 +82,7 @@ Type kan være `feat`, `fix`, `perf`, `docs`, `refactor`, `test` eller `chore`. 
 
 ## Versjonering av pakker
 
-Vi bruker `changeset` for versjonering av pakker. Se [README](./README.md) for mer informasjon.
+Vi bruker `changeset` for versjonering av pakker. Se [README](../README.md) for mer informasjon.
 
 ## Kodekvalitet og testing
 

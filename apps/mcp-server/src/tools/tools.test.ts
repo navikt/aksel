@@ -1,15 +1,21 @@
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { z } from "zod";
 import {
   maxSearchQueryLength,
   maxSearchQueryWords,
 } from "../helpers/input-limits.js";
+import { register, toolCallsTotal } from "../helpers/metrics.js";
+import { ToolFailure } from "../helpers/tool-failure.js";
 import { metadata } from "../resources/icons-catalog.js";
 import { findDocsTool } from "./find-docs.js";
 import { findIconsTool } from "./find-icons.js";
 import { getComponentInfoTool } from "./get-component-info.js";
 import { getDocTool } from "./get-doc.js";
 import { getTokenDetailsTool } from "./get-token-details.js";
+import { setupTools } from "./tools.js";
 
 const tooLong = "a".repeat(maxSearchQueryLength + 1);
 const tooLongPath = "a".repeat(201);
@@ -17,6 +23,17 @@ const tooManyWords = Array.from(
   { length: maxSearchQueryWords + 1 },
   (_, i) => `w${i}`,
 ).join(" ");
+
+async function getRejectedResponse(call: Promise<string>) {
+  const failure = await call.catch((error: unknown) => error);
+
+  if (!(failure instanceof ToolFailure)) {
+    throw new Error("Expected the tool to throw ToolFailure");
+  }
+
+  expect(failure.status).toBe("rejected");
+  return JSON.parse(failure.response);
+}
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -79,8 +96,8 @@ describe("Tools", () => {
       vi.stubGlobal("fetch", fetchMock);
 
       const path = "/test/not-markdown.md";
-      const first = JSON.parse(await getDocTool.callback({ path }));
-      const second = JSON.parse(await getDocTool.callback({ path }));
+      const first = await getRejectedResponse(getDocTool.callback({ path }));
+      const second = await getRejectedResponse(getDocTool.callback({ path }));
 
       expect(first.error).toBe("NOT_FOUND");
       expect(second.error).toBe("NOT_FOUND");
@@ -202,22 +219,22 @@ describe("Tools", () => {
     });
 
     test("should return error with suggestions for similar tokens", async () => {
-      const result = await getTokenDetailsTool.callback({
-        tokenName: "shadow",
-      });
-
-      const response = JSON.parse(result);
+      const response = await getRejectedResponse(
+        getTokenDetailsTool.callback({
+          tokenName: "shadow",
+        }),
+      );
       expect(response).toHaveProperty("error");
       expect(response).toHaveProperty("similarTokens");
       expect(Array.isArray(response.similarTokens)).toBe(true);
     });
 
     test("should return error for non-existent token", async () => {
-      const result = await getTokenDetailsTool.callback({
-        tokenName: "nonexistent-token-xyz",
-      });
-
-      const response = JSON.parse(result);
+      const response = await getRejectedResponse(
+        getTokenDetailsTool.callback({
+          tokenName: "nonexistent-token-xyz",
+        }),
+      );
       expect(response).toHaveProperty("error");
       expect(response.error).toContain("not found");
     });
@@ -256,8 +273,8 @@ describe("Tools", () => {
         const fetchMock = vi.fn();
         vi.stubGlobal("fetch", fetchMock);
 
-        const response = JSON.parse(
-          await getComponentInfoTool.callback({ component }),
+        const response = await getRejectedResponse(
+          getComponentInfoTool.callback({ component }),
         );
 
         expect(response.error).toBe("INVALID_COMPONENT");
@@ -300,25 +317,25 @@ describe("Tools", () => {
     });
 
     test("should reject too-short docs query in callback", async () => {
-      const result = await findDocsTool.callback({
-        kind: "docs",
-        query: "ab",
-        limit: 8,
-      });
-
-      const response = JSON.parse(result);
+      const response = await getRejectedResponse(
+        findDocsTool.callback({
+          kind: "docs",
+          query: "ab",
+          limit: 8,
+        }),
+      );
       expect(response.kind).toBe("docs");
       expect(response.message).toContain("at least");
     });
 
     test("should route short version-like docs query to migrations", async () => {
-      const result = await findDocsTool.callback({
-        kind: "docs",
-        query: "v8",
-        limit: 8,
-      });
-
-      const response = JSON.parse(result);
+      const response = await getRejectedResponse(
+        findDocsTool.callback({
+          kind: "docs",
+          query: "v8",
+          limit: 8,
+        }),
+      );
       expect(response.kind).toBe("docs");
       expect(response.hint).toContain("kind='migrations'");
     });
@@ -459,5 +476,60 @@ describe("Tools", () => {
       expect(findIconsTool.inputSchema).toHaveProperty("keyword");
       expect(findIconsTool.inputSchema).toHaveProperty("category");
     });
+  });
+
+  test("setupTools records the outcome and still answers rejected calls normally", async () => {
+    register.resetMetrics();
+    /* The docs index fetch fails, so a valid docs search ends as an error. */
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(null, { status: 503 })),
+    );
+
+    const server = new McpServer({ name: "aksel-mcp-test", version: "1.0.0" });
+    setupTools(server);
+    const [clientTransport, serverTransport] =
+      InMemoryTransport.createLinkedPair();
+    const client = new Client({ name: "test-client", version: "1.0.0" });
+    await Promise.all([
+      server.connect(serverTransport),
+      client.connect(clientTransport),
+    ]);
+
+    try {
+      await client.callTool({
+        name: "aksel_get_token_details",
+        arguments: { tokenName: "shadow-dialog" },
+      });
+      const rejected = await client.callTool({
+        name: "aksel_get_token_details",
+        arguments: { tokenName: "nonexistent-token-xyz" },
+      });
+      await client.callTool({
+        name: "aksel_find_docs",
+        arguments: { kind: "tokens", query: "nonexistent-token-xyz" },
+      });
+      await client.callTool({
+        name: "aksel_find_docs",
+        arguments: { query: "button" },
+      });
+
+      expect(rejected.isError).toBeFalsy();
+      expect(rejected.content).toEqual([
+        { type: "text", text: expect.stringContaining("not found") },
+      ]);
+
+      const { values } = await toolCallsTotal.get();
+      expect(
+        values.map(({ labels, value }) => [labels.tool, labels.status, value]),
+      ).toEqual([
+        ["aksel_get_token_details", "ok", 1],
+        ["aksel_get_token_details", "rejected", 1],
+        ["aksel_find_docs", "ok", 1],
+        ["aksel_find_docs", "error", 1],
+      ]);
+    } finally {
+      await Promise.all([client.close(), server.close()]);
+    }
   });
 });

@@ -1,7 +1,7 @@
-import { error as actionsError } from "@actions/core";
-import { execSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { globSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const repositoryRoot = resolve(import.meta.dirname, "../..");
 
 /**
  * Packages released in lockstep must share one version, even when they are different dependency names.
@@ -27,18 +27,16 @@ const PACKAGE_FAMILIES: {
 validateVersions();
 
 function validateVersions() {
-  const workspaces = getYarnWorkspacesList();
+  const packageJsonPaths = getWorkspacePackageJsonPaths();
 
-  if (workspaces.length === 0) {
+  if (packageJsonPaths.length === 0) {
     exitWithError("No workspaces found");
   }
 
   const dependencies = new Map<string, string[]>();
 
-  for (const { location } of workspaces) {
-    const packageJson = JSON.parse(
-      readFileSync(join(location, "./package.json"), { encoding: "utf-8" }),
-    );
+  for (const packageJsonPath of packageJsonPaths) {
+    const packageJson = readPackageJson(packageJsonPath);
 
     for (const localDependency of [
       packageJson.dependencies,
@@ -105,13 +103,8 @@ function validateVersions() {
             `- ${dependency}: ${filteredVersions.join(", ")}`,
         )
         .join(" \n");
-      actionsError(
+      logActionsError(
         `Workspaces local dependency versions not synced across repository: \n${joinedDependencies} \nPlease make sure all workspaces have the same version for each dependency.`,
-        {
-          title: "Inconsistent dependency versions",
-          file: "yarn.lock",
-          startLine: 1,
-        },
       );
     } else {
       console.error(
@@ -130,27 +123,35 @@ function validateVersions() {
 }
 
 /**
- * Get the list of workspaces in the repository by using the `yarn workspaces list` command
+ * Expands the root `workspaces` globs directly, since starting Yarn is far slower.
  */
-function getYarnWorkspacesList(): { location: string; name: string }[] {
-  try {
-    const execCommand = execSync("yarn workspaces list --json", {
-      encoding: "utf-8",
-    });
+function getWorkspacePackageJsonPaths(): string[] {
+  const { workspaces } = readPackageJson("package.json");
 
-    const workspaces = execCommand
-      .split("\n")
-      .filter(Boolean)
-      .map((line) => {
-        const { location, name } = JSON.parse(line);
-        return { location, name };
-      });
+  const workspacePaths = globSync(
+    workspaces.map((workspace: string) => `${workspace}/package.json`),
+    { cwd: repositoryRoot },
+  );
 
-    return workspaces;
-  } catch {
-    exitWithError("Failed to get workspaces list");
-  }
-  return [];
+  return workspacePaths.length > 0 ? ["package.json", ...workspacePaths] : [];
+}
+
+function readPackageJson(path: string) {
+  return JSON.parse(readFileSync(resolve(repositoryRoot, path), "utf-8"));
+}
+
+/**
+ * GitHub Actions workflow commands are single-line, so newlines must be escaped.
+ */
+function logActionsError(message: string) {
+  const escapedMessage = message
+    .replaceAll("%", "%25")
+    .replaceAll("\r", "%0D")
+    .replaceAll("\n", "%0A");
+
+  console.info(
+    `::error title=Inconsistent dependency versions,file=yarn.lock,line=1::${escapedMessage}`,
+  );
 }
 
 /**

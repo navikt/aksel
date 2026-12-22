@@ -1,9 +1,10 @@
 {
-  "name": "aksel-analyzer",
+  "name": "aksel-bundle-check",
   "version": "0.1.0",
   "type": "module",
   "private": true,
   "dependencies": {
+    "fast-glob": "3.3.3",
     "rolldown": "^1.2.0",
     "ts-morph": "^28.0.0",
     "tsx": "^4.23.15"
@@ -14,6 +15,7 @@
     "flat": "6.0.1",
     "mlly": "1.8.2",
     "tar": "^8.1.0",
+    "vite": "^8.3.8",
     "vitest": "5.1.2"
   },
   "scripts": {
@@ -23,8 +25,8 @@
     "run:compare-bundles": "tsx ./src/runners/compare-bundles.ts",
     "clean": "tsx ./src/helpers/setup-project.ts",
     "pack-local": "yarn pack-local-react && yarn pack-local-css",
-    "pack-local-react": "npm pack --pack-destination ../../tooling/analyzer/temp/local -w @navikt/ds-react",
-    "pack-local-css": "npm pack --pack-destination ../../tooling/analyzer/temp/local -w @navikt/ds-css",
+    "pack-local-react": "npm pack --pack-destination ../../tooling/bundle-check/temp/local -w @navikt/ds-react",
+    "pack-local-css": "npm pack --pack-destination ../../tooling/bundle-check/temp/local -w @navikt/ds-css",
     "pack-remote": "yarn pack-remote-react && yarn pack-remote-css",
     "pack-remote-react": "npm pack @navikt/ds-react@latest --pack-destination ./temp/remote",
     "pack-remote-css": "npm pack @navikt/ds-css@latest --pack-destination ./temp/remote",

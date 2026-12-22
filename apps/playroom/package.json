@@ -13,9 +13,10 @@
     "test:e2e": "playwright test"
   },
   "devDependencies": {
-    "@babel/preset-env": "^7.29.14",
-    "@babel/preset-react": "^7.28.5",
-    "@babel/preset-typescript": "^7.28.5",
+    "@babel/core": "^7.29",
+    "@babel/preset-env": "^7.29",
+    "@babel/preset-react": "^7.29",
+    "@babel/preset-typescript": "^7.29",
     "@playwright/test": "1.61.1",
     "@types/node": "^24.10.9",
     "babel-loader": "^10.1.1",
@@ -23,12 +24,15 @@
     "style-loader": "^4.0.0",
     "tsx": "^4.23.15",
     "typescript": "6.0.3",
-    "vitest": "5.1.2"
+    "vite": "^8.3.8",
+    "vitest": "5.1.2",
+    "webpack": "^5.61.0"
   },
   "dependencies": {
     "@navikt/aksel-icons": "^8.24.0",
     "@navikt/ds-css": "^8.24.0",
     "@navikt/ds-react": "^8.24.0",
-    "react": "19.3.1"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }
