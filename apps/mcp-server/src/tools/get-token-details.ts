@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { searchTokens } from "../helpers/search-tokens.js";
+import { ToolFailure } from "../helpers/tool-failure.js";
 import { tokens } from "../resources/tokens-catalog.js";
 import type { McpTool } from "../types.js";
 
@@ -31,14 +32,14 @@ const getTokenDetailsTool: McpTool<typeof getTokenDetailsInputSchema> = {
       const similarTokens = searchTokens(tokenName, 5).map((t) => t.name);
 
       if (similarTokens.length > 0) {
-        return JSON.stringify({
+        throw new ToolFailure("rejected", {
           error: `Token '${tokenName}' not found`,
           suggestion: "Did you mean one of these?",
           similarTokens,
         });
       }
 
-      return JSON.stringify({
+      throw new ToolFailure("rejected", {
         error: `Token '${tokenName}' not found`,
         hint: "Browse available tokens with aksel_find_docs using kind='tokens'.",
       });

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { fetchWithTimeout } from "../helpers/fetch.js";
 import { logError, logWarn } from "../helpers/log.js";
 import { createNodeCache, oneHourSeconds } from "../helpers/node-cache.js";
+import { ToolFailure } from "../helpers/tool-failure.js";
 import type { McpTool } from "../types.js";
 
 const { cacheGet, cacheSet } = createNodeCache(
@@ -50,7 +51,7 @@ Example: aksel_get_component_info({ component: "/komponenter/core/button.md" })`
     const normalizedComponent = normalizeComponentSlug(component);
 
     if (!componentSlugPattern.test(normalizedComponent)) {
-      return JSON.stringify({
+      throw new ToolFailure("rejected", {
         error: "INVALID_COMPONENT",
         message:
           "component must be a component slug like 'komponenter/core/button' or a docs path like '/komponenter/core/button.md'. Find it with aksel_find_docs or aksel-docs://index.",
@@ -74,7 +75,7 @@ Example: aksel_get_component_info({ component: "/komponenter/core/button.md" })`
             normalizedComponent,
           });
 
-          return JSON.stringify({
+          throw new ToolFailure("rejected", {
             error: "NOT_FOUND",
             message: `No component info found for input: "${component}". Verify the path using aksel_find_docs or aksel-docs://index.`,
           });

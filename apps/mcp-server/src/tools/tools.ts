@@ -1,6 +1,11 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp";
 import { logError } from "../helpers/log.js";
-import { recordToolCall } from "../helpers/metrics.js";
+import {
+  recordToolCall,
+  toolCallsTotal,
+  toolErrorsTotal,
+} from "../helpers/metrics.js";
+import { ToolFailure } from "../helpers/tool-failure.js";
 import type { McpTool } from "../types.js";
 import { findDocsTool } from "./find-docs.js";
 import { findIconsTool } from "./find-icons.js";
@@ -15,6 +20,14 @@ const tools: McpTool<any>[] = [
   findIconsTool,
   getComponentInfoTool,
 ];
+
+/* Pre-create series at 0 so Prometheus increase() counts the first event after a pod restart. */
+for (const { name } of tools) {
+  for (const status of ["ok", "rejected", "error"] as const) {
+    toolCallsTotal.inc({ tool: name, status }, 0);
+  }
+  toolErrorsTotal.inc({ tool: name }, 0);
+}
 
 function setupTools(server: McpServer) {
   for (const tool of tools) {
@@ -41,6 +54,18 @@ function setupTools(server: McpServer) {
             ],
           };
         } catch (error) {
+          if (error instanceof ToolFailure) {
+            recordToolCall(
+              tool.name,
+              error.status,
+              (performance.now() - started) / 1000,
+            );
+
+            return {
+              content: [{ type: "text" as const, text: error.response }],
+            };
+          }
+
           recordToolCall(
             tool.name,
             "error",
