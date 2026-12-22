@@ -3,8 +3,8 @@ import {
   defineDocumentFunction,
   defineSyncTagInvalidateFunction,
 } from "@sanity/blueprints";
-import { SANITY_PROJECT_ID } from "./sanity.env";
-import { SchemaConfig } from "./schema/schema.config";
+import { SANITY_PROJECT_ID } from "aksel-sanity-studio/env";
+import { SchemaConfig } from "aksel-sanity-studio/schema";
 
 const allPublishedAtDocuments = `[${SchemaConfig.allArticleDocuments.map((t) => `"${t}"`).join(", ")}]`;
 const allVerifiedDocuments = `[${SchemaConfig.verifiedArticleDocuments.map((t) => `"${t}"`).join(", ")}]`;

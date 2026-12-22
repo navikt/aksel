@@ -1,7 +1,7 @@
 import { createClient } from "@sanity/client";
 import { documentEventHandler } from "@sanity/functions";
+import { SANITY_API_VERSION } from "aksel-sanity-studio/env";
 import { format } from "date-fns/format";
-import { SANITY_API_VERSION } from "../../sanity.env";
 
 const NEWSLETTER_TODO_ID = "newsletter_todo";
 

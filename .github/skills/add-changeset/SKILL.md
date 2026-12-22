@@ -19,7 +19,7 @@ Needed: any consumer-visible change in a published package: behavior, props, CSS
 
 Not needed:
 
-- Changes only in ignored workspaces (`.changeset/config.json` → `ignore`: website, sanity-studio, playroom, mcp, tooling, figma plugin).
+- Changes only in ignored workspaces (`.changeset/config.json` → `ignore`: website, sanity-studio, sanity-functions, playroom, mcp, tooling, figma plugin).
 - Stories, tests, internal refactors with identical output, docs and repo tooling.
 - Changes inside `utils/components/*` (e.g. `Listbox`, `DismissableLayer`) unless a published component's consumer behavior changed (in which case name the published component, not the internal utility).
 

@@ -1,0 +1,29 @@
+{
+  "name": "aksel-sanity-functions",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sanity Functions and Blueprint for Aksel.nav.no",
+  "author": "Aksel | Nav designsystem team",
+  "scripts": {
+    "test": "yarn type-check",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@sanity/client": "8.18.0",
+    "@sanity/id-utils": "^2.0.0",
+    "aksel-sanity-studio": "workspace:*",
+    "date-fns": "^4.0.0"
+  },
+  "devDependencies": {
+    "@aws-lite/client": "^0.24",
+    "@aws-lite/dynamodb": "^0.3",
+    "@aws-lite/lambda": "^0.1",
+    "@aws-lite/sns": "^0.0",
+    "@aws-lite/sqs": "^0.2",
+    "@sanity/blueprints": "0.34.1",
+    "@sanity/cli": "^8.39.1",
+    "@sanity/functions": "1.11.0",
+    "@types/node": "^24.10.9",
+    "typescript": "6.0.3"
+  }
+}

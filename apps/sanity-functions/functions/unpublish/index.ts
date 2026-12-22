@@ -1,7 +1,7 @@
 import { createClient } from "@sanity/client";
 import { documentEventHandler } from "@sanity/functions";
 import { getDraftId } from "@sanity/id-utils";
-import { SANITY_API_VERSION } from "../../sanity.env";
+import { SANITY_API_VERSION } from "aksel-sanity-studio/env";
 
 const handler = documentEventHandler(async ({ context, event }) => {
   const client = createClient({

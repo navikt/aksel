@@ -49,6 +49,7 @@ For å komme i gang, se [Aksel dokumentasjonen](https://aksel.nav.no/grunnleggen
 apps/
 ├── website         # Next.js-app (dokumentasjonsside)
 ├── sanity-studio   # Sanity CMS
+├── sanity-functions # Sanity Functions og Blueprint
 ├── playroom
 ├── mcp-server
 └── figma-icon-plugin
