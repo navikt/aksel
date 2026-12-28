@@ -17,7 +17,7 @@
     "@babel/preset-env": "^7.29",
     "@babel/preset-react": "^7.29",
     "@babel/preset-typescript": "^7.29",
-    "@playwright/test": "1.61.1",
+    "@playwright/test": "1.66.1",
     "@types/node": "^24.10.9",
     "babel-loader": "^10.1.1",
     "playroom": "^1.4.0",

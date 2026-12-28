@@ -6071,14 +6071,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@playwright/test@npm:1.61.1":
-  version: 1.61.1
-  resolution: "@playwright/test@npm:1.61.1"
+"@playwright/test@npm:1.66.1":
+  version: 1.66.1
+  resolution: "@playwright/test@npm:1.66.1"
   dependencies:
-    playwright: "npm:1.61.1"
+    playwright: "npm:1.66.1"
   bin:
     playwright: cli.js
-  checksum: 10/08915357031e1bc273a19bb428fb7e51031ca44f25750832e389bcd69c399f6a243f5f832e7832d46153b57b1305f1f5f5dd63f3a3261f928f61e464c6b3c64e
+  checksum: 10/bf28868422d0af59e5ce08abc157026846b29a40f7a5a0478a1d30a1fd3d245e3c71f392c9006ad40e7d681a3640a03b6ccca75dd562375ddae92ff4e4566a5b
   languageName: node
   linkType: hard
 
@@ -10152,7 +10152,7 @@ __metadata:
     "@navikt/aksel-icons": "npm:^8.24.0"
     "@navikt/ds-css": "npm:^8.24.0"
     "@navikt/ds-react": "npm:^8.24.0"
-    "@playwright/test": "npm:1.61.1"
+    "@playwright/test": "npm:1.66.1"
     "@types/node": "npm:^24.10.9"
     babel-loader: "npm:^10.1.1"
     playroom: "npm:^1.4.0"
@@ -19619,6 +19619,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"playwright-core@npm:1.66.1":
+  version: 1.66.1
+  resolution: "playwright-core@npm:1.66.1"
+  bin:
+    playwright-core: cli.js
+  checksum: 10/0211da43a7dcc60b3b4d15cd730ca9d550f2be1fff593a2c29a7db1f7900056d56afd14cc9a201c6e0f3545144f9d2799bca79adf660f3aeb7dbda26a41c685a
+  languageName: node
+  linkType: hard
+
 "playwright-core@npm:^1.61":
   version: 1.66.0
   resolution: "playwright-core@npm:1.66.0"
@@ -19640,6 +19649,17 @@ __metadata:
   bin:
     playwright: cli.js
   checksum: 10/0cd1a8a7e106202e785450763973bf326d4aa112ed195bbd78b17af43dcfd12e29bc8204ae61c88f748dd0f2bdf69a7827bc3bbf8c1ec4c71b8e35586e05f13c
+  languageName: node
+  linkType: hard
+
+"playwright@npm:1.66.1":
+  version: 1.66.1
+  resolution: "playwright@npm:1.66.1"
+  dependencies:
+    playwright-core: "npm:1.66.1"
+  bin:
+    playwright: cli.js
+  checksum: 10/d4c0668f9482bb1454f709560c89b8d0eddb862b3c3db84e11e16a8cd0515c0f774363e2200d9ae216fccd6d9e9127dbd9562a4779ec6b0488af8c821ce0773d
   languageName: node
   linkType: hard
 
@@ -24372,7 +24392,7 @@ __metadata:
     "@navikt/analytics-types": "npm:0.0.13"
     "@navikt/next-logger": "npm:5.0.2"
     "@navikt/oasis": "npm:4.2.2"
-    "@playwright/test": "npm:1.61.1"
+    "@playwright/test": "npm:1.66.1"
     "@portabletext/block-tools": "npm:^6.0.11"
     "@portabletext/markdown": "npm:^2.5.1"
     "@portabletext/react": "npm:^8.0.2"
