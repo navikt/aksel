@@ -1673,7 +1673,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/runtime@npm:^7.0.0, @babel/runtime@npm:^7.12.0, @babel/runtime@npm:^7.12.13, @babel/runtime@npm:^7.12.5, @babel/runtime@npm:^7.17.8, @babel/runtime@npm:^7.18.3, @babel/runtime@npm:^7.18.6, @babel/runtime@npm:^7.28.6, @babel/runtime@npm:^7.29.2, @babel/runtime@npm:^7.29.7, @babel/runtime@npm:^7.5.5, @babel/runtime@npm:^7.7.6, @babel/runtime@npm:^7.8.7":
+"@babel/runtime@npm:^7.0.0, @babel/runtime@npm:^7.12.0, @babel/runtime@npm:^7.12.13, @babel/runtime@npm:^7.12.5, @babel/runtime@npm:^7.17.8, @babel/runtime@npm:^7.18.3, @babel/runtime@npm:^7.18.6, @babel/runtime@npm:^7.28.6, @babel/runtime@npm:^7.29.2, @babel/runtime@npm:^7.5.5, @babel/runtime@npm:^7.7.6, @babel/runtime@npm:^7.8.7":
   version: 7.29.7
   resolution: "@babel/runtime@npm:7.29.7"
   checksum: 10/9883b4951787779fd382b121f22f92966d85f19434841f65fb00b2dfec232107e139683f47c6f252891826ad8ee18317b46c3a0e4819116a9885f47b46d7126a
@@ -2265,6 +2265,17 @@ __metadata:
     "@codemirror/view": "npm:^6.42.0"
     crelt: "npm:^1.0.5"
   checksum: 10/f1af8295e1741a8d0c155cd7552c35d21c859d8848571fa084f5a6f2a50cac51ed25f04e423cab0f094e11b4828a54de4383a97b6b8cf6a242c5941034bffa04
+  languageName: node
+  linkType: hard
+
+"@codemirror/lint@npm:^6.9.8":
+  version: 6.9.8
+  resolution: "@codemirror/lint@npm:6.9.8"
+  dependencies:
+    "@codemirror/state": "npm:^6.0.0"
+    "@codemirror/view": "npm:^6.42.0"
+    crelt: "npm:^1.0.5"
+  checksum: 10/0a3c5fb2e5acaf9d9e7c7c866286ecd6a15175a4ff0a413c325a9c23cb53c184d1e1be1645d8fe960145b372313f636ace522d2fc32204eea447ec0403aaccd3
   languageName: node
   linkType: hard
 
@@ -3834,7 +3845,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@inquirer/prompts@npm:^8.7.5, @inquirer/prompts@npm:^8.8.1":
+"@inquirer/prompts@npm:^8.7.5, @inquirer/prompts@npm:^8.8.1, @inquirer/prompts@npm:^8.8.2":
   version: 8.8.2
   resolution: "@inquirer/prompts@npm:8.8.2"
   dependencies:
@@ -4715,6 +4726,19 @@ __metadata:
   peerDependencies:
     vite: ^5.1.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
   checksum: 10/aa1288b9390b3718cdceba029422c8e94a8ecf8045b30f07576fd1b1230a6732fd630779bac3a8312f30acfba661b6d3c383a0a77f1da3bac156464b7c883d5c
+  languageName: node
+  linkType: hard
+
+"@module-federation/vite@npm:1.26.0":
+  version: 1.26.0
+  resolution: "@module-federation/vite@npm:1.26.0"
+  dependencies:
+    "@module-federation/dts-plugin": "npm:2.9.7"
+    "@module-federation/runtime": "npm:2.9.7"
+    "@module-federation/sdk": "npm:2.9.7"
+  peerDependencies:
+    vite: ^5.1.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
+  checksum: 10/a93e351591189bbdd03fad13610e27db74ec4af30d650cf6708db7eb17c5375f48ff25b9f518fe85082d788e34ba74ad215ccb3745d884b6176486cbe3f87cd2
   languageName: node
   linkType: hard
 
@@ -6064,6 +6088,75 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@pierre/diffs@npm:^1.7.3":
+  version: 1.7.3
+  resolution: "@pierre/diffs@npm:1.7.3"
+  dependencies:
+    "@pierre/highlights": "npm:0.7.0"
+    "@pierre/patches": "npm:0.0.1"
+    "@pierre/theme": "npm:2.1.0"
+    "@pierre/theming": "npm:1.0.2"
+    diff: "npm:9.0.0"
+    hast-util-to-html: "npm:9.0.5"
+    lru_map: "npm:0.4.1"
+    shiki: "npm:^3.0.0 || ^4.0.0"
+  peerDependencies:
+    react: ^18.3.1 || ^19.0.0
+    react-dom: ^18.3.1 || ^19.0.0
+  peerDependenciesMeta:
+    react:
+      optional: true
+    react-dom:
+      optional: true
+  checksum: 10/d673c8b1d2a12f63e86d30f57e8ce2778a40bb178d3f5f52667d25288867c2e25fd612ed7be188ed4fd7372df58f69add2827195277b3c1f7867a0ae0ff3303d
+  languageName: node
+  linkType: hard
+
+"@pierre/highlights@npm:0.7.0, @pierre/highlights@npm:^0.7.0":
+  version: 0.7.0
+  resolution: "@pierre/highlights@npm:0.7.0"
+  checksum: 10/79c3a987de5dbde01a7de3f52d93ea1495228b60467450f6dcc7b46320bc85eabdb655f64ceea17505e00454c23e4be0892f9b3d6de8a8bae9916f85ab149896
+  languageName: node
+  linkType: hard
+
+"@pierre/patches@npm:0.0.1":
+  version: 0.0.1
+  resolution: "@pierre/patches@npm:0.0.1"
+  checksum: 10/96f2909acf150ea0246af4c0c1732bb0ccca237016554de427935aca634c5b2b88c45a97768ed1d174799cf95b24cd7181e3e151f4ad9d280897bedda76918e5
+  languageName: node
+  linkType: hard
+
+"@pierre/theme@npm:2.1.0":
+  version: 2.1.0
+  resolution: "@pierre/theme@npm:2.1.0"
+  checksum: 10/b2077c0faff41f3671dda27fdffc9054f69b6129b11d12e2bab133bae722ea402b0d0f5c722adb73ac606d0acdc2d76ce3d854f2f21ba716af475e1a38ff2c7f
+  languageName: node
+  linkType: hard
+
+"@pierre/theming@npm:1.0.2":
+  version: 1.0.2
+  resolution: "@pierre/theming@npm:1.0.2"
+  peerDependencies:
+    "@pierre/theme": ^1.1.0 || ^2.0.0
+    "@shikijs/themes": ^3.0.0 || ^4.0.0
+    react: ^18.3.1 || ^19.0.0
+    react-dom: ^18.3.1 || ^19.0.0
+    shiki: ^3.0.0 || ^4.0.0
+  peerDependenciesMeta:
+    "@pierre/theme":
+      optional: true
+    "@shikijs/themes":
+      optional: true
+    react:
+      optional: true
+    react-dom:
+      optional: true
+    shiki:
+      optional: true
+  checksum: 10/91a0cd20441ad39486aed53f33ad4ff46cf26826e33dce6fca10f04bec27cece096d3ea0b708fb2a53f5d8cff3cbf14c72bdcd78470c267e93d2d7470bf69516
+  languageName: node
+  linkType: hard
+
 "@pinojs/redact@npm:^0.4.0":
   version: 0.4.0
   resolution: "@pinojs/redact@npm:0.4.0"
@@ -6234,7 +6327,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@portabletext/plugin-markdown-shortcuts@npm:^9.0.32":
+"@portabletext/plugin-markdown-shortcuts@npm:^9.0.35":
   version: 9.0.35
   resolution: "@portabletext/plugin-markdown-shortcuts@npm:9.0.35"
   dependencies:
@@ -6327,7 +6420,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@portabletext/sanity-bridge@npm:^5.0.2, @portabletext/sanity-bridge@npm:^5.0.3":
+"@portabletext/sanity-bridge@npm:^5.0.3, @portabletext/sanity-bridge@npm:^5.0.4":
   version: 5.0.4
   resolution: "@portabletext/sanity-bridge@npm:5.0.4"
   dependencies:
@@ -6429,16 +6522,6 @@ __metadata:
   peerDependencies:
     react: ^18 || ^19
   checksum: 10/7bd8275d8b5a2c90478307d6459d5e15cc40ee0b7b8c3b8c60bb21d814ab31ed51e13404389932eaec5373b4c663768ccc122af350b1865a253661b7aee55909
-  languageName: node
-  linkType: hard
-
-"@rexxars/react-split-pane@npm:^1.0.0":
-  version: 1.0.0
-  resolution: "@rexxars/react-split-pane@npm:1.0.0"
-  peerDependencies:
-    react: ^18 || ^19
-    react-dom: ^18 || ^19
-  checksum: 10/60094d230fd0fabc3511f4e861618deda51e448533e7cb037606b0cc33ee5487db03dc5ab06a3f95b9b9fbdf0c269aca84ca08aed95783408cea9d346810ad79
   languageName: node
   linkType: hard
 
@@ -6718,17 +6801,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sanity-labs/design-tokens@npm:0.0.2-alpha.12":
-  version: 0.0.2-alpha.12
-  resolution: "@sanity-labs/design-tokens@npm:0.0.2-alpha.12"
-  checksum: 10/4675725bab2cc84d070562a452784f6021ceb455ebb9d9a115f79b12fed85b6f218e86625a29366545c0124485c7484a9f5b4843441295ec01a14f5b3d1da6e5
-  languageName: node
-  linkType: hard
-
 "@sanity-labs/design-tokens@npm:0.0.2-alpha.13":
   version: 0.0.2-alpha.13
   resolution: "@sanity-labs/design-tokens@npm:0.0.2-alpha.13"
   checksum: 10/40dbe3ed8475011b28476c1f03021e50dc21d3c61236be0ddf59a2980a4ceb1fc68353269250548481331c80601a73e26e010c957dea8e3b5cec0c58c1b209ea
+  languageName: node
+  linkType: hard
+
+"@sanity-labs/groq-wasm@npm:^1.3.1":
+  version: 1.3.1
+  resolution: "@sanity-labs/groq-wasm@npm:1.3.1"
+  checksum: 10/0feb3fee0833dd221937c8fee728a8889135fb1fb404723b61989994138d9d6048d056774a32548b8462647ed2d9651f35ef9a5fa265445972e45959a617ebc2
   languageName: node
   linkType: hard
 
@@ -6741,19 +6824,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sanity/access-ui@npm:6.28.2":
-  version: 6.28.2
-  resolution: "@sanity/access-ui@npm:6.28.2"
+"@sanity/access-ui@npm:7.1.0":
+  version: 7.1.0
+  resolution: "@sanity/access-ui@npm:7.1.0"
   dependencies:
     "@sanity/client": "npm:^8.18.0"
     "@sanity/icons": "npm:^5.4.1"
     "@sanity/ui": "npm:^4.4.16"
     react-rx: "npm:^7.1.0"
     rxjs: "npm:^7.8.2"
-    ui5: "npm:@sanity/ui@5.0.0-alpha.30"
+    ui5: "npm:@sanity/ui@5.0.0-alpha.34"
   peerDependencies:
-    react: ^19.2.2
-  checksum: 10/d47efb34bca9f27517a42f2935fd7b516a601f95be88d7a2622a8941676c2b162bd7ae7ff3444f543c95efadbe5b7128cbd84aa401f9d6e06e795109df81a287
+    react: ^19.3.1
+  checksum: 10/b13365fec5aa46c9c389ab8fb6b5514023fa90098391ffccc55dd1ea772db5b7332e57b890ab2ee006c055e9ebf1e0e85d76997d2fcfe9a803f51b3ced4b1314
   languageName: node
   linkType: hard
 
@@ -6803,11 +6886,11 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sanity/blueprints@npm:0.34.1":
-  version: 0.34.1
-  resolution: "@sanity/blueprints@npm:0.34.1"
+"@sanity/blueprints@npm:0.41.2":
+  version: 0.41.2
+  resolution: "@sanity/blueprints@npm:0.41.2"
   dependencies:
-    parse-duration: "npm:^2.1.9"
+    parse-duration: "npm:^2.1.11"
   peerDependencies:
     "@sanity/cli-build": ">= 6"
     jiti: ^2
@@ -6819,7 +6902,7 @@ __metadata:
       optional: true
     vite:
       optional: true
-  checksum: 10/bfe70e2886ef8bee6577b2faa37ba29ec09a86ca0da7441c8f5a5c39d22bb55c48535f9dd6cca69731328c241d615dd25bc612ca2922f6adbcc01de59d6cb428
+  checksum: 10/e73f86049a7a35019cb4d349e4e113a0da5060b61b3b68416c2c61cea88891cefcb0bdd36aebb3af1f6f291a8734b8e617b5065e0457ab73c5bd63197e54f792
   languageName: node
   linkType: hard
 
@@ -6863,7 +6946,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sanity/cli-build@npm:^7.7.2, @sanity/cli-build@npm:^7.7.4":
+"@sanity/cli-build@npm:^7.7.2":
   version: 7.7.4
   resolution: "@sanity/cli-build@npm:7.7.4"
   dependencies:
@@ -6907,6 +6990,50 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@sanity/cli-build@npm:^7.7.5":
+  version: 7.7.5
+  resolution: "@sanity/cli-build@npm:7.7.5"
+  dependencies:
+    "@oclif/core": "npm:^4.14.0"
+    "@rolldown/plugin-babel": "npm:^0.3.2"
+    "@sanity/cli-core": "npm:^3.19.1"
+    "@sanity/generate-help-url": "npm:^4.0.0"
+    "@sanity/schema": "npm:^6.28.0 || ^7.0.0"
+    "@sanity/telemetry": "npm:^1.1.0"
+    "@sanity/types": "npm:^6.28.0 || ^7.0.0"
+    "@sanity/workbench-cli": "npm:^2.24.1"
+    "@vitejs/plugin-react": "npm:^6.3.1"
+    browserslist: "npm:^4.29.6"
+    chokidar: "npm:^6.0.1"
+    cjs-module-lexer: "npm:^2.3.0"
+    dompurify: "npm:^3.5.1"
+    empathic: "npm:^2.1.0"
+    jsdom: "npm:^29.1.1"
+    lightningcss: "npm:^1.33.0"
+    lodash-es: "npm:^4.18.1"
+    oneline: "npm:^2.0.0"
+    parse5: "npm:^8.1.1"
+    picomatch: "npm:^4.0.7"
+    react: "npm:^19.3.1"
+    react-is: "npm:^19.3.1"
+    semver: "npm:^7.8.6"
+    vite: "npm:^8.4.1"
+    zod: "npm:^4.6.7"
+  peerDependencies:
+    babel-plugin-react-compiler: "*"
+    oxc-transform-react: "*"
+    sanity: ^6.25.0 || ^7.0.0-0
+  peerDependenciesMeta:
+    babel-plugin-react-compiler:
+      optional: true
+    oxc-transform-react:
+      optional: true
+    sanity:
+      optional: true
+  checksum: 10/d06b4ff0ce833b42fde5f41223f5cc971038025a72a722dacaec7e10eb500e57ee5fb36c17468491f2d7cd96efbff0694c5fdfb9daaf4493e83ce5ff88107cad
+  languageName: node
+  linkType: hard
+
 "@sanity/cli-core@npm:^3.16.0, @sanity/cli-core@npm:^3.19.0":
   version: 3.19.0
   resolution: "@sanity/cli-core@npm:3.19.0"
@@ -6942,6 +7069,41 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@sanity/cli-core@npm:^3.19.1":
+  version: 3.19.1
+  resolution: "@sanity/cli-core@npm:3.19.1"
+  dependencies:
+    "@inquirer/core": "npm:^12.1.2"
+    "@inquirer/prompts": "npm:^8.8.2"
+    "@oclif/core": "npm:^4.14.0"
+    "@sanity/client": "npm:^8.18.0"
+    boxen: "npm:^8.0.1"
+    empathic: "npm:^2.1.0"
+    get-it: "npm:^9.8.0"
+    get-tsconfig: "npm:^4.14.4"
+    import-meta-resolve: "npm:^4.2.0"
+    jiti: "npm:^2.7.0"
+    jsdom: "npm:^29.1.1"
+    json-lexer: "npm:^1.2.0"
+    log-symbols: "npm:^7.0.1"
+    obug: "npm:^3.0.0"
+    ora: "npm:^9.0.0"
+    rxjs: "npm:^7.8.2"
+    vite: "npm:^8.4.1"
+    wrap-ansi: "npm:^9.0.2"
+    zod: "npm:^4.6.7"
+  peerDependencies:
+    babel-plugin-react-compiler: "*"
+    oxc-transform-react: "*"
+  peerDependenciesMeta:
+    babel-plugin-react-compiler:
+      optional: true
+    oxc-transform-react:
+      optional: true
+  checksum: 10/861fd7bfa762c46fa8db3a1bb3688a5fc904de2bd089c77aab339e1d285a2c8b1c571c7e9baea0ed06777b9d7082ab3f480208951ec11813a6e50176d27bcede
+  languageName: node
+  linkType: hard
+
 "@sanity/cli-setup@npm:^0.1.2":
   version: 0.1.2
   resolution: "@sanity/cli-setup@npm:0.1.2"
@@ -6951,16 +7113,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sanity/cli@npm:^8.39.1":
-  version: 8.41.0
-  resolution: "@sanity/cli@npm:8.41.0"
+"@sanity/cli@npm:^8.42.0":
+  version: 8.42.0
+  resolution: "@sanity/cli@npm:8.42.0"
   dependencies:
     "@oclif/core": "npm:^4.14.0"
     "@oclif/plugin-help": "npm:^6.3.0"
     "@oclif/plugin-not-found": "npm:^3.3.0"
     "@sanity/blueprints": "npm:^0.39.0"
-    "@sanity/cli-build": "npm:^7.7.4"
-    "@sanity/cli-core": "npm:^3.19.0"
+    "@sanity/cli-build": "npm:^7.7.5"
+    "@sanity/cli-core": "npm:^3.19.1"
     "@sanity/cli-setup": "npm:^0.1.2"
     "@sanity/client": "npm:^8.18.0"
     "@sanity/codegen": "npm:^8.3.4"
@@ -6978,17 +7140,17 @@ __metadata:
     "@sanity/types": "npm:^6.28.0 || ^7.0.0"
     "@sanity/util": "npm:^6.28.0 || ^7.0.0"
     "@sanity/validation": "npm:^6.28.0 || ^7.0.0"
-    "@sanity/workbench-cli": "npm:^2.24.0"
+    "@sanity/workbench-cli": "npm:^2.24.1"
     "@sanity/worker-channels": "npm:^2.0.0"
     "@sanity/workflows": "npm:>=0.39.0 <1.0.0"
     "@sanity/workflows-cli": "npm:>=0.39.0 <1.0.0"
-    "@vercel/frameworks": "npm:3.29.0"
-    chokidar: "npm:^5.0.0"
+    "@vercel/frameworks": "npm:3.35.2"
+    chokidar: "npm:^6.0.1"
     console-table-printer: "npm:^2.16.1"
     empathic: "npm:^2.1.0"
     eventsource: "npm:^5.1.7"
     execa: "npm:^10.0.1"
-    form-data: "npm:^4.0.6"
+    form-data: "npm:^4.0.7"
     get-latest-version: "npm:^6.0.1"
     groq-js: "npm:^2.0.4"
     gunzip-maybe: "npm:^1.4.2"
@@ -7010,9 +7172,9 @@ __metadata:
     semver: "npm:^7.8.6"
     skills: "npm:^1.10.1"
     smol-toml: "npm:^1.9.1"
-    string-argv: "npm:^0.3.2"
+    string-argv: "npm:^0.4.0"
     string-width: "npm:^7.2.0"
-    tar: "npm:^8.1.2"
+    tar: "npm:^8.1.7"
     tar-stream: "npm:^3.3.0"
     tinyglobby: "npm:^0.2.17"
     valibot: "npm:^1.6.0"
@@ -7031,7 +7193,7 @@ __metadata:
       optional: true
   bin:
     sanity: ./bin/run.js
-  checksum: 10/c4cd71364c28892edd1cb74f2629a936a5ee89e85e8d97aa72abe2956c83d039e00c32a66c6ac6414ddc83b6c0003ef6b919f23bb9f5b15d0cfd79fd62bf77a4
+  checksum: 10/0876be61816e3176b5afc0f8d72113e79709ac4dc00e40f9ca134f4d68d9ce33b11ad9be5e3c8d8ec61dffc8aea8984ce26ac1a15334ec2eb921d88814e6fa8a
   languageName: node
   linkType: hard
 
@@ -7181,12 +7343,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sanity/diff@npm:6.28.2":
-  version: 6.28.2
-  resolution: "@sanity/diff@npm:6.28.2"
+"@sanity/diff@npm:7.1.0":
+  version: 7.1.0
+  resolution: "@sanity/diff@npm:7.1.0"
   dependencies:
     "@sanity/diff-match-patch": "npm:^3.2.1"
-  checksum: 10/8db4d90b03c36654fd1de770bb82310e95e7e29ec8c392d67eea7a72d31c138e9d43ccc5c5c5bc345a60e7faeffb9e076d87f6a774322d9fbf799ba1fab8e02f
+  checksum: 10/7fe363d11a05225f502d5bef9617307777a1dbd948613696a28477dddaf07bc5f654f681d363516490c73fa8ac7e1690fe4edf38d47a10aed569cbf792e5aace
   languageName: node
   linkType: hard
 
@@ -7216,16 +7378,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sanity/functions@npm:1.11.0":
-  version: 1.11.0
-  resolution: "@sanity/functions@npm:1.11.0"
+"@sanity/functions@npm:1.13.0":
+  version: 1.13.0
+  resolution: "@sanity/functions@npm:1.13.0"
+  dependencies:
+    parse-duration: "npm:^2.1.9"
   peerDependencies:
     "@aws-lite/client": ^0.24.1
     "@aws-lite/dynamodb": ^0.3.9
     "@aws-lite/lambda": ^0.1.5
     "@aws-lite/sns": ^0.0.8
     "@aws-lite/sqs": ^0.2.4
-  checksum: 10/ee6e6da36e3caf5fa841188ec5591c3939b01b53f1698b34f97ba168f5e39c0c3a4d224907f515e44e6ea5427a680f5478627a2b7ef473ef71a5ed59d1607a1b
+  checksum: 10/9d9b70c229eaec2e676f4d31491a798b9f46c263ca5398fced06c8c2cd1fd55bb2ebb8f5b6ec92afab7bcca4ed35fe6cce7c798107151ee90b3fc6e3ba64ebe9
   languageName: node
   linkType: hard
 
@@ -7365,6 +7529,24 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@sanity/migrate@npm:^8.0.6":
+  version: 8.0.6
+  resolution: "@sanity/migrate@npm:8.0.6"
+  dependencies:
+    "@sanity/client": "npm:^8.6.2"
+    "@sanity/mutate": "npm:^0.18.2"
+    "@sanity/types": "npm:^6.15.0 || ^7.0.0"
+    "@sanity/util": "npm:^6.15.0 || ^7.0.0"
+    arrify: "npm:^3.0.0"
+    get-it: "npm:^9.5.4"
+    groq-js: "npm:^2.0.0"
+    modern-tar: "npm:^0.8.5"
+    obug: "npm:^3.0.0"
+    p-map: "npm:^7.0.4"
+  checksum: 10/baedf8e4da21d8c2d9dc6f9e2458e87cad18e5b4dc9374205c1fc761bdf7af4691fb207fcc016c6e70dd46ad0a745f5baf82b83fe14894d08e2d38685114f4f6
+  languageName: node
+  linkType: hard
+
 "@sanity/mutate@npm:^0.18.1, @sanity/mutate@npm:^0.18.2, @sanity/mutate@npm:^0.18.4":
   version: 0.18.4
   resolution: "@sanity/mutate@npm:0.18.4"
@@ -7386,7 +7568,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sanity/mutator@npm:6.28.2, @sanity/mutator@npm:^6.23.0":
+"@sanity/mutator@npm:7.1.0":
+  version: 7.1.0
+  resolution: "@sanity/mutator@npm:7.1.0"
+  dependencies:
+    "@sanity/diff-match-patch": "npm:^3.2.1"
+    "@sanity/types": "npm:7.1.0"
+    "@sanity/uuid": "npm:^3.0.3"
+    dequal: "npm:^2.0.3"
+    obug: "npm:^3.0.0"
+  checksum: 10/850c7793dd71cb7804aeaac2f8730170cacebdd6d17d6e15d69ea2100425d4271d707b64bde718019472be0275c5fe2c68991e077dce099caa699a5309b18a85
+  languageName: node
+  linkType: hard
+
+"@sanity/mutator@npm:^6.23.0":
   version: 6.28.2
   resolution: "@sanity/mutator@npm:6.28.2"
   dependencies:
@@ -7483,24 +7678,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sanity/schema@npm:6.28.2":
-  version: 6.28.2
-  resolution: "@sanity/schema@npm:6.28.2"
-  dependencies:
-    "@sanity/descriptors": "npm:^1.3.0"
-    "@sanity/generate-help-url": "npm:^4.0.0"
-    "@sanity/types": "npm:6.28.2"
-    arrify: "npm:^3.0.0"
-    dequal: "npm:^2.0.3"
-    get-it: "npm:^9.8.0"
-    groq-js: "npm:^2.0.4"
-    humanize-list: "npm:^1.0.1"
-    leven: "npm:^4.1.0"
-    lodash-es: "npm:^4.18.1"
-  checksum: 10/4f9727cb83cce2d2e8b64d6bca1695cfb75a28af83783d4c6fd93abc4eb9b04adaa5c9577d5465b06ac9eb1d0629ced3e86b2836fe3047bf0109a1b5183813c6
-  languageName: node
-  linkType: hard
-
 "@sanity/schema@npm:7.0.0, @sanity/schema@npm:^6.28.0 || ^7.0.0":
   version: 7.0.0
   resolution: "@sanity/schema@npm:7.0.0"
@@ -7519,28 +7696,72 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sanity/sdk-react@npm:^3.19.0":
-  version: 3.21.0
-  resolution: "@sanity/sdk-react@npm:3.21.0"
+"@sanity/schema@npm:7.1.0":
+  version: 7.1.0
+  resolution: "@sanity/schema@npm:7.1.0"
+  dependencies:
+    "@sanity/descriptors": "npm:^1.3.0"
+    "@sanity/generate-help-url": "npm:^4.0.0"
+    "@sanity/types": "npm:7.1.0"
+    arrify: "npm:^3.0.0"
+    dequal: "npm:^2.0.3"
+    get-it: "npm:^9.8.0"
+    groq-js: "npm:^2.0.4"
+    humanize-list: "npm:^1.0.1"
+    leven: "npm:^4.1.0"
+    lodash-es: "npm:^4.18.1"
+  checksum: 10/181546c2dcb00eb0e4361b038336ada4ef6afb25acdb2a01ec8e9e6b7911dcb012816b9fe1c3774cc7f86ffc68c78a037bef51596e7b9782203c452893b192b5
+  languageName: node
+  linkType: hard
+
+"@sanity/sdk-react@npm:^3.21.0":
+  version: 3.22.0
+  resolution: "@sanity/sdk-react@npm:3.22.0"
   dependencies:
     "@module-federation/runtime": "npm:^2.9.7"
     "@sanity/client": "npm:^8.18.0"
-    "@sanity/icons": "npm:^5.4.0"
+    "@sanity/icons": "npm:^5.4.1"
     "@sanity/message-protocol": "npm:^0.24.0"
-    "@sanity/sdk": "npm:3.21.0"
+    "@sanity/sdk": "npm:3.22.0"
     "@sanity/types": "npm:^6.27.0 || ^7.0.0"
-    "@sanity/ui": "npm:5.0.0-alpha.32"
+    "@sanity/ui": "npm:5.0.0-alpha.34"
     react-compiler-runtime: "npm:^1.0.0"
-    react-error-boundary: "npm:^6.1.6"
+    react-error-boundary: "npm:^6.1.7"
     rxjs: "npm:^7.8.2"
   peerDependencies:
     react: ^19.2.0
     react-dom: ^19.2.0
-  checksum: 10/d2335bfa9a5b2dc74c13093f7643982955535701a8aa8d6c4595a8cbbd2a9321c2fc4f5d70b204b50ab6a6a188b8685926c24eaaf722d2180bdaa02ba31d7574
+  checksum: 10/3f4736e6371916f2dc4e2ea1ef899689ef03e3e710070e1dadc831b05e77da0bccb459196aab5941fb5b650b77c5d493a5e656b159078e2c7403950c127458ac
   languageName: node
   linkType: hard
 
-"@sanity/sdk@npm:3.21.0, @sanity/sdk@npm:^3.19.0":
+"@sanity/sdk@npm:3.22.0, @sanity/sdk@npm:^3.21.0":
+  version: 3.22.0
+  resolution: "@sanity/sdk@npm:3.22.0"
+  dependencies:
+    "@sanity/bifur-client": "npm:^2.0.2"
+    "@sanity/client": "npm:^8.18.0"
+    "@sanity/comlink": "npm:^4.0.3"
+    "@sanity/diff-match-patch": "npm:^3.2.1"
+    "@sanity/diff-patch": "npm:^7.0.0"
+    "@sanity/id-utils": "npm:^2.0.0"
+    "@sanity/image-url": "npm:^2.2.0"
+    "@sanity/json-match": "npm:^1.0.5"
+    "@sanity/message-protocol": "npm:^0.24.0"
+    "@sanity/mutate": "npm:^0.18.4"
+    "@sanity/telemetry": "npm:^1.1.0"
+    "@sanity/types": "npm:^6.27.0 || ^7.0.0"
+    "@sentry/browser": "npm:^11.27.0"
+    groq: "npm:^6.27.0 || ^7.0.0"
+    groq-js: "npm:^2.0.4"
+    reselect: "npm:^5.3.0"
+    rxjs: "npm:^7.8.2"
+    zustand: "npm:^5.1.0"
+  checksum: 10/588111d399638fc91272a639781266db3ff7a2f81aaf8730e2bf9b4cb033964f4fd8dd5cb2d07084151c2bc117dfd27bf9bcc4c9a51113def5c0b268e5a27d3f
+  languageName: node
+  linkType: hard
+
+"@sanity/sdk@npm:^3.19.0":
   version: 3.21.0
   resolution: "@sanity/sdk@npm:3.21.0"
   dependencies:
@@ -7640,9 +7861,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sanity/ui@npm:5.0.0-alpha.32":
-  version: 5.0.0-alpha.32
-  resolution: "@sanity/ui@npm:5.0.0-alpha.32"
+"@sanity/types@npm:7.1.0, @sanity/types@npm:^6.15.0 || ^7.0.0":
+  version: 7.1.0
+  resolution: "@sanity/types@npm:7.1.0"
+  dependencies:
+    "@sanity/client": "npm:^8.18.0"
+    "@sanity/media-library-types": "npm:^2.0.0"
+  peerDependencies:
+    "@types/react": "*"
+  checksum: 10/0844d644cf8ac742de5ae800c1a72571a012c24222c81391e795b71d43a86f263b26a4991096a6fa90b2d84761622937f0204e7d693d4aeade8d78e0e40ca938
+  languageName: node
+  linkType: hard
+
+"@sanity/ui@npm:5.0.0-alpha.34, ui5@npm:@sanity/ui@5.0.0-alpha.34":
+  version: 5.0.0-alpha.34
+  resolution: "@sanity/ui@npm:5.0.0-alpha.34"
   dependencies:
     "@sanity-labs/design-tokens": "npm:0.0.2-alpha.13"
     "@sanity/icons": "npm:^5.2.1"
@@ -7656,7 +7889,7 @@ __metadata:
     react-dom: ^19.2
   bin:
     sanity-ui: ./bin/sanity-ui.js
-  checksum: 10/59372e53f016c40e9871f189c66ebefcc9fff230cd2713705ea18185fbd60f1b26ea56ad5e9083fbca72fd6c20a2779cc87d7cb91cbfb2a2acad6c36029327af
+  checksum: 10/86267b51d9b0f21000604acc05da553fd1539afb64eb11a8b47e13a56441661339e8683d4acdf7c930287f50c8221cd4f86621abecbcbf95865555cbf0c52df7
   languageName: node
   linkType: hard
 
@@ -7703,21 +7936,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sanity/util@npm:6.28.2, @sanity/util@npm:^6.15.0":
-  version: 6.28.2
-  resolution: "@sanity/util@npm:6.28.2"
-  dependencies:
-    "@date-fns/tz": "npm:^1.5.0"
-    "@date-fns/utc": "npm:^2.1.1"
-    "@sanity/client": "npm:^8.18.0"
-    "@sanity/types": "npm:6.28.2"
-    date-fns: "npm:^4.4.0"
-    get-it: "npm:^9.8.0"
-    rxjs: "npm:^7.8.2"
-  checksum: 10/a08f06de7c84bd135fbb51e2a358982b76ba91c48464f288290577dd904501dc93bb80f0c3ac3591a5548ac6a4f371cc48edb2ba9931b40d05e5b65a9e26e222
-  languageName: node
-  linkType: hard
-
 "@sanity/util@npm:7.0.0, @sanity/util@npm:^6.28.0 || ^7.0.0":
   version: 7.0.0
   resolution: "@sanity/util@npm:7.0.0"
@@ -7733,6 +7951,36 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@sanity/util@npm:7.1.0, @sanity/util@npm:^6.15.0 || ^7.0.0":
+  version: 7.1.0
+  resolution: "@sanity/util@npm:7.1.0"
+  dependencies:
+    "@date-fns/tz": "npm:^1.5.0"
+    "@date-fns/utc": "npm:^2.1.1"
+    "@sanity/client": "npm:^8.18.0"
+    "@sanity/types": "npm:7.1.0"
+    date-fns: "npm:^4.4.0"
+    get-it: "npm:^9.8.0"
+    rxjs: "npm:^7.8.2"
+  checksum: 10/a6f98703b62caf402fc709222874061c5e3a6dce3abcd1dade294f8c0867d692ce17c13ba5f59cece4db154a45a17fad43dd52cddfe0d6e55e72f68ba5d64e18
+  languageName: node
+  linkType: hard
+
+"@sanity/util@npm:^6.15.0":
+  version: 6.28.2
+  resolution: "@sanity/util@npm:6.28.2"
+  dependencies:
+    "@date-fns/tz": "npm:^1.5.0"
+    "@date-fns/utc": "npm:^2.1.1"
+    "@sanity/client": "npm:^8.18.0"
+    "@sanity/types": "npm:6.28.2"
+    date-fns: "npm:^4.4.0"
+    get-it: "npm:^9.8.0"
+    rxjs: "npm:^7.8.2"
+  checksum: 10/a08f06de7c84bd135fbb51e2a358982b76ba91c48464f288290577dd904501dc93bb80f0c3ac3591a5548ac6a4f371cc48edb2ba9931b40d05e5b65a9e26e222
+  languageName: node
+  linkType: hard
+
 "@sanity/uuid@npm:3.0.3, @sanity/uuid@npm:^3.0.2, @sanity/uuid@npm:^3.0.3":
   version: 3.0.3
   resolution: "@sanity/uuid@npm:3.0.3"
@@ -7742,20 +7990,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sanity/validation@npm:6.28.2":
-  version: 6.28.2
-  resolution: "@sanity/validation@npm:6.28.2"
+"@sanity/validation@npm:7.1.0":
+  version: 7.1.0
+  resolution: "@sanity/validation@npm:7.1.0"
   dependencies:
     "@sanity/client": "npm:^8.18.0"
     "@sanity/id-utils": "npm:^2.0.0"
-    "@sanity/schema": "npm:6.28.2"
-    "@sanity/types": "npm:6.28.2"
-    "@sanity/util": "npm:6.28.2"
+    "@sanity/schema": "npm:7.1.0"
+    "@sanity/types": "npm:7.1.0"
+    "@sanity/util": "npm:7.1.0"
     dequal: "npm:^2.0.3"
-    i18next: "npm:^26.7.2"
+    i18next: "npm:^27.2.11"
     lodash-es: "npm:^4.18.1"
     rxjs: "npm:^7.8.2"
-  checksum: 10/237d9ab03b4c53f137424181c1b52efe93f35d99f00e02c2447d306b1a17144f09adbdcebe2a6eaa1e33f032b1099bcc6be30c6ef948617f0672de65e9298668
+  checksum: 10/fb79c179f3e071eb61076e3ee63b9185e27203b4a2e354029b5d26338ad08e9cba238085350c75c19c6b7c4ffcfcf7f28b668d08d998abd0e5b153b5f374c7bd
   languageName: node
   linkType: hard
 
@@ -7776,42 +8024,53 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sanity/vision@npm:6.28.2":
-  version: 6.28.2
-  resolution: "@sanity/vision@npm:6.28.2"
+"@sanity/vision@npm:7.1.0":
+  version: 7.1.0
+  resolution: "@sanity/vision@npm:7.1.0"
   dependencies:
     "@codemirror/autocomplete": "npm:^6.20.4"
     "@codemirror/commands": "npm:^6.11.2"
     "@codemirror/lang-javascript": "npm:^6.2.5"
     "@codemirror/language": "npm:^6.13.1"
+    "@codemirror/lint": "npm:^6.9.8"
     "@codemirror/search": "npm:^6.7.3"
     "@codemirror/state": "npm:^6.7.6"
     "@codemirror/view": "npm:^6.44.2"
     "@lezer/highlight": "npm:^1.2.5"
+    "@pierre/diffs": "npm:^1.7.3"
+    "@pierre/highlights": "npm:^0.7.0"
     "@rexxars/react-json-inspector": "npm:^9.0.1"
-    "@rexxars/react-split-pane": "npm:^1.0.0"
+    "@sanity-labs/groq-wasm": "npm:^1.3.1"
     "@sanity/client": "npm:^8.18.0"
-    "@sanity/color": "npm:^3.0.9"
+    "@sanity/diff-match-patch": "npm:^3.2.1"
     "@sanity/icons": "npm:^5.4.1"
     "@sanity/lezer-groq": "npm:^1.0.4"
+    "@sanity/schema": "npm:7.1.0"
     "@sanity/telemetry": "npm:^1.1.0"
     "@sanity/ui": "npm:^4.4.16"
     "@sanity/uuid": "npm:^3.0.3"
+    "@tanstack/react-virtual": "npm:^3.14.32"
     "@uiw/react-codemirror": "npm:^4.25.14"
+    "@xstate/react": "npm:^6.1.0"
+    cobe: "npm:^2.1.0"
     dequal: "npm:^2.0.3"
+    groq-js: "npm:^2.0.4"
     is-hotkey-esm: "npm:^1.0.0"
     json-2-csv: "npm:^5.6.0"
     json5: "npm:^2.2.3"
     lodash-es: "npm:^4.18.1"
+    motion: "npm:^15.0.2"
     quick-lru: "npm:^8.0.0"
+    react-focus-lock: "npm:^2.13.7"
     react-rx: "npm:^7.1.0"
     rxjs: "npm:^7.8.2"
-    ui5: "npm:@sanity/ui@5.0.0-alpha.30"
-    use-effect-event: "npm:^2.0.4"
+    ui5: "npm:@sanity/ui@5.0.0-alpha.34"
+    xstate: "npm:^5.33.5"
   peerDependencies:
-    react: ^19.2.2
-    sanity: ^6.28.2
-  checksum: 10/de95ff28930bf594885453aac7074925c4c09bc198f246e8ab1230bac3f97978db51b3cb1f3e606b6531b129f7e26871aad8a2a43b54efabcffd828bcc95a531
+    react: ^19.3.1
+    react-dom: ^19.3.1
+    sanity: ^7.1.0
+  checksum: 10/4358c7fd027796f10d1188c7ba96f85cd8db949b614222d99d8773d56fe7f894e8bf8049cfb945ea6822cc3a3462ec9c946cb5d834f5d9bfa489f8d5996027a9
   languageName: node
   linkType: hard
 
@@ -7911,6 +8170,27 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@sanity/workbench-cli@npm:^2.24.1":
+  version: 2.24.1
+  resolution: "@sanity/workbench-cli@npm:2.24.1"
+  dependencies:
+    "@module-federation/runtime": "npm:2.9.7"
+    "@module-federation/vite": "npm:1.26.0"
+    "@sanity/cli-core": "npm:^3.19.1"
+    "@sanity/sdk": "npm:^3.19.0"
+    "@sanity/types": "npm:^6.28.0 || ^7.0.0"
+    "@vitejs/plugin-react": "npm:^6.3.1"
+    form-data: "npm:^4.0.7"
+    open: "npm:^11.0.4"
+    rxjs: "npm:^7.8.2"
+    semver: "npm:^7.8.6"
+    tar: "npm:^8.1.7"
+    vite: "npm:^8.4.1"
+    zod: "npm:^4.6.7"
+  checksum: 10/94997b0eace18cfc517fbd027d44efbda4cad19c1ffcaf532a888c7f03bcc9f0d8167df2aa275dd7dc34c38469ef51e50518fd3e17b0a19cb2c7d8e7c1be4c44
+  languageName: node
+  linkType: hard
+
 "@sanity/worker-channels@npm:^2.0.0":
   version: 2.0.0
   resolution: "@sanity/worker-channels@npm:2.0.0"
@@ -7976,6 +8256,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@sentry/browser-utils@npm:11.28.0":
+  version: 11.28.0
+  resolution: "@sentry/browser-utils@npm:11.28.0"
+  dependencies:
+    "@sentry/conventions": "npm:^0.38.0"
+    "@sentry/core": "npm:11.28.0"
+    web-vitals: "npm:^6.2.3"
+  checksum: 10/684ec56fe1229a6c4a0237c244367d0a67a0d08e3cb9c2083715b4c54c12eecb8299f30d612b50c81993a2030b38a40dff696382ce3ed2b5793688fadb94cf70
+  languageName: node
+  linkType: hard
+
 "@sentry/browser@npm:11.27.0, @sentry/browser@npm:^11.23.0":
   version: 11.27.0
   resolution: "@sentry/browser@npm:11.27.0"
@@ -7987,6 +8278,20 @@ __metadata:
     "@sentry/replay": "npm:11.27.0"
     "@sentry/replay-canvas": "npm:11.27.0"
   checksum: 10/18275f80574434fa08a7a1212c76bdc54d9691cebde6f524b8e9d0cd1039e87b504c9fb02a03581dfdb1ae4e213700bc3f1a5a5899ce2758a651db493bbbe315
+  languageName: node
+  linkType: hard
+
+"@sentry/browser@npm:^11.27.0":
+  version: 11.28.0
+  resolution: "@sentry/browser@npm:11.28.0"
+  dependencies:
+    "@sentry/browser-utils": "npm:11.28.0"
+    "@sentry/conventions": "npm:^0.38.0"
+    "@sentry/core": "npm:11.28.0"
+    "@sentry/feedback": "npm:11.28.0"
+    "@sentry/replay": "npm:11.28.0"
+    "@sentry/replay-canvas": "npm:11.28.0"
+  checksum: 10/358f970c7ef5c0299492c91cc07852263184fe8bee5b05c9f645832f4f52e1314b8a9e5d2f3464a3feb40a9a71bbe4282e0941963c76da8deef95070bec2b309
   languageName: node
   linkType: hard
 
@@ -8006,12 +8311,30 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@sentry/core@npm:11.28.0":
+  version: 11.28.0
+  resolution: "@sentry/core@npm:11.28.0"
+  dependencies:
+    "@sentry/conventions": "npm:^0.38.0"
+  checksum: 10/047d7214aafe0b9693d5f9d8e64239b71e659b34c40258d2c927a3f11247bb7fd4de8fd223b5c5e0ab951cd21058f377082f4cefe8835806e757f818b96e7de3
+  languageName: node
+  linkType: hard
+
 "@sentry/feedback@npm:11.27.0":
   version: 11.27.0
   resolution: "@sentry/feedback@npm:11.27.0"
   dependencies:
     "@sentry/core": "npm:11.27.0"
   checksum: 10/3e2bd135198a79b472b8cd5f9f3f410e0032db7484fb04091527cbbecd98ecffcadc5b110b8c57e5db81d38f32927c60a6c5638d83ef44f880e24ea9cfc0a6c3
+  languageName: node
+  linkType: hard
+
+"@sentry/feedback@npm:11.28.0":
+  version: 11.28.0
+  resolution: "@sentry/feedback@npm:11.28.0"
+  dependencies:
+    "@sentry/core": "npm:11.28.0"
+  checksum: 10/a0e910c5d8b7979bba9488aeace9c001846f612fdaab454b8f44f718dd977e98e563fb1abf5487aed3b77cd74437ff9644d6b78fa8e689a826638475596231ce
   languageName: node
   linkType: hard
 
@@ -8043,6 +8366,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@sentry/replay-canvas@npm:11.28.0":
+  version: 11.28.0
+  resolution: "@sentry/replay-canvas@npm:11.28.0"
+  dependencies:
+    "@sentry/browser-utils": "npm:11.28.0"
+    "@sentry/core": "npm:11.28.0"
+    "@sentry/replay": "npm:11.28.0"
+  checksum: 10/9aff4f9d0ee3d11f0eca30896e4de34e9d99f28bf6300bdbcd4c9e192a32e336b41087be8fbf89f80515aad7d615d4b1b001e93374a2e6e3dfe45cd8182bb220
+  languageName: node
+  linkType: hard
+
 "@sentry/replay@npm:11.27.0":
   version: 11.27.0
   resolution: "@sentry/replay@npm:11.27.0"
@@ -8050,6 +8384,96 @@ __metadata:
     "@sentry/browser-utils": "npm:11.27.0"
     "@sentry/core": "npm:11.27.0"
   checksum: 10/483ca7a3bc1489f73608bb69457f1ff5a48534571094893890d447afb9632e24536c291294052bcabfe3460e1d49254c5cbae28de6a465e4e600199cf4e22830
+  languageName: node
+  linkType: hard
+
+"@sentry/replay@npm:11.28.0":
+  version: 11.28.0
+  resolution: "@sentry/replay@npm:11.28.0"
+  dependencies:
+    "@sentry/browser-utils": "npm:11.28.0"
+    "@sentry/core": "npm:11.28.0"
+  checksum: 10/2c7cd17791d5af3dd4a1d618bc9afa2aacf25f64b0d6b7f2fbffa68fcba557fe4e82058113369ee97c7b41a83b7d994e977cb245f38854f4f1158b439e730005
+  languageName: node
+  linkType: hard
+
+"@shikijs/core@npm:4.7.0":
+  version: 4.7.0
+  resolution: "@shikijs/core@npm:4.7.0"
+  dependencies:
+    "@shikijs/primitive": "npm:4.7.0"
+    "@shikijs/types": "npm:4.7.0"
+    "@shikijs/vscode-textmate": "npm:^10.1.0"
+    "@types/hast": "npm:^3.0.5"
+    hast-util-to-html: "npm:^9.0.6"
+  checksum: 10/a960662b15eb35fd2d0affd357687ca6c2852d61fa0b9264c9c1b190152774f756c362c4ccb72b65fe86029558d7c64604e9d1bc31e7d88eb9cde8b2a5e085b3
+  languageName: node
+  linkType: hard
+
+"@shikijs/engine-javascript@npm:4.7.0":
+  version: 4.7.0
+  resolution: "@shikijs/engine-javascript@npm:4.7.0"
+  dependencies:
+    "@shikijs/types": "npm:4.7.0"
+    "@shikijs/vscode-textmate": "npm:^10.1.0"
+    oniguruma-to-es: "npm:^4.3.6"
+  checksum: 10/e55906e79e09ed57a509eb5982f9dcb69325c6f916e3d6e06087efcc7494c12648a35c856f4820ee9cb31b7939af31a66a5bac77312eac622dcddea1e1136c40
+  languageName: node
+  linkType: hard
+
+"@shikijs/engine-oniguruma@npm:4.7.0":
+  version: 4.7.0
+  resolution: "@shikijs/engine-oniguruma@npm:4.7.0"
+  dependencies:
+    "@shikijs/types": "npm:4.7.0"
+    "@shikijs/vscode-textmate": "npm:^10.1.0"
+  checksum: 10/a921ca3987ff57e9458f115c1ef0967b789eb97ade7db4374cac901a43cefd31e825355e0831234b882b417654c69a45d6e1a05fd0e3b00dadcae98a2e93c9b6
+  languageName: node
+  linkType: hard
+
+"@shikijs/langs@npm:4.7.0":
+  version: 4.7.0
+  resolution: "@shikijs/langs@npm:4.7.0"
+  dependencies:
+    "@shikijs/types": "npm:4.7.0"
+  checksum: 10/e7396c1535d57fe998419632ba202b9dbe16aa6a33cf46cba1443a3247700318e9fe53a03a912f58b4ab84ef5c5df5445f2951c741d057d958cea7dea85ad086
+  languageName: node
+  linkType: hard
+
+"@shikijs/primitive@npm:4.7.0":
+  version: 4.7.0
+  resolution: "@shikijs/primitive@npm:4.7.0"
+  dependencies:
+    "@shikijs/types": "npm:4.7.0"
+    "@shikijs/vscode-textmate": "npm:^10.1.0"
+    "@types/hast": "npm:^3.0.5"
+  checksum: 10/a5f6d953180f71c1c56d3d5839fcb51ac0b9d28f3c7976f74ad8d316dccf92bc7ed7d1d1207587f058886cc7a8de5167cf924c77f6aa51892e3995073e8e144d
+  languageName: node
+  linkType: hard
+
+"@shikijs/themes@npm:4.7.0":
+  version: 4.7.0
+  resolution: "@shikijs/themes@npm:4.7.0"
+  dependencies:
+    "@shikijs/types": "npm:4.7.0"
+  checksum: 10/a746fe34a5bb954805f80f425b5c3410df02591b2a37c57d4decb015ed66ca3db2dbceef76fcc0442cfbcae3d7afb66fe671b71ae6ad7a8bb616969302966331
+  languageName: node
+  linkType: hard
+
+"@shikijs/types@npm:4.7.0":
+  version: 4.7.0
+  resolution: "@shikijs/types@npm:4.7.0"
+  dependencies:
+    "@shikijs/vscode-textmate": "npm:^10.1.0"
+    "@types/hast": "npm:^3.0.5"
+  checksum: 10/0e782db23c69cf6d47f7e6a7fe7f3c431a788e3190477da7d8b90e0094ed18e66302860be4f1e22e21b1ba6984427714acd9a6f43fc432e90232f12ef6b4eb2a
+  languageName: node
+  linkType: hard
+
+"@shikijs/vscode-textmate@npm:^10.1.0":
+  version: 10.1.0
+  resolution: "@shikijs/vscode-textmate@npm:10.1.0"
+  checksum: 10/7cf3d9c4c17979d680e670a985cd3e166a1e9960e6d648c3dc60299812040639a90b1dc9e7ab43bd24057a2913a122133fafde3d2cadeff515ebedca18a53fcd
   languageName: node
   linkType: hard
 
@@ -8895,7 +9319,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/hast@npm:^3.0.0":
+"@types/hast@npm:^3.0.0, @types/hast@npm:^3.0.5":
   version: 3.0.5
   resolution: "@types/hast@npm:3.0.5"
   dependencies:
@@ -9419,21 +9843,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vercel/error-utils@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@vercel/error-utils@npm:2.2.0"
-  checksum: 10/53294efb3c78bbc6f71417db13b1ca3f97a2e3086c116d7d4b605bc8916bec8e64bad7d19f59512e01bcdd474598ef4242dcc4cbdeb059711b1065cc178deb02
+"@vercel/error-utils@npm:2.2.2":
+  version: 2.2.2
+  resolution: "@vercel/error-utils@npm:2.2.2"
+  checksum: 10/9e92ba1907e9f09d4230536e51e23652b51bc1a7616fa52591c45ae64299b444f5efdf4c42209e16f717a3e84eff3498912cdd94d616e63c6db85806010c9c28
   languageName: node
   linkType: hard
 
-"@vercel/frameworks@npm:3.29.0":
-  version: 3.29.0
-  resolution: "@vercel/frameworks@npm:3.29.0"
+"@vercel/frameworks@npm:3.35.2":
+  version: 3.35.2
+  resolution: "@vercel/frameworks@npm:3.35.2"
   dependencies:
-    "@vercel/error-utils": "npm:2.2.0"
+    "@vercel/error-utils": "npm:2.2.2"
     js-yaml: "npm:3.13.1"
     smol-toml: "npm:1.5.2"
-  checksum: 10/11671665e5c00cd5705892e44fd2159fc86e0c47a636e78c06b42bc6ac80261ed8c3e00c34bbea107e43ef8dcf84371518ba9b584454d5d13167645452d65186
+  checksum: 10/2c58bb902d07641c6050ea54f307537df84726cef72c5421a0e12699def4562c469a867fcab409ec3af6ea1cc6250c416d955a01cf01fd012c55a3c35f4c74a5
   languageName: node
   linkType: hard
 
@@ -10172,19 +10596,19 @@ __metadata:
   resolution: "aksel-sanity-studio@workspace:aksel.nav.no/sanity-studio"
   dependencies:
     "@portabletext/react": "npm:^8.0.2"
-    "@sanity/blueprints": "npm:0.34.1"
+    "@sanity/blueprints": "npm:0.41.2"
     "@sanity/client": "npm:8.18.0"
     "@sanity/code-input": "npm:7.3.16"
     "@sanity/color-input": "npm:6.1.10"
     "@sanity/export": "npm:7.1.1"
-    "@sanity/functions": "npm:1.11.0"
+    "@sanity/functions": "npm:1.13.0"
     "@sanity/id-utils": "npm:^2.0.0"
     "@sanity/image-url": "npm:2.2.0"
     "@sanity/locale-nb-no": "npm:1.1.42"
     "@sanity/preview-url-secret": "npm:4.1.5"
-    "@sanity/schema": "npm:6.28.2"
+    "@sanity/schema": "npm:7.1.0"
     "@sanity/table": "npm:3.1.21"
-    "@sanity/vision": "npm:6.28.2"
+    "@sanity/vision": "npm:7.1.0"
     "@types/lodash": "npm:4.17.25"
     "@types/react": "npm:19.2.14"
     date-fns: "npm:^4.0.0"
@@ -10193,7 +10617,7 @@ __metadata:
     react-dom: "npm:19.3.1"
     react-rx: "npm:7.1.0"
     rxjs: "npm:^7.8.2"
-    sanity: "npm:6.28.2"
+    sanity: "npm:7.1.0"
     sanity-plugin-iframe-pane: "npm:5.0.43"
     sanity-plugin-media: "npm:6.6.3"
     sanity-plugin-references: "npm:1.3.0"
@@ -11433,6 +11857,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"chokidar@npm:^6.0.1":
+  version: 6.0.1
+  resolution: "chokidar@npm:6.0.1"
+  dependencies:
+    readdirp: "npm:^5.1.1"
+  checksum: 10/5a787e75db4e0ed07aa0939cb7bd99eb3ab762ee28ce632cf432bb78081ba8e76b062b1342d0a725678c0ad50501235abc7469ca082752de1316e18e3119b24c
+  languageName: node
+  linkType: hard
+
 "chromatic@npm:18.13.1":
   version: 18.13.1
   resolution: "chromatic@npm:18.13.1"
@@ -11659,6 +12092,13 @@ __metadata:
     react: ^18 || ^19 || ^19.0.0-rc
     react-dom: ^18 || ^19 || ^19.0.0-rc
   checksum: 10/793520e09c23c8f44e303676f948c3b8386c40b4ef93640e34fa6bdd52c3be9531a8673819a52cf3bfcaa09c90cfc8ed05ae45620806655dca443042c135b28a
+  languageName: node
+  linkType: hard
+
+"cobe@npm:^2.1.0":
+  version: 2.2.1
+  resolution: "cobe@npm:2.2.1"
+  checksum: 10/1da5b368546343768c8a03319f8cb20ea9c6e34112dfc5c67b1eb49a2e6fec9d3d352a426c78a83bc08f77dda4a362d9414e46c1febd479a0c51cb54448deaeb
   languageName: node
   linkType: hard
 
@@ -12678,7 +13118,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"diff@npm:^9.0.0":
+"diff@npm:9.0.0, diff@npm:^9.0.0":
   version: 9.0.0
   resolution: "diff@npm:9.0.0"
   checksum: 10/f8b5e38a6a7ec73d1850ccb7ff19cda1d02502dc0f2c562ada0f40d7211bfb3075c2f3742104619a1f8f47ae333d48a6c77bffb080a2df900db36935080ea4fb
@@ -14200,6 +14640,19 @@ __metadata:
   languageName: node
   linkType: hard
 
+"form-data@npm:^4.0.7":
+  version: 4.0.7
+  resolution: "form-data@npm:4.0.7"
+  dependencies:
+    asynckit: "npm:^0.4.0"
+    combined-stream: "npm:^1.0.8"
+    es-set-tostringtag: "npm:^2.1.0"
+    hasown: "npm:^2.0.4"
+    mime-types: "npm:^2.1.35"
+  checksum: 10/052b35b7e49a86cecea8d746f76758a1c9a5d0e22b9e6a7fa6073db0a486bcbf8d838471d5d3a051dbb97295a07314f6fca3e7db72531688695f2555b3fb4725
+  languageName: node
+  linkType: hard
+
 "formdata-polyfill@npm:^4.0.10":
   version: 4.0.10
   resolution: "formdata-polyfill@npm:4.0.10"
@@ -14275,6 +14728,27 @@ __metadata:
     remix:
       optional: true
   checksum: 10/3864d897ca70f20e6b3becfde49766018a09e724f8f43e32d904c9b4f8bc96975bc200bf1afdcc493bcd23adfb7ff2f9028aa68d5791a6a7c0b272e29d817614
+  languageName: node
+  linkType: hard
+
+"framer-motion@npm:15.0.3":
+  version: 15.0.3
+  resolution: "framer-motion@npm:15.0.3"
+  dependencies:
+    motion-dom: "npm:15.0.3"
+    motion-utils: "npm:15.0.0"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
+    react-dom: ^18.0.0 || ^19.0.0
+    remix: ^3.1.0
+  peerDependenciesMeta:
+    react:
+      optional: true
+    react-dom:
+      optional: true
+    remix:
+      optional: true
+  checksum: 10/f25c85cebc28b923737a6362f139e30f7215d2a6ab2bfe7f41dc7f1bf895bbc7765f5ad2af50064f119f0175b57376be48da1506560fb8ef5b973ec534def292
   languageName: node
   linkType: hard
 
@@ -14531,6 +15005,15 @@ __metadata:
   dependencies:
     resolve-pkg-maps: "npm:^1.0.0"
   checksum: 10/ac18243ffd5c2e7c0cbecc11d053599c73a4c534a626988fe545b686695bf2fa789ba47bc2af87e30d85c657dbcadc26b4e3e328096894fde6a9229615c67253
+  languageName: node
+  linkType: hard
+
+"get-tsconfig@npm:^4.14.4":
+  version: 4.14.8
+  resolution: "get-tsconfig@npm:4.14.8"
+  dependencies:
+    resolve-pkg-maps: "npm:^1.0.0"
+  checksum: 10/de52342ea6f205ec9386b72f779df0dc055a462ef95404821dd7d3e29742ea58b79b33c78eed0497068af9e9e05f38e1f4c110f1d18ae07930c096676a718d15
   languageName: node
   linkType: hard
 
@@ -14917,6 +15400,44 @@ __metadata:
   languageName: node
   linkType: hard
 
+"hast-util-to-html@npm:9.0.5":
+  version: 9.0.5
+  resolution: "hast-util-to-html@npm:9.0.5"
+  dependencies:
+    "@types/hast": "npm:^3.0.0"
+    "@types/unist": "npm:^3.0.0"
+    ccount: "npm:^2.0.0"
+    comma-separated-tokens: "npm:^2.0.0"
+    hast-util-whitespace: "npm:^3.0.0"
+    html-void-elements: "npm:^3.0.0"
+    mdast-util-to-hast: "npm:^13.0.0"
+    property-information: "npm:^7.0.0"
+    space-separated-tokens: "npm:^2.0.0"
+    stringify-entities: "npm:^4.0.0"
+    zwitch: "npm:^2.0.4"
+  checksum: 10/4278e5246f43adf7a30bf3b87db4a4e628b5362b8c149eb4360bf7e0f731f81fa31e4e844e8090d1dd5f739d0884678f8165b28f97c14139e4da4f945f9ff5f7
+  languageName: node
+  linkType: hard
+
+"hast-util-to-html@npm:^9.0.6":
+  version: 9.0.7
+  resolution: "hast-util-to-html@npm:9.0.7"
+  dependencies:
+    "@types/hast": "npm:^3.0.0"
+    "@types/unist": "npm:^3.0.0"
+    ccount: "npm:^2.0.0"
+    comma-separated-tokens: "npm:^2.0.0"
+    hast-util-whitespace: "npm:^3.0.0"
+    html-void-elements: "npm:^3.0.0"
+    mdast-util-to-hast: "npm:^13.0.0"
+    property-information: "npm:^7.0.0"
+    space-separated-tokens: "npm:^2.0.0"
+    stringify-entities: "npm:^4.0.0"
+    zwitch: "npm:^2.0.4"
+  checksum: 10/3b201535fb6972522326578ee50de506a252738a8070a43f7690905604a030019c886132c9aee761c83cd5eb9266c5515589ae19e080fba9f3c60cdeaeaa0c79
+  languageName: node
+  linkType: hard
+
 "hast-util-to-jsx-runtime@npm:^2.0.0":
   version: 2.3.6
   resolution: "hast-util-to-jsx-runtime@npm:2.3.6"
@@ -15122,6 +15643,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"html-void-elements@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "html-void-elements@npm:3.0.0"
+  checksum: 10/59be397525465a7489028afa064c55763d9cccd1d7d9f630cca47137317f0e897a9ca26cef7e745e7cff1abc44260cfa407742b243a54261dfacd42230e94fce
+  languageName: node
+  linkType: hard
+
 "html-webpack-plugin@npm:^5.5.0":
   version: 5.6.8
   resolution: "html-webpack-plugin@npm:5.6.8"
@@ -15304,18 +15832,6 @@ __metadata:
   version: 1.2.0
   resolution: "hyperdyperid@npm:1.2.0"
   checksum: 10/64abb5568ff17aa08ac0175ae55e46e22831c5552be98acdd1692081db0209f36fff58b31432017b4e1772c178962676a2cc3c54e4d5d7f020d7710cec7ad7a6
-  languageName: node
-  linkType: hard
-
-"i18next@npm:^26.7.2":
-  version: 26.7.2
-  resolution: "i18next@npm:26.7.2"
-  peerDependencies:
-    typescript: ^5 || ^6 || ^7
-  peerDependenciesMeta:
-    typescript:
-      optional: true
-  checksum: 10/43bc0c79b4590108c81887dcf0cf583107bf6052fb7d658281fdabb5a8e7304a1869031acab7dd3cfeb267bb445dfa6f967643a39098666fcfdfcb1d9a494b82
   languageName: node
   linkType: hard
 
@@ -16796,6 +17312,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"lru_map@npm:0.4.1":
+  version: 0.4.1
+  resolution: "lru_map@npm:0.4.1"
+  checksum: 10/c399afdb959c1820ace33b253c307c00e39a8a63705037f9dd58bf489950265de347b1614642fcfde26e0ff613fba633ddfd7eb5814ffb0a360a7037cc8a4008
+  languageName: node
+  linkType: hard
+
 "lucide-react@npm:^0.541.0":
   version: 0.541.0
   resolution: "lucide-react@npm:0.541.0"
@@ -17868,6 +18391,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"motion-dom@npm:15.0.3":
+  version: 15.0.3
+  resolution: "motion-dom@npm:15.0.3"
+  dependencies:
+    motion-utils: "npm:15.0.0"
+  checksum: 10/53b65459caf96cb1088b01dd0eea1b14e7cfb42321812a5cbb4642b5630840ec1158c048ce8637c99ad57042be13f08e3cf93c4e6d25f2fe79138409c8e50574
+  languageName: node
+  linkType: hard
+
 "motion-utils@npm:13.5.0":
   version: 13.5.0
   resolution: "motion-utils@npm:13.5.0"
@@ -17945,6 +18477,26 @@ __metadata:
     remix:
       optional: true
   checksum: 10/c1da798d6d9c4e87a89af3d90132a3a97196d6b9a03a902f05922dc64c5f30748e0bc3e4891d7b5f5b5c68d653d9306808ac44aba3b0d4d8141c2281241be983
+  languageName: node
+  linkType: hard
+
+"motion@npm:^15.0.2":
+  version: 15.0.3
+  resolution: "motion@npm:15.0.3"
+  dependencies:
+    framer-motion: "npm:15.0.3"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
+    react-dom: ^18.0.0 || ^19.0.0
+    remix: ^3.1.0
+  peerDependenciesMeta:
+    react:
+      optional: true
+    react-dom:
+      optional: true
+    remix:
+      optional: true
+  checksum: 10/166f158187a8fa2f0cf5b5e2e7f5b7e62c7a19b7bcc5fd370bb7eb62f7e0a34d913538cfadc6dd7461278ac943a5d85950c8c2b047ca43d6856d0486b95aa335
   languageName: node
   linkType: hard
 
@@ -18552,6 +19104,24 @@ __metadata:
   languageName: node
   linkType: hard
 
+"oniguruma-parser@npm:^0.12.2":
+  version: 0.12.2
+  resolution: "oniguruma-parser@npm:0.12.2"
+  checksum: 10/df1ece36c73694253fd650ef9fc6469f67dee603f4e726b79f85a97626f5dbc968f54c6fbdbe44338ccdf0728b3c44067ec3834ba656e3bd4b7853bc51b102a8
+  languageName: node
+  linkType: hard
+
+"oniguruma-to-es@npm:^4.3.6":
+  version: 4.3.6
+  resolution: "oniguruma-to-es@npm:4.3.6"
+  dependencies:
+    oniguruma-parser: "npm:^0.12.2"
+    regex: "npm:^6.1.0"
+    regex-recursion: "npm:^6.0.2"
+  checksum: 10/10fc62a8b166e712deaa74d905bea9133f6a558a4e710ba0a9e63ff3e51ff47a2be10eea05eeca87a16feb21469f3966c8b9731fce675229ee1e32432f3a1d69
+  languageName: node
+  linkType: hard
+
 "open@npm:^10.0.3, open@npm:^10.2.0":
   version: 10.2.0
   resolution: "open@npm:10.2.0"
@@ -19106,6 +19676,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"parse-duration@npm:^2.1.11":
+  version: 2.2.0
+  resolution: "parse-duration@npm:2.2.0"
+  checksum: 10/ee3aea6c8a0e1b9c7ea36188c49c3c02d3dde56fb2008c691049870f97619603ae26624dbf2ba865a9bc7e9ea9958fba1d19c49c357cbeaed58419a46f4f35a9
+  languageName: node
+  linkType: hard
+
 "parse-duration@npm:^2.1.9":
   version: 2.1.9
   resolution: "parse-duration@npm:2.1.9"
@@ -19359,13 +19936,6 @@ __metadata:
     duplexify: "npm:^3.5.0"
     through2: "npm:^2.0.3"
   checksum: 10/a0e09d6d1a8a01158a3334f20d6b1cdd91747eba24eb06a1d742eefb620385593121a76d4378cc81f77cdce6a66df0575a41041b1189c510254aec91878afc99
-  languageName: node
-  linkType: hard
-
-"performance-now@npm:^2.1.0":
-  version: 2.1.0
-  resolution: "performance-now@npm:2.1.0"
-  checksum: 10/534e641aa8f7cba160f0afec0599b6cecefbb516a2e837b512be0adbe6c1da5550e89c78059c7fabc5c9ffdf6627edabe23eb7c518c4500067a898fa65c2b550
   languageName: node
   linkType: hard
 
@@ -20146,15 +20716,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"raf@npm:^3.4.1":
-  version: 3.4.1
-  resolution: "raf@npm:3.4.1"
-  dependencies:
-    performance-now: "npm:^2.1.0"
-  checksum: 10/4c4b4c826b09d2aec6ca809f1a3c3c12136e7ec8d13fbb91f495dd2c99cd43345240e003da3bfd16036a432e635049fc6d9f69f9187f5f22ea88bb146ec75881
-  languageName: node
-  linkType: hard
-
 "range-parser@npm:^1.2.1":
   version: 1.3.0
   resolution: "range-parser@npm:1.3.0"
@@ -20273,16 +20834,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-error-boundary@npm:^6.1.6":
-  version: 6.1.6
-  resolution: "react-error-boundary@npm:6.1.6"
+"react-error-boundary@npm:^6.1.7":
+  version: 6.1.7
+  resolution: "react-error-boundary@npm:6.1.7"
   peerDependencies:
     "@types/react": ^18.0.0 || ^19.0.0
     react: ^18.0.0 || ^19.0.0
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10/e6a9aa97b9c4eeaa04fdc787eb640bc7bdb12caaef4803c3138793b3c53543cbec6a796fcfbdf9361633dba16531197a3934b639d10f74d6125047bec2cfe651
+  checksum: 10/e52f8985c1ac806dbd73bbb31d91eebde3e6910d22bb0a261613587f433694bb4e08175f0d2ecb647ad1c2f3899f201ea72324b770a809f1ee5cc697ee66431b
   languageName: node
   linkType: hard
 
@@ -20339,25 +20900,22 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-i18next@npm:^17.1.13":
-  version: 17.1.13
-  resolution: "react-i18next@npm:17.1.13"
+"react-i18next@npm:^18.0.3":
+  version: 18.0.4
+  resolution: "react-i18next@npm:18.0.4"
   dependencies:
-    "@babel/runtime": "npm:^7.29.7"
     html-parse-stringify: "npm:^4.0.1"
-    use-sync-external-store: "npm:^1.6.0"
   peerDependencies:
-    i18next: ">= 26.2.0"
-    react: ">= 16.8.0"
+    "@types/react": "*"
+    i18next: ">= 27.0.1"
+    react: ">= 18.0.0"
     typescript: ^5 || ^6 || ^7
   peerDependenciesMeta:
-    react-dom:
-      optional: true
-    react-native:
+    "@types/react":
       optional: true
     typescript:
       optional: true
-  checksum: 10/335ed1351bb01b12b70e9d85c56a6b05ae236ee2813b3062b64f2e7c36c80fc2d304002d642174bc3295de4d3391160a2f8c2c23b356f4f26104cc684b4bac41
+  checksum: 10/859e19ce19aa2dff6725d783c227136a151980865d93594600202fda2ab9043115d60bb8c3cdb1297d85e3045007ed33120ca31c4f8ad01f3195817e453e78e4
   languageName: node
   linkType: hard
 
@@ -20601,7 +21159,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"readdirp@npm:^5.0.0":
+"readdirp@npm:^5.0.0, readdirp@npm:^5.1.1":
   version: 5.1.1
   resolution: "readdirp@npm:5.1.1"
   checksum: 10/4a6a61272c6db332db361166b42be34ce8480542073061f04f405ed2f703e517e90dfafe33843f647e91d20090c575aee04a823e9ed9d9d9a01ec3603ca45a8b
@@ -20721,6 +21279,31 @@ __metadata:
   version: 1.5.0
   resolution: "regenerate@npm:1.5.0"
   checksum: 10/f868568154ded35f005d64da3305e145ad479daa8eb3fad581c08ff0c367fd2b53413938cfdb42e86e89e9f8266dfbc867a8578a4fe15aa140a2f1a0d74eea51
+  languageName: node
+  linkType: hard
+
+"regex-recursion@npm:^6.0.2":
+  version: 6.0.2
+  resolution: "regex-recursion@npm:6.0.2"
+  dependencies:
+    regex-utilities: "npm:^2.3.0"
+  checksum: 10/ce25d54bdf79e38ae663c26a7f265754047b918e8b771b4ed3c871e9a926b85b195dcd0dd7a6444c82d2c9db9b2cbcaf51a353a807b469a3ad7a2172f27f21d4
+  languageName: node
+  linkType: hard
+
+"regex-utilities@npm:^2.3.0":
+  version: 2.3.0
+  resolution: "regex-utilities@npm:2.3.0"
+  checksum: 10/d11519c31f379488cbc6278b8645d72f16339ee325c79a4b8b3a6477738016a52983158dc69ae1b5867f8b06978ff5d83933520257a57f7e5c3e4ac6a1ea3cc7
+  languageName: node
+  linkType: hard
+
+"regex@npm:^6.1.0":
+  version: 6.1.0
+  resolution: "regex@npm:6.1.0"
+  dependencies:
+    regex-utilities: "npm:^2.3.0"
+  checksum: 10/553bac92b7ddcea99187aea1bd5cd50f31a923b45ff0bb2ae3876387df01957eb074931613c8a1f6471bb8fea1e0ba1e52f12b8257a5602900e52dd1abb5e436
   languageName: node
   linkType: hard
 
@@ -21354,9 +21937,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"sanity@npm:6.28.2":
-  version: 6.28.2
-  resolution: "sanity@npm:6.28.2"
+"sanity@npm:7.1.0":
+  version: 7.1.0
+  resolution: "sanity@npm:7.1.0"
   dependencies:
     "@algorithm.ts/lcs": "npm:^4.0.6"
     "@date-fns/tz": "npm:^1.5.0"
@@ -21371,24 +21954,24 @@ __metadata:
     "@portabletext/patches": "npm:^4.0.0"
     "@portabletext/plugin-dnd": "npm:^2.0.33"
     "@portabletext/plugin-list-index": "npm:^2.0.31"
-    "@portabletext/plugin-markdown-shortcuts": "npm:^9.0.32"
+    "@portabletext/plugin-markdown-shortcuts": "npm:^9.0.35"
     "@portabletext/plugin-one-line": "npm:^8.0.31"
     "@portabletext/plugin-paste-link": "npm:^5.0.31"
     "@portabletext/plugin-table": "npm:^2.0.31"
     "@portabletext/plugin-typography": "npm:^9.0.32"
     "@portabletext/react": "npm:^8.0.2"
-    "@portabletext/sanity-bridge": "npm:^5.0.2"
+    "@portabletext/sanity-bridge": "npm:^5.0.4"
     "@portabletext/to-html": "npm:^6.0.0"
     "@portabletext/toolkit": "npm:^6.1.1"
     "@rexxars/react-json-inspector": "npm:^9.0.1"
-    "@sanity/access-ui": "npm:6.28.2"
+    "@sanity/access-ui": "npm:7.1.0"
     "@sanity/asset-utils": "npm:^2.3.0"
     "@sanity/bifur-client": "npm:^3.0.1"
-    "@sanity/cli": "npm:^8.39.1"
+    "@sanity/cli": "npm:^8.42.0"
     "@sanity/client": "npm:^8.18.0"
     "@sanity/color": "npm:^3.0.9"
     "@sanity/comlink": "npm:^4.0.3"
-    "@sanity/diff": "npm:6.28.2"
+    "@sanity/diff": "npm:7.1.0"
     "@sanity/diff-match-patch": "npm:^3.2.1"
     "@sanity/diff-patch": "npm:^7.0.0"
     "@sanity/eventsource": "npm:^5.0.4"
@@ -21399,21 +21982,21 @@ __metadata:
     "@sanity/logos": "npm:^2.2.6"
     "@sanity/media-library-types": "npm:^2.0.0"
     "@sanity/message-protocol": "npm:^0.24.0"
-    "@sanity/migrate": "npm:^8.0.5"
+    "@sanity/migrate": "npm:^8.0.6"
     "@sanity/mutate": "npm:^0.18.4"
-    "@sanity/mutator": "npm:6.28.2"
+    "@sanity/mutator": "npm:7.1.0"
     "@sanity/presentation-comlink": "npm:^2.2.3"
     "@sanity/preview-url-secret": "npm:^4.1.5"
     "@sanity/prism-groq": "npm:^1.1.2"
-    "@sanity/schema": "npm:6.28.2"
-    "@sanity/sdk": "npm:^3.19.0"
-    "@sanity/sdk-react": "npm:^3.19.0"
+    "@sanity/schema": "npm:7.1.0"
+    "@sanity/sdk": "npm:^3.21.0"
+    "@sanity/sdk-react": "npm:^3.21.0"
     "@sanity/telemetry": "npm:^1.1.0"
-    "@sanity/types": "npm:6.28.2"
+    "@sanity/types": "npm:7.1.0"
     "@sanity/ui": "npm:^4.4.16"
-    "@sanity/util": "npm:6.28.2"
+    "@sanity/util": "npm:7.1.0"
     "@sanity/uuid": "npm:^3.0.3"
-    "@sanity/validation": "npm:6.28.2"
+    "@sanity/validation": "npm:7.1.0"
     "@sentry/react": "npm:^11.23.0"
     "@tanstack/react-virtual": "npm:^3.14.32"
     "@xstate/react": "npm:^6.1.0"
@@ -21425,7 +22008,7 @@ __metadata:
     exif-component: "npm:^1.0.1"
     groq-js: "npm:^2.0.4"
     history: "npm:^5.3.0"
-    i18next: "npm:^26.7.2"
+    i18next: "npm:^27.2.11"
     is-hotkey-esm: "npm:^1.0.0"
     is-network-error: "npm:^1.3.2"
     isomorphic-dompurify: "npm:4.10.0"
@@ -21433,7 +22016,7 @@ __metadata:
     json-stable-stringify: "npm:^1.3.0"
     lodash-es: "npm:^4.18.1"
     mendoza: "npm:^6.0.0"
-    motion: "npm:^15.0.1"
+    motion: "npm:^15.0.2"
     nano-pubsub: "npm:^3.0.0"
     nanoid: "npm:^6.0.2"
     observable-callback: "npm:^1.0.3"
@@ -21441,10 +22024,9 @@ __metadata:
     player.style: "npm:^0.3.5"
     polished: "npm:^4.3.1"
     quick-lru: "npm:^8.0.0"
-    raf: "npm:^3.4.1"
     react-fast-compare: "npm:^3.2.4"
     react-focus-lock: "npm:^2.13.7"
-    react-i18next: "npm:^17.1.13"
+    react-i18next: "npm:^18.0.3"
     react-is: "npm:^19.3.1"
     react-refractor: "npm:^4.0.0"
     react-rx: "npm:^7.1.0"
@@ -21457,22 +22039,20 @@ __metadata:
     semver: "npm:^7.8.6"
     speakingurl: "npm:^14.0.1"
     swr: "npm:^2.5.1"
-    ui5: "npm:@sanity/ui@5.0.0-alpha.30"
-    urlpattern-polyfill: "npm:10.1.0"
+    ui5: "npm:@sanity/ui@5.0.0-alpha.34"
     use-device-pixel-ratio: "npm:^2.0.0"
-    use-effect-event: "npm:^2.0.4"
     use-hot-module-reload: "npm:^2.0.0"
     use-sync-external-store: "npm:^1.7.0"
     uuid: "npm:^14.0.3"
     web-vitals: "npm:^6.2.3"
-    xstate: "npm:^5.33.4"
+    xstate: "npm:^5.33.5"
   peerDependencies:
-    react: ^19.2.2
-    react-dom: ^19.2.2
-    styled-components: ^6.1.15
+    react: ^19.3.1
+    react-dom: ^19.3.1
+    styled-components: ^6.7.0
   bin:
     sanity: ./bin/sanity
-  checksum: 10/b84797ae47c49dcc0111c4791f174b5a54130cdd50c5a0355de4f7f3d3be3d34e7092fe7badcda947401713bc5e273e014f63bb6db042c27d48c260ceef95ccc
+  checksum: 10/b282ca0c56d0d14dff8d0c6e28eaf39bb6ddec8287800d2e9627cb9b7dbb25fdb108911cafbb3faaede576c19584c718fd867a9a4205468d45044cf1ce850e96
   languageName: node
   linkType: hard
 
@@ -21832,6 +22412,22 @@ __metadata:
   version: 1.12.0
   resolution: "shell-quote@npm:1.12.0"
   checksum: 10/18b3e382272804e79fd3187c18877cfd4e736b5afb576bf1ab66a561b0a0e26eada4b7c8eb45473d1f17268ffcf12d0aaa90b9235132123eb673df5d0a5df943
+  languageName: node
+  linkType: hard
+
+"shiki@npm:^3.0.0 || ^4.0.0":
+  version: 4.7.0
+  resolution: "shiki@npm:4.7.0"
+  dependencies:
+    "@shikijs/core": "npm:4.7.0"
+    "@shikijs/engine-javascript": "npm:4.7.0"
+    "@shikijs/engine-oniguruma": "npm:4.7.0"
+    "@shikijs/langs": "npm:4.7.0"
+    "@shikijs/themes": "npm:4.7.0"
+    "@shikijs/types": "npm:4.7.0"
+    "@shikijs/vscode-textmate": "npm:^10.1.0"
+    "@types/hast": "npm:^3.0.5"
+  checksum: 10/bf619e9a0f5104eddd4805e210ceeeea8627228d286cd9b4b696559d092b769191b4277abcc008aee9b5b060aeba11f3d6f51ae77638d4f7441af97ff07fd4a0
   languageName: node
   linkType: hard
 
@@ -22244,6 +22840,13 @@ __metadata:
   version: 0.3.2
   resolution: "string-argv@npm:0.3.2"
   checksum: 10/f9d3addf887026b4b5f997a271149e93bf71efc8692e7dc0816e8807f960b18bcb9787b45beedf0f97ff459575ee389af3f189d8b649834cac602f2e857e75af
+  languageName: node
+  linkType: hard
+
+"string-argv@npm:^0.4.0":
+  version: 0.4.0
+  resolution: "string-argv@npm:0.4.0"
+  checksum: 10/aa4b835920b4226be886bc1daaa9969dd48e4ac3b5405dfccf72705ea0c530709229836039bcd89a2e4d743677929f8e9cd32c522c0c34ef4ea3ba012e92af3b
   languageName: node
   linkType: hard
 
@@ -22858,6 +23461,13 @@ __metadata:
   version: 8.1.8
   resolution: "tar@npm:8.1.8"
   checksum: 10/4ab2a73c7fed82dd59b716f6df90fccd683186fe7a6e7bcfb2e446846862a2061476f5801c76525f412d51b1709c2b510d2c2de1fad69e96f13ce543310b61e2
+  languageName: node
+  linkType: hard
+
+"tar@npm:^8.1.7":
+  version: 8.1.12
+  resolution: "tar@npm:8.1.12"
+  checksum: 10/98b6e60addf6924ad5d52e2f6475dbf8a9439f43f0946b1470c4c8b88a7c72b51a7f0aca9af71ef284555f4c2424f62acf62488bde70a3bb5d11ba95a1558035
   languageName: node
   linkType: hard
 
@@ -23480,26 +24090,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ui5@npm:@sanity/ui@5.0.0-alpha.30":
-  version: 5.0.0-alpha.30
-  resolution: "@sanity/ui@npm:5.0.0-alpha.30"
-  dependencies:
-    "@sanity-labs/design-tokens": "npm:0.0.2-alpha.12"
-    "@sanity/icons": "npm:^5.2.1"
-    clsx: "npm:^2.1.1"
-    comment-json: "npm:^5.0.0"
-    dialog-closedby-polyfill: "npm:^1.3.0"
-    interestfor: "npm:^1.0.8"
-    react-refractor: "npm:^4.0.0"
-  peerDependencies:
-    react: ^19.2
-    react-dom: ^19.2
-  bin:
-    sanity-ui: ./bin/sanity-ui.js
-  checksum: 10/761773a49ae1f2e5fce61d103d1646e021e9be466fb86829ac126853e1a2f6bbebecacc8bc6c5949a4dc0700d7024ffd82ce5892f9f5c18228d09890111d5d62
-  languageName: node
-  linkType: hard
-
 "unconfig-core@npm:^7.5.0":
   version: 7.5.0
   resolution: "unconfig-core@npm:7.5.0"
@@ -23743,13 +24333,6 @@ __metadata:
     punycode: "npm:^1.4.1"
     qs: "npm:^6.12.3"
   checksum: 10/e787d070f0756518b982a4653ef6cdf4d9030d8691eee2d483344faf2b530b71d302287fa63b292299455fea5075c502a5ad5f920cb790e95605847f957a65e4
-  languageName: node
-  linkType: hard
-
-"urlpattern-polyfill@npm:10.1.0":
-  version: 10.1.0
-  resolution: "urlpattern-polyfill@npm:10.1.0"
-  checksum: 10/a3a5cb577f40e9d14a2bc0e23e540d088ec8c18e52932337c2499a8118f32aa8fa32578f0cddaa189de671964b0f33ba7e008d0784b99804a09a9ff924f87f5a
   languageName: node
   linkType: hard
 
@@ -24379,7 +24962,7 @@ __metadata:
     "@sanity/client": "npm:8.18.0"
     "@sanity/image-url": "npm:2.2.0"
     "@sanity/preview-url-secret": "npm:4.1.5"
-    "@sanity/schema": "npm:6.28.2"
+    "@sanity/schema": "npm:7.1.0"
     "@slack/web-api": "npm:^8.0.0"
     "@storybook/nextjs-vite": "npm:^11.0.5"
     "@types/jscodeshift": "npm:17.3.0"
@@ -24421,7 +25004,7 @@ __metadata:
     remark-gfm: "npm:^4.0.0"
     rss: "npm:^1.2.2"
     rxjs: "npm:^7.8.2"
-    sanity: "npm:6.28.2"
+    sanity: "npm:7.1.0"
     semver: "npm:^7.8.6"
     server-only: "npm:^0.0.1"
     sharp: "npm:0.35.5"
@@ -24795,10 +25378,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"xstate@npm:^5.32.5, xstate@npm:^5.33.4":
+"xstate@npm:^5.32.5":
   version: 5.33.4
   resolution: "xstate@npm:5.33.4"
   checksum: 10/4a62218853d91642c42a5886a8cf07ced1c77ea55326380a3e393befdbdafb125416efb3f31511d9d7b03782eeb931af83e2c482d15d4699e1add3952c5e7365
+  languageName: node
+  linkType: hard
+
+"xstate@npm:^5.33.5":
+  version: 5.33.5
+  resolution: "xstate@npm:5.33.5"
+  checksum: 10/2c3101d32cef8da91ca473525744a488cafcdce18aca7819f5149ecd0be133aa407f633ca23802eae82b882e53ecd9696e9d9694da05370efcab3a332b12a5a4
   languageName: node
   linkType: hard
 
@@ -25085,7 +25675,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"zwitch@npm:^2.0.0":
+"zwitch@npm:^2.0.0, zwitch@npm:^2.0.4":
   version: 2.0.4
   resolution: "zwitch@npm:2.0.4"
   checksum: 10/f22ec5fc2d5f02c423c93d35cdfa83573a3a3bd98c66b927c368ea4d0e7252a500df2a90a6b45522be536a96a73404393c958e945fdba95e6832c200791702b6
