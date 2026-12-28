@@ -4940,7 +4940,7 @@ __metadata:
     hast-util-select: "npm:6.0.4"
     js-yaml: "npm:^5.6.0"
     lodash: "npm:4.18.1"
-    prettier: "npm:3.9.10"
+    prettier: "npm:3.10.3"
     react: "npm:19.3.1"
     rehype-parse: "npm:9.0.1"
     svgo: "npm:3.3.5"
@@ -4987,7 +4987,7 @@ __metadata:
     is-git-clean: "npm:1.1.0"
     jscodeshift: "npm:17.4.0"
     lodash: "npm:4.18.1"
-    prettier: "npm:3.9.10"
+    prettier: "npm:3.10.3"
     rimraf: "npm:6.1.4"
     typescript: "npm:6.0.3"
     vite: "npm:^8.3.8"
@@ -10258,7 +10258,7 @@ __metadata:
     lint-staged: "npm:17.6.0"
     oxlint: "npm:1.97.0"
     playwright: "npm:1.61.1"
-    prettier: "npm:3.9.10"
+    prettier: "npm:3.10.3"
     react: "npm:19.3.1"
     react-dom: "npm:19.3.1"
     storybook: "npm:^11.0.5"
@@ -19819,12 +19819,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"prettier@npm:3.9.10, prettier@npm:^3.3.3, prettier@npm:^3.8.3, prettier@npm:^3.9.6":
-  version: 3.9.10
-  resolution: "prettier@npm:3.9.10"
+"prettier@npm:3.10.3":
+  version: 3.10.3
+  resolution: "prettier@npm:3.10.3"
   bin:
     prettier: bin/prettier.cjs
-  checksum: 10/5d0118add4b44eb9d50c114f5c525451cc92be9da300ad0552787472535a3f23884baed3223d9b577bb7d1152eb58aeccfcc2b4541c0cf2274c0b4d328e36834
+  checksum: 10/45b173b97062db81e82d58d46ee6d88c6053d6607973aa22fa86e33e9ec6fcc52fa52bb2314053c9665766df3e58b264945ec095e8325df3e1f26b7a40ff8947
   languageName: node
   linkType: hard
 
@@ -19834,6 +19834,15 @@ __metadata:
   bin:
     prettier: bin-prettier.js
   checksum: 10/00cdb6ab0281f98306cd1847425c24cbaaa48a5ff03633945ab4c701901b8e96ad558eb0777364ffc312f437af9b5a07d0f45346266e8245beaf6247b9c62b24
+  languageName: node
+  linkType: hard
+
+"prettier@npm:^3.3.3, prettier@npm:^3.8.3, prettier@npm:^3.9.6":
+  version: 3.9.10
+  resolution: "prettier@npm:3.9.10"
+  bin:
+    prettier: bin/prettier.cjs
+  checksum: 10/5d0118add4b44eb9d50c114f5c525451cc92be9da300ad0552787472535a3f23884baed3223d9b577bb7d1152eb58aeccfcc2b4541c0cf2274c0b4d328e36834
   languageName: node
   linkType: hard
 
@@ -24410,7 +24419,7 @@ __metadata:
     pino: "npm:^10.4.0"
     pino-pretty: "npm:^13.1.3"
     playwright-core: "npm:^1.61"
-    prettier: "npm:3.9.10"
+    prettier: "npm:3.10.3"
     prism-react-renderer: "npm:^2.0.0"
     react: "npm:19.3.1"
     react-dom: "npm:19.3.1"
