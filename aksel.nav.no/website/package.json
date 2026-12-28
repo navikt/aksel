@@ -72,7 +72,7 @@
     "@babel/parser": "^7.29",
     "@babel/traverse": "^7.29",
     "@google-cloud/bigquery": "^9.6.1",
-    "@playwright/test": "1.61.1",
+    "@playwright/test": "1.66.1",
     "@portabletext/block-tools": "^6.0.11",
     "@portabletext/markdown": "^2.5.1",
     "@sanity/schema": "6.28.2",
